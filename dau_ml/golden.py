@@ -1,0 +1,98 @@
+import json
+import math
+from dataclasses import dataclass
+
+import numpy as np
+import xgboost as xgb
+
+from dau_ml.encoding import FeatureEncoding
+
+__all__ = ("IntegerEnsemble",)
+
+
+@dataclass(frozen=True)
+class IntegerEnsemble:
+    """A binary-logistic XGBoost ensemble evaluated on encoded integer features.
+
+    Every comparison is ``q[feature] < threshold`` on integers and every leaf is an integer
+    in fixed point with ``frac_bits`` fractional bits, so the margin is an exact integer sum:
+    the reference a hardware scorer must match bit for bit. Node arrays are ``(trees, nodes)``
+    in XGBoost's node numbering; a leaf points to itself, so ``depth`` steps from the root
+    reach every leaf.
+    """
+
+    feature: np.ndarray
+    threshold: np.ndarray
+    left: np.ndarray
+    right: np.ndarray
+    leaf: np.ndarray
+    base: int
+    frac_bits: int
+    depth: int
+
+    @classmethod
+    def from_xgboost(cls, booster: xgb.Booster, encoding: FeatureEncoding | None = None, frac_bits: int = 16) -> "IntegerEnsemble":
+        """Build from a booster.
+
+        With ``encoding=None`` the booster was trained on the encoded integers themselves and a
+        threshold ``t`` maps to ``ceil(t)``, which is exact. Otherwise thresholds map through
+        ``encoding.encode_threshold``.
+        """
+        learner = json.loads(booster.save_raw("json"))["learner"]
+        objective = learner["objective"]["name"]
+        if objective != "binary:logistic":
+            raise ValueError(f"only binary:logistic is supported, got {objective}")
+        base_score = float(learner["learner_model_param"]["base_score"].strip("[]"))
+        trees = learner["gradient_booster"]["model"]["trees"]
+        nodes = max(len(t["left_children"]) for t in trees)
+        shape = (len(trees), nodes)
+        feature = np.zeros(shape, np.int32)
+        threshold = np.zeros(shape, np.int64)
+        left = np.tile(np.arange(nodes, dtype=np.int32), (len(trees), 1))
+        right = left.copy()
+        leaf = np.zeros(shape, np.int64)
+        depth = 0
+        for i, tree in enumerate(trees):
+            if any(tree["split_type"]):
+                raise ValueError("categorical splits are not supported")
+            node_depth = {0: 0}
+            for n, (lc, rc, f, c) in enumerate(zip(tree["left_children"], tree["right_children"], tree["split_indices"], tree["split_conditions"])):
+                if n not in node_depth:
+                    continue
+                if lc == -1:
+                    leaf[i, n] = round(c * 2**frac_bits)
+                    depth = max(depth, node_depth[n])
+                    continue
+                feature[i, n] = f
+                threshold[i, n] = math.ceil(c) if encoding is None else encoding.encode_threshold(f, c)
+                left[i, n], right[i, n] = lc, rc
+                node_depth[lc] = node_depth[rc] = node_depth[n] + 1
+        base = round(math.log(base_score / (1 - base_score)) * 2**frac_bits)
+        return cls(feature, threshold, left, right, leaf, base, frac_bits, depth)
+
+    @property
+    def trees(self) -> int:
+        return self.feature.shape[0]
+
+    def leaves(self, q: np.ndarray) -> np.ndarray:
+        """Leaf node id reached in every tree, shape ``(rows, trees)``."""
+        rows = np.arange(q.shape[0])
+        out = np.empty((q.shape[0], self.trees), np.int32)
+        for t in range(self.trees):
+            node = np.zeros(q.shape[0], np.int32)
+            for _ in range(self.depth):
+                go_left = q[rows, self.feature[t, node]] < self.threshold[t, node]
+                node = np.where(go_left, self.left[t, node], self.right[t, node])
+            out[:, t] = node
+        return out
+
+    def margin(self, q: np.ndarray) -> np.ndarray:
+        """Integer margin in fixed point: ``base + sum of leaves``."""
+        return self.base + self.leaf[np.arange(self.trees), self.leaves(q)].sum(axis=1)
+
+    def probability(self, margin: np.ndarray) -> np.ndarray:
+        return 1.0 / (1.0 + np.exp(-np.asarray(margin, dtype=np.float64) / 2**self.frac_bits))
+
+    def margin_error_bound(self) -> float:
+        """Largest margin deviation from leaf rounding: half an LSB per leaf and for the base."""
+        return (self.trees + 1) * 2.0 ** -(self.frac_bits + 1)
