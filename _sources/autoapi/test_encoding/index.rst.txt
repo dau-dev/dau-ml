@@ -1,0 +1,25 @@
+test_encoding
+=============
+
+.. py:module:: test_encoding
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_encoding.test_threshold_disagrees_only_below_it_inside_its_quantum
+   test_encoding.test_value_equal_to_threshold_goes_right
+   test_encoding.test_encode_clips_to_bits
+
+
+Module Contents
+---------------
+
+.. py:function:: test_threshold_disagrees_only_below_it_inside_its_quantum()
+
+.. py:function:: test_value_equal_to_threshold_goes_right()
+
+.. py:function:: test_encode_clips_to_bits()
+

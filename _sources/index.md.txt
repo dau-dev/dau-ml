@@ -20,5 +20,40 @@ Machine learning inference for dau: model scoring and decision models inside que
 
 ## Overview
 
+dau-ml holds the integer reference for scoring rows with a gradient-boosted tree ensemble, and the CPU scorers a hardware scorer is measured against.
+
+- `FeatureEncoding` maps float columns to unsigned integers and maps split thresholds through the same encoding.
+- `IntegerEnsemble` evaluates a binary-logistic XGBoost model on the encoded integers: integer comparisons, leaf values in fixed point, an exact integer margin. A model trained on the encoded columns reaches the same leaf as XGBoost on every row; the margin differs from XGBoost's by at most half an LSB per tree.
+- `Calibrator` maps the margin to a calibrated probability with isotonic regression. The map is monotone, so the filter `probability > p` is one integer comparison on the margin.
+- `dau_ml.baselines` scores the same rows with XGBoost, a TL2cgen-compiled library and ONNX Runtime, alone or fused with a filter and an aggregation (`pip install dau-ml[bench]`).
+- `python -m dau_ml.bench` downloads OpenML's Higgs subset (dataset 23512), reports the golden's agreement and calibration, and measures rows per second per scorer and thread count.
+
+```python
+import numpy as np
+import xgboost as xgb
+from sklearn.datasets import make_classification
+
+from dau_ml import Calibrator, FeatureEncoding, IntegerEnsemble
+from dau_ml.data import split, train
+
+X, y = make_classification(n_samples=20_000, n_features=16, n_informative=10, random_state=0)
+fit_rows, cal_rows, test_rows = split(len(y), seed=0)
+encoding = FeatureEncoding.fit(X[fit_rows], bits=16)
+Q = encoding.encode(X)
+model = train(Q[fit_rows], y[fit_rows], trees=100, depth=4)
+
+golden = IntegerEnsemble.from_xgboost(model, frac_bits=16)
+rows = xgb.DMatrix(Q[test_rows].astype(np.float32))
+assert np.array_equal(golden.leaves(Q[test_rows]), model.predict(rows, pred_leaf=True))
+error = np.abs(golden.probability(golden.margin(Q[test_rows])) - model.predict(rows)).max()
+assert error <= golden.margin_error_bound() / 4 + 1e-6
+
+calibrator = Calibrator.fit(golden.margin(Q[cal_rows]), y[cal_rows], golden.frac_bits)
+threshold = calibrator.margin_threshold(0.9)
+margin = golden.margin(Q[test_rows])
+assert np.array_equal(calibrator(margin) > 0.9, margin >= threshold)
+print(f"max probability error {error:.1e}, rows above 0.9: {(margin >= threshold).sum()}")
+```
+
 > [!NOTE]
 > This library was generated using [copier](https://copier.readthedocs.io/en/stable/) from the [Base Python Project Template repository](https://github.com/python-project-templates/base).

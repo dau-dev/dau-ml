@@ -1,0 +1,59 @@
+dau_ml.baselines
+================
+
+.. py:module:: dau_ml.baselines
+
+.. autoapi-nested-parse::
+
+   CPU scorers for the same rows, each returning the positive-class probability.
+
+   The compiled and ONNX forms need the ``bench`` extra (treelite, tl2cgen, onnxmltools,
+   onnxruntime) and a C compiler for tl2cgen.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_ml.baselines.Scorer
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.baselines.xgboost_scorer
+   dau_ml.baselines.compile_tl2cgen
+   dau_ml.baselines.tl2cgen_scorer
+   dau_ml.baselines.onnx_model
+   dau_ml.baselines.onnxruntime_scorer
+   dau_ml.baselines.fused
+
+
+Module Contents
+---------------
+
+.. py:data:: Scorer
+
+.. py:function:: xgboost_scorer(booster: xgboost.Booster, nthread: int) -> Scorer
+
+.. py:function:: compile_tl2cgen(booster: xgboost.Booster, libpath: str, quantize: bool = False) -> str
+
+   Generate C for the ensemble with TL2cgen and compile it into a shared library.
+
+
+.. py:function:: tl2cgen_scorer(libpath: str, nthread: int) -> Scorer
+
+.. py:function:: onnx_model(booster: xgboost.Booster, n_features: int) -> bytes
+
+.. py:function:: onnxruntime_scorer(model: bytes, nthread: int) -> Scorer
+
+.. py:function:: fused(scorer: Scorer, X: numpy.ndarray, value: numpy.ndarray, threshold: float, chunk: int = 1 << 16) -> tuple[int, float]
+
+   Score, filter by ``probability > threshold`` and aggregate (count, sum of ``value``),
+   one cache-sized chunk at a time so scores never leave the chunk.
+
+

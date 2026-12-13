@@ -1,0 +1,47 @@
+dau_ml.data
+===========
+
+.. py:module:: dau_ml.data
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_ml.data.HIGGS_OPENML_ID
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.data.load_higgs
+   dau_ml.data.split
+   dau_ml.data.train
+
+
+Module Contents
+---------------
+
+.. py:data:: HIGGS_OPENML_ID
+   :value: 23512
+
+
+   28 float features, binary label.
+
+   :type: OpenML's 98,050-row subset of the UCI HIGGS dataset
+
+.. py:function:: load_higgs(data_home: str | None = None) -> tuple[numpy.ndarray, numpy.ndarray]
+
+   Download (once, into ``data_home``) and return ``(X, y)``, dropping rows with missing values.
+
+
+.. py:function:: split(n: int, seed: int, fractions: tuple[float, float] = (0.6, 0.2)) -> tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]
+
+   Shuffled row indices for train, calibration and test.
+
+
+.. py:function:: train(X: numpy.ndarray, y: numpy.ndarray, trees: int, depth: int, seed: int = 0, nthread: int = 1) -> xgboost.Booster
+

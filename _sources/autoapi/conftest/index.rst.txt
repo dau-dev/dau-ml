@@ -1,0 +1,25 @@
+conftest
+========
+
+.. py:module:: conftest
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   conftest.data
+   conftest.encoded
+   conftest.rows
+
+
+Module Contents
+---------------
+
+.. py:function:: data()
+
+.. py:function:: encoded(data)
+
+.. py:function:: rows(encoded)
+

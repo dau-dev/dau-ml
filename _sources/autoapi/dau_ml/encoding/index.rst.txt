@@ -1,0 +1,51 @@
+dau_ml.encoding
+===============
+
+.. py:module:: dau_ml.encoding
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_ml.encoding.FeatureEncoding
+
+
+Module Contents
+---------------
+
+.. py:class:: FeatureEncoding
+
+   Per-feature affine encoding of float columns into unsigned integers.
+
+   A value encodes as ``floor((x - offset) / scale)`` clipped to ``[0, 2**bits - 1]``, and a
+   split threshold ``t`` encodes the same way (clipped to ``2**bits``), so ``x < t`` on floats
+   becomes ``encode(x) < encode_threshold(t)`` on integers. A value equal to its threshold
+   goes right on both sides, which matters because histogram split points are data values;
+   the two disagree only when ``x < t`` and both fall in the same quantum.
+
+
+   .. py:attribute:: offset
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: scale
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: bits
+      :type:  int
+
+
+   .. py:method:: fit(X: numpy.ndarray, bits: int = 16) -> FeatureEncoding
+      :classmethod:
+
+
+
+   .. py:method:: encode(X: numpy.ndarray) -> numpy.ndarray
+
+
+   .. py:method:: encode_threshold(feature: int, threshold: float) -> int
+
+

@@ -1,0 +1,65 @@
+dau_ml.calibration
+==================
+
+.. py:module:: dau_ml.calibration
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_ml.calibration.Calibrator
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.calibration.brier
+   dau_ml.calibration.reliability
+
+
+Module Contents
+---------------
+
+.. py:class:: Calibrator
+
+   Isotonic map from a margin to a calibrated probability.
+
+   The map is non-decreasing, so a filter ``probability > p`` is one comparison on the
+   integer margin: ``margin >= margin_threshold(p)``.
+
+
+   .. py:attribute:: isotonic
+      :type:  sklearn.isotonic.IsotonicRegression
+
+
+   .. py:attribute:: frac_bits
+      :type:  int
+
+
+   .. py:method:: fit(margin: numpy.ndarray, y: numpy.ndarray, frac_bits: int) -> Calibrator
+      :classmethod:
+
+
+
+   .. py:method:: __call__(margin: numpy.ndarray) -> numpy.ndarray
+
+
+   .. py:method:: margin_threshold(p: float) -> int
+
+      Smallest integer margin whose calibrated probability exceeds ``p``; the int64
+      minimum when every margin does and the int64 maximum when none does.
+
+
+
+.. py:function:: brier(y: numpy.ndarray, p: numpy.ndarray) -> float
+
+.. py:function:: reliability(y: numpy.ndarray, p: numpy.ndarray, bins: int = 10) -> tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray, float]
+
+   Per-bin row count, mean predicted probability and observed positive rate over
+   equal-width bins of ``p``, and the expected calibration error (count-weighted mean gap).
+
+

@@ -1,0 +1,98 @@
+dau_ml.golden
+=============
+
+.. py:module:: dau_ml.golden
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_ml.golden.IntegerEnsemble
+
+
+Module Contents
+---------------
+
+.. py:class:: IntegerEnsemble
+
+   A binary-logistic XGBoost ensemble evaluated on encoded integer features.
+
+   Every comparison is ``q[feature] < threshold`` on integers and every leaf is an integer
+   in fixed point with ``frac_bits`` fractional bits, so the margin is an exact integer sum:
+   the reference a hardware scorer must match bit for bit. Node arrays are ``(trees, nodes)``
+   in XGBoost's node numbering; a leaf points to itself, so ``depth`` steps from the root
+   reach every leaf.
+
+
+   .. py:attribute:: feature
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: threshold
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: left
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: right
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: leaf
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: base
+      :type:  int
+
+
+   .. py:attribute:: frac_bits
+      :type:  int
+
+
+   .. py:attribute:: depth
+      :type:  int
+
+
+   .. py:method:: from_xgboost(booster: xgboost.Booster, encoding: dau_ml.encoding.FeatureEncoding | None = None, frac_bits: int = 16) -> IntegerEnsemble
+      :classmethod:
+
+
+      Build from a booster.
+
+      With ``encoding=None`` the booster was trained on the encoded integers themselves and a
+      threshold ``t`` maps to ``ceil(t)``, which is exact. Otherwise thresholds map through
+      ``encoding.encode_threshold``.
+
+
+
+   .. py:property:: trees
+      :type: int
+
+
+
+   .. py:method:: leaves(q: numpy.ndarray) -> numpy.ndarray
+
+      Leaf node id reached in every tree, shape ``(rows, trees)``.
+
+
+
+   .. py:method:: margin(q: numpy.ndarray) -> numpy.ndarray
+
+      Integer margin in fixed point: ``base + sum of leaves``.
+
+
+
+   .. py:method:: probability(margin: numpy.ndarray) -> numpy.ndarray
+
+
+   .. py:method:: margin_error_bound() -> float
+
+      Largest margin deviation from leaf rounding: half an LSB per leaf and for the base.
+
+
+

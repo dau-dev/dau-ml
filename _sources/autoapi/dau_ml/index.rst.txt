@@ -4,6 +4,20 @@ dau_ml
 .. py:module:: dau_ml
 
 
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   /autoapi/dau_ml/baselines/index
+   /autoapi/dau_ml/bench/index
+   /autoapi/dau_ml/calibration/index
+   /autoapi/dau_ml/data/index
+   /autoapi/dau_ml/encoding/index
+   /autoapi/dau_ml/golden/index
+
+
 Attributes
 ----------
 
@@ -12,10 +26,183 @@ Attributes
    dau_ml.__version__
 
 
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_ml.Calibrator
+   dau_ml.FeatureEncoding
+   dau_ml.IntegerEnsemble
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.brier
+   dau_ml.reliability
+
+
 Package Contents
 ----------------
 
 .. py:data:: __version__
    :value: '0.0.0'
+
+
+.. py:class:: Calibrator
+
+   Isotonic map from a margin to a calibrated probability.
+
+   The map is non-decreasing, so a filter ``probability > p`` is one comparison on the
+   integer margin: ``margin >= margin_threshold(p)``.
+
+
+   .. py:attribute:: isotonic
+      :type:  sklearn.isotonic.IsotonicRegression
+
+
+   .. py:attribute:: frac_bits
+      :type:  int
+
+
+   .. py:method:: fit(margin: numpy.ndarray, y: numpy.ndarray, frac_bits: int) -> Calibrator
+      :classmethod:
+
+
+
+   .. py:method:: __call__(margin: numpy.ndarray) -> numpy.ndarray
+
+
+   .. py:method:: margin_threshold(p: float) -> int
+
+      Smallest integer margin whose calibrated probability exceeds ``p``; the int64
+      minimum when every margin does and the int64 maximum when none does.
+
+
+
+.. py:function:: brier(y: numpy.ndarray, p: numpy.ndarray) -> float
+
+.. py:function:: reliability(y: numpy.ndarray, p: numpy.ndarray, bins: int = 10) -> tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray, float]
+
+   Per-bin row count, mean predicted probability and observed positive rate over
+   equal-width bins of ``p``, and the expected calibration error (count-weighted mean gap).
+
+
+.. py:class:: FeatureEncoding
+
+   Per-feature affine encoding of float columns into unsigned integers.
+
+   A value encodes as ``floor((x - offset) / scale)`` clipped to ``[0, 2**bits - 1]``, and a
+   split threshold ``t`` encodes the same way (clipped to ``2**bits``), so ``x < t`` on floats
+   becomes ``encode(x) < encode_threshold(t)`` on integers. A value equal to its threshold
+   goes right on both sides, which matters because histogram split points are data values;
+   the two disagree only when ``x < t`` and both fall in the same quantum.
+
+
+   .. py:attribute:: offset
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: scale
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: bits
+      :type:  int
+
+
+   .. py:method:: fit(X: numpy.ndarray, bits: int = 16) -> FeatureEncoding
+      :classmethod:
+
+
+
+   .. py:method:: encode(X: numpy.ndarray) -> numpy.ndarray
+
+
+   .. py:method:: encode_threshold(feature: int, threshold: float) -> int
+
+
+.. py:class:: IntegerEnsemble
+
+   A binary-logistic XGBoost ensemble evaluated on encoded integer features.
+
+   Every comparison is ``q[feature] < threshold`` on integers and every leaf is an integer
+   in fixed point with ``frac_bits`` fractional bits, so the margin is an exact integer sum:
+   the reference a hardware scorer must match bit for bit. Node arrays are ``(trees, nodes)``
+   in XGBoost's node numbering; a leaf points to itself, so ``depth`` steps from the root
+   reach every leaf.
+
+
+   .. py:attribute:: feature
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: threshold
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: left
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: right
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: leaf
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: base
+      :type:  int
+
+
+   .. py:attribute:: frac_bits
+      :type:  int
+
+
+   .. py:attribute:: depth
+      :type:  int
+
+
+   .. py:method:: from_xgboost(booster: xgboost.Booster, encoding: dau_ml.encoding.FeatureEncoding | None = None, frac_bits: int = 16) -> IntegerEnsemble
+      :classmethod:
+
+
+      Build from a booster.
+
+      With ``encoding=None`` the booster was trained on the encoded integers themselves and a
+      threshold ``t`` maps to ``ceil(t)``, which is exact. Otherwise thresholds map through
+      ``encoding.encode_threshold``.
+
+
+
+   .. py:property:: trees
+      :type: int
+
+
+
+   .. py:method:: leaves(q: numpy.ndarray) -> numpy.ndarray
+
+      Leaf node id reached in every tree, shape ``(rows, trees)``.
+
+
+
+   .. py:method:: margin(q: numpy.ndarray) -> numpy.ndarray
+
+      Integer margin in fixed point: ``base + sum of leaves``.
+
+
+
+   .. py:method:: probability(margin: numpy.ndarray) -> numpy.ndarray
+
+
+   .. py:method:: margin_error_bound() -> float
+
+      Largest margin deviation from leaf rounding: half an LSB per leaf and for the base.
+
 
 

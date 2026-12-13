@@ -1,0 +1,28 @@
+test_baselines
+==============
+
+.. py:module:: test_baselines
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_baselines.test_xgboost_scorer
+   test_baselines.test_tl2cgen_scorer
+   test_baselines.test_onnxruntime_scorer
+   test_baselines.test_fused_matches_unfused
+
+
+Module Contents
+---------------
+
+.. py:function:: test_xgboost_scorer(encoded, rows)
+
+.. py:function:: test_tl2cgen_scorer(encoded, rows, tmp_path)
+
+.. py:function:: test_onnxruntime_scorer(encoded, rows)
+
+.. py:function:: test_fused_matches_unfused(encoded, rows)
+

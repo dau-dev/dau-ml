@@ -1,0 +1,40 @@
+dau_ml.bench
+============
+
+.. py:module:: dau_ml.bench
+
+.. autoapi-nested-parse::
+
+   Golden agreement, calibration and CPU scoring rates for XGBoost ensembles on Higgs.
+
+   python -m dau_ml.bench --data-home ~/work/data --depths 4 6 --threads 1 4
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.bench.golden_report
+   dau_ml.bench.timing_report
+   dau_ml.bench.main
+
+
+Module Contents
+---------------
+
+.. py:function:: golden_report(X: numpy.ndarray, y: numpy.ndarray, trees: int, depth: int, seed: int = 0, bits: int = 16, frac_bits: int = 16, p: float = 0.9, nthread: int = 1) -> tuple[dict, xgboost.Booster, dau_ml.golden.IntegerEnsemble, numpy.ndarray, numpy.ndarray]
+
+   Train on encoded features, compare the integer golden with the float model and
+   calibrate. Returns the report, the booster, its golden, and the encoded and raw test rows.
+
+
+.. py:function:: timing_report(model: xgboost.Booster, Xb: numpy.ndarray, vb: numpy.ndarray, threshold: float, threads: list[int], repeat: int) -> list[dict]
+
+   Rows/s for every scorer alone and fused with ``probability > threshold`` and a count
+   and sum of ``vb``. Best of ``repeat`` warm runs.
+
+
+.. py:function:: main(argv: list[str] | None = None) -> None
+

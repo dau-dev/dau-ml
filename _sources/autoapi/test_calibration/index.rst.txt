@@ -1,0 +1,22 @@
+test_calibration
+================
+
+.. py:module:: test_calibration
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_calibration.test_probability_filter_is_one_margin_compare
+   test_calibration.test_reliability_and_brier
+
+
+Module Contents
+---------------
+
+.. py:function:: test_probability_filter_is_one_margin_compare(encoded)
+
+.. py:function:: test_reliability_and_brier()
+
