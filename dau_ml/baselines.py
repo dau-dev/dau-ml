@@ -1,15 +1,29 @@
 """CPU scorers for the same rows, each returning the positive-class probability.
 
-The compiled and ONNX forms need the ``bench`` extra (treelite, tl2cgen, onnxmltools,
-onnxruntime) and a C compiler for tl2cgen.
+The compiled, ONNX and polars forms need the ``bench`` extra (treelite, tl2cgen, onnxmltools,
+onnxruntime, polars) and a C compiler for tl2cgen. lleaves is absent on purpose: it compiles
+LightGBM models only and cannot read an XGBoost booster.
 """
 
 from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 import numpy as np
 import xgboost as xgb
 
-__all__ = ("Scorer", "compile_tl2cgen", "fused", "onnx_model", "onnxruntime_scorer", "tl2cgen_scorer", "xgboost_scorer")
+if TYPE_CHECKING:
+    import polars as pl
+
+__all__ = (
+    "Scorer",
+    "compile_tl2cgen",
+    "fused",
+    "onnx_model",
+    "onnxruntime_scorer",
+    "polars_query",
+    "tl2cgen_scorer",
+    "xgboost_scorer",
+)
 
 Scorer = Callable[[np.ndarray], np.ndarray]
 
@@ -55,13 +69,39 @@ def onnxruntime_scorer(model: bytes, nthread: int) -> Scorer:
     return lambda X: np.asarray(session.run(["probabilities"], {"x": X})[0])[:, 1]
 
 
-def fused(scorer: Scorer, X: np.ndarray, value: np.ndarray, threshold: float, chunk: int = 1 << 16) -> tuple[int, float]:
-    """Score, filter by ``probability > threshold`` and aggregate (count, sum of ``value``),
-    one cache-sized chunk at a time so scores never leave the chunk."""
-    count = 0
-    total = 0.0
+def fused(
+    scorer: Scorer, X: np.ndarray, key: np.ndarray, value: np.ndarray, threshold: float, groups: int, chunk: int = 1 << 16
+) -> tuple[np.ndarray, np.ndarray]:
+    """Score, filter by ``probability > threshold``, group by ``key`` (``0 <= key < groups``) and
+    aggregate a count and a sum of ``value`` per group, one cache-sized chunk at a time so scores
+    never leave the chunk."""
+    count = np.zeros(groups, dtype=np.int64)
+    total = np.zeros(groups)
     for i in range(0, X.shape[0], chunk):
         keep = scorer(X[i : i + chunk]) > threshold
-        count += int(keep.sum())
-        total += float(value[i : i + chunk][keep].sum())
+        k = key[i : i + chunk][keep]
+        count += np.bincount(k, minlength=groups)
+        total += np.bincount(k, weights=value[i : i + chunk][keep], minlength=groups)
     return count, total
+
+
+def polars_query(scorer: Scorer, frame: "pl.DataFrame", features: str | list[str], threshold: float) -> "pl.DataFrame":
+    """The same query in polars: a score column, ``score > threshold``, then ``group_by("key")``
+    with ``pl.len()`` and ``pl.col("value").sum()``. ``features`` names one fixed-size Array
+    column (handed to the scorer without a copy) or a list of float columns (copied into a
+    row-major array first)."""
+    import polars as pl
+
+    def score(s: pl.Series) -> pl.Series:
+        X = s.to_numpy() if isinstance(features, str) else s.struct.unnest().to_numpy(order="c")
+        return pl.Series(np.asarray(scorer(X), dtype=np.float32))
+
+    column = pl.col(features) if isinstance(features, str) else pl.struct(features)
+    return (
+        frame.lazy()
+        .with_columns(score=column.map_batches(score, return_dtype=pl.Float32))
+        .filter(pl.col("score") > threshold)
+        .group_by("key")
+        .agg(pl.len(), pl.col("value").sum())
+        .collect()
+    )

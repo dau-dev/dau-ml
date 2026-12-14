@@ -1,6 +1,12 @@
 """Golden agreement, calibration and CPU scoring rates for XGBoost ensembles on Higgs.
 
 python -m dau_ml.bench --data-home ~/work/data --depths 4 6 --threads 1 4
+
+Timing scores encoded test rows drawn with replacement and runs the demo query on them: keep rows
+whose probability exceeds the calibrated threshold, group by a uniform random key, count and sum
+one raw feature. Every scorer runs alone and in the chunked fused form; the polars rows run the same
+query in polars with the fastest fused scorer for that thread count. Polars' own operators use its
+thread pool (``POLARS_MAX_THREADS``, all cores by default) whatever the scorer's thread count.
 """
 
 import argparse
@@ -12,7 +18,7 @@ import time
 import numpy as np
 import xgboost as xgb
 
-from dau_ml.baselines import Scorer, compile_tl2cgen, fused, onnx_model, onnxruntime_scorer, tl2cgen_scorer, xgboost_scorer
+from dau_ml.baselines import Scorer, compile_tl2cgen, fused, onnx_model, onnxruntime_scorer, polars_query, tl2cgen_scorer, xgboost_scorer
 from dau_ml.calibration import Calibrator, brier, reliability
 from dau_ml.data import load_higgs, split, train
 from dau_ml.encoding import FeatureEncoding
@@ -102,9 +108,21 @@ def _elapsed(fn, *args) -> float:
     return time.perf_counter() - start
 
 
-def timing_report(model: xgb.Booster, Xb: np.ndarray, vb: np.ndarray, threshold: float, threads: list[int], repeat: int) -> list[dict]:
-    """Rows/s for every scorer alone and fused with ``probability > threshold`` and a count
-    and sum of ``vb``. Best of ``repeat`` warm runs."""
+def timing_report(
+    model: xgb.Booster,
+    Xb: np.ndarray,
+    kb: np.ndarray,
+    vb: np.ndarray,
+    threshold: float,
+    groups: int,
+    threads: list[int],
+    repeat: int,
+) -> list[dict]:
+    """Rows/s for every scorer alone and fused with ``probability > threshold``, a group-by on
+    ``kb`` and a count and sum of ``vb``, then the same query in polars with the fastest fused
+    scorer, features as one Array column and as separate columns. Best of ``repeat`` warm runs."""
+    import polars as pl
+
     rows = Xb.shape[0]
     workdir = tempfile.mkdtemp(prefix="dau-ml-")
     libs = {
@@ -112,20 +130,37 @@ def timing_report(model: xgb.Booster, Xb: np.ndarray, vb: np.ndarray, threshold:
         "tl2cgen-quantize": compile_tl2cgen(model, os.path.join(workdir, "quantize.so"), True),
     }
     onnx = onnx_model(model, Xb.shape[1])
+    names = [f"f{i}" for i in range(Xb.shape[1])]
+    frame = pl.DataFrame({"features": Xb, "key": kb, "value": vb}).with_columns(pl.col("features").arr.to_struct(names).struct.unnest())
     out = []
     for n in threads:
         scorers: dict[str, Scorer] = {"xgboost": xgboost_scorer(model, n), "onnxruntime": onnxruntime_scorer(onnx, n)}
         scorers.update({name: tl2cgen_scorer(lib, n) for name, lib in libs.items()})
+        timed = []
         for name, scorer in scorers.items():
-            out.append(
+            count, total = fused(scorer, Xb, kb, vb, threshold, groups)
+            timed.append(
                 {
                     "library": name,
                     "threads": n,
                     "rows_per_s": _rate(rows, repeat, scorer, Xb),
-                    "fused_rows_per_s": _rate(rows, repeat, fused, scorer, Xb, vb, threshold),
-                    "fused_result": fused(scorer, Xb, vb, threshold),
+                    "fused_rows_per_s": _rate(rows, repeat, fused, scorer, Xb, kb, vb, threshold, groups),
+                    "fused_result": (int(count.sum()), float(total.sum())),
                 }
             )
+        best = max(timed, key=lambda r: r["fused_rows_per_s"])["library"]
+        for layout, features in (("array", "features"), ("columns", names)):
+            result = polars_query(scorers[best], frame, features, threshold)
+            timed.append(
+                {
+                    "library": f"polars-{layout}",
+                    "scorer": best,
+                    "threads": n,
+                    "fused_rows_per_s": _rate(rows, repeat, polars_query, scorers[best], frame, features, threshold),
+                    "fused_result": (int(result["len"].sum()), float(result["value"].sum())),
+                }
+            )
+        out.extend(timed)
     return out
 
 
@@ -134,9 +169,10 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--data-home", default=None)
     parser.add_argument("--trees", type=int, default=100)
     parser.add_argument("--depths", type=int, nargs="+", default=[4, 6])
-    parser.add_argument("--threads", type=int, nargs="+", default=[1, os.cpu_count() or 1])
+    parser.add_argument("--threads", type=int, nargs="+", default=sorted({1, 4, os.cpu_count() or 1}))
     parser.add_argument("--train-threads", type=int, default=2)
     parser.add_argument("--rows", type=int, default=1 << 20)
+    parser.add_argument("--groups", type=int, default=1024, help="distinct group keys in the timed query")
     parser.add_argument("--repeat", type=int, default=5)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--p", type=float, default=0.9)
@@ -149,12 +185,15 @@ def main(argv: list[str] | None = None) -> None:
     for depth in args.depths:
         report, model, ensemble, Q, X_test = golden_report(X, y, args.trees, depth, args.seed, p=args.p, nthread=args.train_threads)
         if not args.no_timing:
-            pick = np.random.default_rng(args.seed).integers(0, Q.shape[0], args.rows)
+            rng = np.random.default_rng(args.seed)
+            pick = rng.integers(0, Q.shape[0], args.rows)
             Qb, vb = Q[pick], np.ascontiguousarray(X_test[pick, 0])
+            kb = rng.integers(0, args.groups, args.rows)
             keep = ensemble.margin(Qb) >= report["calibration"]["margin_threshold"]
             report["golden_fused_result"] = (int(keep.sum()), float(vb[keep].sum()))
             Xb = np.ascontiguousarray(Qb, dtype=np.float32)
-            report["timing"] = timing_report(model, Xb, vb, report["calibration"]["raw_probability_threshold"], args.threads, args.repeat)
+            threshold = report["calibration"]["raw_probability_threshold"]
+            report["timing"] = timing_report(model, Xb, kb, vb, threshold, args.groups, args.threads, args.repeat)
         print(json.dumps(report, indent=1))
         reports.append(report)
     if args.json:

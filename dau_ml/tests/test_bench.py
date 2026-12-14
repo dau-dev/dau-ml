@@ -17,9 +17,11 @@ def test_golden_report(data):
 def test_timing_report(encoded, rows):
     pytest.importorskip("tl2cgen")
     pytest.importorskip("onnxruntime")
+    pytest.importorskip("polars")
     value = rows[:, 0].astype(np.float64)
-    out = timing_report(encoded[-1], rows, value, 0.7, threads=[1], repeat=1)
-    assert {r["library"] for r in out} == {"xgboost", "onnxruntime", "tl2cgen", "tl2cgen-quantize"}
+    key = np.arange(rows.shape[0]) % 7
+    out = timing_report(encoded[-1], rows, key, value, 0.7, groups=7, threads=[1], repeat=1)
+    assert {r["library"] for r in out} == {"xgboost", "onnxruntime", "tl2cgen", "tl2cgen-quantize", "polars-array", "polars-columns"}
     counts = [r["fused_result"][0] for r in out]
     assert max(counts) - min(counts) <= 2
-    assert all(r["rows_per_s"] > 0 and r["fused_rows_per_s"] > 0 for r in out)
+    assert all(r["fused_rows_per_s"] > 0 for r in out)
