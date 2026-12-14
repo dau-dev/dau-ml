@@ -39,6 +39,7 @@ bench = [
     "onnx",
     "onnxmltools",
     "onnxruntime",
+    "polars",
     "tl2cgen",
     "treelite",
 ]
@@ -54,6 +55,7 @@ develop = [
     "onnx",
     "onnxmltools",
     "onnxruntime",
+    "polars",
     "pytest",
     "pytest-cov",
     "ruff",
