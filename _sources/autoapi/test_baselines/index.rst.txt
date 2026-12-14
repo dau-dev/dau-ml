@@ -13,6 +13,7 @@ Functions
    test_baselines.test_tl2cgen_scorer
    test_baselines.test_onnxruntime_scorer
    test_baselines.test_fused_matches_unfused
+   test_baselines.test_polars_query_matches_fused
 
 
 Module Contents
@@ -25,4 +26,6 @@ Module Contents
 .. py:function:: test_onnxruntime_scorer(encoded, rows)
 
 .. py:function:: test_fused_matches_unfused(encoded, rows)
+
+.. py:function:: test_polars_query_matches_fused(encoded, rows)
 

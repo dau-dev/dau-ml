@@ -9,6 +9,12 @@ dau_ml.bench
 
    python -m dau_ml.bench --data-home ~/work/data --depths 4 6 --threads 1 4
 
+   Timing scores encoded test rows drawn with replacement and runs the demo query on them: keep rows
+   whose probability exceeds the calibrated threshold, group by a uniform random key, count and sum
+   one raw feature. Every scorer runs alone and in the chunked fused form; the polars rows run the same
+   query in polars with the fastest fused scorer for that thread count. Polars' own operators use its
+   thread pool (``POLARS_MAX_THREADS``, all cores by default) whatever the scorer's thread count.
+
 
 
 Functions
@@ -30,10 +36,11 @@ Module Contents
    calibrate. Returns the report, the booster, its golden, and the encoded and raw test rows.
 
 
-.. py:function:: timing_report(model: xgboost.Booster, Xb: numpy.ndarray, vb: numpy.ndarray, threshold: float, threads: list[int], repeat: int) -> list[dict]
+.. py:function:: timing_report(model: xgboost.Booster, Xb: numpy.ndarray, kb: numpy.ndarray, vb: numpy.ndarray, threshold: float, groups: int, threads: list[int], repeat: int) -> list[dict]
 
-   Rows/s for every scorer alone and fused with ``probability > threshold`` and a count
-   and sum of ``vb``. Best of ``repeat`` warm runs.
+   Rows/s for every scorer alone and fused with ``probability > threshold``, a group-by on
+   ``kb`` and a count and sum of ``vb``, then the same query in polars with the fastest fused
+   scorer, features as one Array column and as separate columns. Best of ``repeat`` warm runs.
 
 
 .. py:function:: main(argv: list[str] | None = None) -> None

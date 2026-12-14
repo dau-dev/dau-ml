@@ -1,0 +1,311 @@
+dau_ml.envelope
+===============
+
+.. py:module:: dau_ml.envelope
+
+.. autoapi-nested-parse::
+
+   Resources and rate for a tree-ensemble scorer on a card, and the screen that decides whether to build one.
+
+   Two engines, both one row per cycle:
+
+   - baked: thresholds and leaves are constants in logic (conifer's VHDL backend, TreeLUT). Any
+     change to the model is a rebuild.
+   - memory-backed: each tree level reads ``(feature, threshold)`` from a small memory addressed by
+     the node index, muxes the feature and compares; leaves come from a memory too. New thresholds,
+     leaves and split features load without a rebuild, up to the built trees, depth and features.
+
+   Sources for the baked engine:
+
+   - conifer: S. Summers et al., "Fast inference of Boosted Decision Trees in FPGAs for particle
+     physics", JINST 15 (2020) P05026, arXiv:2002.02534. Table 1: 100 estimators of depth 4 at 18
+     bits (features, thresholds and scores), 96,148 LUT and 42,802 FF, no DSP or BRAM, after Vivado
+     synthesis for a VU9P. Section 3.4 fits ``LUT = 22 n_e + 53 n_e 2^d``. The jet task has five
+     classes and each estimator is five trees (section 3.3), so a binary ensemble of ``n`` trees
+     costs a fifth: 100 binary trees of depth 4 are about 17,400 LUT at 18 bits, not 96,148.
+     Figure 7 shows LUT roughly linear in the common bit width; that slope is read off the plot
+     (no table) and is unverified.
+   - TreeLUT: A. Khataei and K. Bazargan, "TreeLUT: An Efficient Alternative to Deep Neural
+     Networks for Inference Acceleration Using Gradient Boosted Decision Trees", FPGA '25,
+     arXiv:2501.01511, Tables 2 and 5 (VU9P, out-of-context place and route). Quantization-aware
+     models with 1 to 8 feature bits and 2 to 5 leaf bits; shared comparators make them 4 to 20
+     times smaller than conifer's slope predicts, so they bound what aggressive quantization buys.
+
+   No published engine does one row per cycle from memory: conifer's Forest Processing Unit loads
+   models without a rebuild but walks one node per three cycles per tree engine (S. Summers, FPGA
+   Developers' Forum, 2024-06-12). The memory-backed figures are a structural count of 7-series
+   primitives and are unverified until a core is synthesized.
+
+   Rate: rows/s is ``min(clock x rows/cycle, link bytes/s / packed row bytes)`` plus a fixed cost per
+   job. The defaults are dpv2 (XC7K325T, 150 MHz, 3.36 GB/s measured host-to-card, 9.6 GB/s for a
+   512-bit read at 150 MHz from resident DDR3, 0.36 ms per job).
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_ml.envelope.CONIFER
+   dau_ml.envelope.TREELUT
+   dau_ml.envelope.XC7K325T
+   dau_ml.envelope.DPV2
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_ml.envelope.PublishedPoint
+   dau_ml.envelope.Part
+   dau_ml.envelope.Card
+   dau_ml.envelope.Ensemble
+   dau_ml.envelope.Resources
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.envelope.conifer_lut
+   dau_ml.envelope.treelut_lut
+   dau_ml.envelope.baked
+   dau_ml.envelope.memory_backed
+   dau_ml.envelope.row_bytes
+   dau_ml.envelope.card_rows_per_s
+   dau_ml.envelope.split_rows_per_s
+   dau_ml.envelope.screen
+   dau_ml.envelope.main
+
+
+Module Contents
+---------------
+
+.. py:class:: PublishedPoint
+
+   .. py:attribute:: source
+      :type:  str
+
+
+   .. py:attribute:: trees
+      :type:  int
+
+
+   .. py:attribute:: depth
+      :type:  int
+
+
+   .. py:attribute:: feature_bits
+      :type:  int
+
+
+   .. py:attribute:: leaf_bits
+      :type:  int
+
+
+   .. py:attribute:: lut
+      :type:  int
+
+
+   .. py:attribute:: ff
+      :type:  int
+
+
+.. py:data:: CONIFER
+
+.. py:data:: TREELUT
+
+   Table 5 rows; trees are classes x n_estimators from Table 2 (JSC has 16 features and 5 classes;
+   Table 4 prints 1616 and 55).
+
+.. py:class:: Part
+
+   Device resources. Defaults: XC7K325T (DS180); ``lutram`` is the SLICEM LUTs that can be
+   distributed RAM (4,000 Kb / 64 bits).
+
+
+   .. py:attribute:: name
+      :type:  str
+      :value: 'xc7k325t'
+
+
+
+   .. py:attribute:: lut
+      :type:  int
+      :value: 203800
+
+
+
+   .. py:attribute:: ff
+      :type:  int
+      :value: 407600
+
+
+
+   .. py:attribute:: lutram
+      :type:  int
+      :value: 64000
+
+
+
+   .. py:attribute:: bram36
+      :type:  int
+      :value: 445
+
+
+
+   .. py:attribute:: dsp
+      :type:  int
+      :value: 840
+
+
+
+.. py:class:: Card
+
+   Link and job facts. Defaults: dpv2 on matx2.
+
+
+   .. py:attribute:: clock_mhz
+      :type:  float
+      :value: 150.0
+
+
+
+   .. py:attribute:: streamed_gb_s
+      :type:  float
+      :value: 3.36
+
+
+
+   .. py:attribute:: resident_gb_s
+      :type:  float
+      :value: 9.6
+
+
+
+   .. py:attribute:: fixed_s
+      :type:  float
+      :value: 0.00036
+
+
+
+.. py:data:: XC7K325T
+
+.. py:data:: DPV2
+
+.. py:class:: Ensemble
+
+   A binary ensemble of full trees. ``feature_bits`` is the width of an encoded feature and of
+   a threshold; ``leaf_bits`` of a fixed-point leaf (the golden uses 16 fractional bits).
+
+
+   .. py:attribute:: trees
+      :type:  int
+      :value: 100
+
+
+
+   .. py:attribute:: depth
+      :type:  int
+      :value: 4
+
+
+
+   .. py:attribute:: features
+      :type:  int
+      :value: 28
+
+
+
+   .. py:attribute:: feature_bits
+      :type:  int
+      :value: 16
+
+
+
+   .. py:attribute:: leaf_bits
+      :type:  int
+      :value: 18
+
+
+
+.. py:class:: Resources
+
+   .. py:attribute:: lut
+      :type:  int
+
+
+   .. py:attribute:: ff
+      :type:  int
+
+
+   .. py:attribute:: lutram
+      :type:  int
+      :value: 0
+
+
+
+   .. py:attribute:: bram36
+      :type:  int
+      :value: 0
+
+
+
+   .. py:attribute:: dsp
+      :type:  int
+      :value: 0
+
+
+
+.. py:function:: conifer_lut(trees: int, depth: int, bits: float = CONIFER_BITS) -> float
+
+   conifer's fit per tree (a fifth of an estimator), scaled linearly in bit width.
+
+
+.. py:function:: treelut_lut(trees: int, depth: int) -> float
+
+   The largest LUTs per leaf slot among TreeLUT's points, times ``trees x 2^depth``. Holds only
+   for quantization-aware models at 8 feature bits or fewer.
+
+
+.. py:function:: baked(e: Ensemble, rows_per_cycle: int = 1) -> Resources
+
+   conifer's slope at the mean of the feature and leaf widths (conifer varied them together).
+
+
+.. py:function:: memory_backed(e: Ensemble, rows_per_cycle: int = 1) -> Resources
+
+   Count primitives per tree and level: a ``features``-to-1 mux per feature bit (one LUT6 per
+   four inputs, F7/F8 muxes free), a carry-chain comparator (two bits per LUT), the level's node
+   memory in distributed RAM (``ceil(2^level / 64)`` LUTs per bit of ``feature id + threshold``),
+   then a leaf memory and one adder per tree. Registers: the node index and the muxed feature per
+   level, a shared feature pipeline and the adder tree.
+
+
+.. py:function:: row_bytes(e: Ensemble, extra_bits: int = 64) -> int
+
+   Packed row: every feature at ``feature_bits`` plus ``extra_bits`` for the columns the query
+   carries past the scorer (default a 32-bit group key and a 32-bit value).
+
+
+.. py:function:: card_rows_per_s(e: Ensemble, card: Card, resident: bool, rows_per_cycle: int = 1, extra_bits: int = 64) -> float
+
+.. py:function:: split_rows_per_s(rows: int, card_rate: float, host_rate: float, fixed_s: float) -> float
+
+   Rows/s for ``rows`` split between the card and the host running at once, the split chosen so
+   both finish together; the card pays ``fixed_s`` per job. Host alone when that is faster.
+
+
+.. py:function:: screen(host_rows_per_s: dict[int, float], rows: int, budgets: dict[str, int], ensembles: list[Ensemble], part: Part = XC7K325T, card: Card = DPV2, extra_bits: int = 64) -> list[dict]
+
+   One line per ensemble, engine, budget and posture. ``host_rows_per_s`` maps depth to the
+   host's best rows/s for the full query; ``budgets`` maps a name to the LUT already used
+   beside the scorer. A line passes when the engine fits (LUT, and LUTRAM for the memory-backed
+   engine) and the best card plus host split beats the host alone.
+
+
+.. py:function:: main(argv: list[str] | None = None) -> None
+

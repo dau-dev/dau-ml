@@ -7,8 +7,9 @@ dau_ml.baselines
 
    CPU scorers for the same rows, each returning the positive-class probability.
 
-   The compiled and ONNX forms need the ``bench`` extra (treelite, tl2cgen, onnxmltools,
-   onnxruntime) and a C compiler for tl2cgen.
+   The compiled, ONNX and polars forms need the ``bench`` extra (treelite, tl2cgen, onnxmltools,
+   onnxruntime, polars) and a C compiler for tl2cgen. lleaves is absent on purpose: it compiles
+   LightGBM models only and cannot read an XGBoost booster.
 
 
 
@@ -31,6 +32,7 @@ Functions
    dau_ml.baselines.onnx_model
    dau_ml.baselines.onnxruntime_scorer
    dau_ml.baselines.fused
+   dau_ml.baselines.polars_query
 
 
 Module Contents
@@ -51,9 +53,18 @@ Module Contents
 
 .. py:function:: onnxruntime_scorer(model: bytes, nthread: int) -> Scorer
 
-.. py:function:: fused(scorer: Scorer, X: numpy.ndarray, value: numpy.ndarray, threshold: float, chunk: int = 1 << 16) -> tuple[int, float]
+.. py:function:: fused(scorer: Scorer, X: numpy.ndarray, key: numpy.ndarray, value: numpy.ndarray, threshold: float, groups: int, chunk: int = 1 << 16) -> tuple[numpy.ndarray, numpy.ndarray]
 
-   Score, filter by ``probability > threshold`` and aggregate (count, sum of ``value``),
-   one cache-sized chunk at a time so scores never leave the chunk.
+   Score, filter by ``probability > threshold``, group by ``key`` (``0 <= key < groups``) and
+   aggregate a count and a sum of ``value`` per group, one cache-sized chunk at a time so scores
+   never leave the chunk.
+
+
+.. py:function:: polars_query(scorer: Scorer, frame: polars.DataFrame, features: str | list[str], threshold: float) -> polars.DataFrame
+
+   The same query in polars: a score column, ``score > threshold``, then ``group_by("key")``
+   with ``pl.len()`` and ``pl.col("value").sum()``. ``features`` names one fixed-size Array
+   column (handed to the scorer without a copy) or a list of float columns (copied into a
+   row-major array first).
 
 

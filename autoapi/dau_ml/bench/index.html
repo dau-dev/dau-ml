@@ -123,6 +123,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../envelope/index.html">
+      <span class="fd-link-text">dau_ml.envelope</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../golden/index.html">
       <span class="fd-link-text">dau_ml.golden</span>
     </a>
@@ -148,6 +153,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../../test_golden/index.html">
       <span class="fd-link-text">test_golden</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../test_envelope/index.html">
+      <span class="fd-link-text">test_envelope</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -228,6 +238,11 @@
 <span id="dau-ml-bench"></span><h1>dau_ml.bench<a class="headerlink" href="#module-dau_ml.bench" title="Link to this heading">¶</a></h1>
 <p>Golden agreement, calibration and CPU scoring rates for XGBoost ensembles on Higgs.</p>
 <p>python -m dau_ml.bench –data-home ~/work/data –depths 4 6 –threads 1 4</p>
+<p>Timing scores encoded test rows drawn with replacement and runs the demo query on them: keep rows
+whose probability exceeds the calibrated threshold, group by a uniform random key, count and sum
+one raw feature. Every scorer runs alone and in the chunked fused form; the polars rows run the same
+query in polars with the fastest fused scorer for that thread count. Polars’ own operators use its
+thread pool (<code class="docutils literal notranslate"><span class="pre">POLARS_MAX_THREADS</span></code>, all cores by default) whatever the scorer’s thread count.</p>
 <section id="functions">
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
@@ -235,8 +250,8 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.bench.golden_report" title="dau_ml.bench.golden_report"><code class="xref py py-obj docutils literal notranslate"><span class="pre">golden_report</span></code></a>(X, y, trees, depth[, seed, bits, ...]) → tuple[dict, xgboost.Booster, dau_ml.golden.IntegerEnsemble, numpy.ndarray, numpy.ndarray]</p></td>
 <td><p>Train on encoded features, compare the integer golden with the float model and</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.bench.timing_report" title="dau_ml.bench.timing_report"><code class="xref py py-obj docutils literal notranslate"><span class="pre">timing_report</span></code></a>(model, Xb, vb, threshold, threads, repeat) → list[dict]</p></td>
-<td><p>Rows/s for every scorer alone and fused with <code class="docutils literal notranslate"><span class="pre">probability</span> <span class="pre">&gt;</span> <span class="pre">threshold</span></code> and a count</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.bench.timing_report" title="dau_ml.bench.timing_report"><code class="xref py py-obj docutils literal notranslate"><span class="pre">timing_report</span></code></a>(model, Xb, kb, vb, threshold, groups, ...) → list[dict]</p></td>
+<td><p>Rows/s for every scorer alone and fused with <code class="docutils literal notranslate"><span class="pre">probability</span> <span class="pre">&gt;</span> <span class="pre">threshold</span></code>, a group-by on</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.bench.main" title="dau_ml.bench.main"><code class="xref py py-obj docutils literal notranslate"><span class="pre">main</span></code></a>([argv]) → None</p></td>
 <td><p></p></td>
@@ -255,9 +270,10 @@ calibrate. Returns the report, the booster, its golden, and the encoded and raw 
 
 <dl class="py function">
 <dt class="sig sig-object py" id="dau_ml.bench.timing_report">
-<span class="sig-prename descclassname"><span class="pre">dau_ml.bench.</span></span><span class="sig-name descname"><span class="pre">timing_report</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">xgboost.Booster</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Xb</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vb</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threads</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">repeat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_ml/bench.html#timing_report"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.bench.timing_report" title="Link to this definition">¶</a></dt>
-<dd><p>Rows/s for every scorer alone and fused with <code class="docutils literal notranslate"><span class="pre">probability</span> <span class="pre">&gt;</span> <span class="pre">threshold</span></code> and a count
-and sum of <code class="docutils literal notranslate"><span class="pre">vb</span></code>. Best of <code class="docutils literal notranslate"><span class="pre">repeat</span></code> warm runs.</p>
+<span class="sig-prename descclassname"><span class="pre">dau_ml.bench.</span></span><span class="sig-name descname"><span class="pre">timing_report</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">xgboost.Booster</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Xb</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kb</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vb</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">groups</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threads</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">repeat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_ml/bench.html#timing_report"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.bench.timing_report" title="Link to this definition">¶</a></dt>
+<dd><p>Rows/s for every scorer alone and fused with <code class="docutils literal notranslate"><span class="pre">probability</span> <span class="pre">&gt;</span> <span class="pre">threshold</span></code>, a group-by on
+<code class="docutils literal notranslate"><span class="pre">kb</span></code> and a count and sum of <code class="docutils literal notranslate"><span class="pre">vb</span></code>, then the same query in polars with the fastest fused
+scorer, features as one Array column and as separate columns. Best of <code class="docutils literal notranslate"><span class="pre">repeat</span></code> warm runs.</p>
 </dd></dl>
 
 <dl class="py function">

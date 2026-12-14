@@ -15,6 +15,7 @@ Submodules
    /autoapi/dau_ml/calibration/index
    /autoapi/dau_ml/data/index
    /autoapi/dau_ml/encoding/index
+   /autoapi/dau_ml/envelope/index
    /autoapi/dau_ml/golden/index
 
 

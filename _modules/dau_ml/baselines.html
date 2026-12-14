@@ -527,6 +527,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_ml/envelope/index.html">
+      <span class="fd-link-text">dau_ml.envelope</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_ml/golden/index.html">
       <span class="fd-link-text">dau_ml.golden</span>
     </a>
@@ -552,6 +557,11 @@ window.runMermaid = runMermaid;</script>
   <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/test_golden/index.html">
       <span class="fd-link-text">test_golden</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_envelope/index.html">
+      <span class="fd-link-text">test_envelope</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -604,16 +614,30 @@ window.runMermaid = runMermaid;</script>
   <h1>Source code for dau_ml.baselines</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""CPU scorers for the same rows, each returning the positive-class probability.</span>
 
-<span class="sd">The compiled and ONNX forms need the ``bench`` extra (treelite, tl2cgen, onnxmltools,</span>
-<span class="sd">onnxruntime) and a C compiler for tl2cgen.</span>
+<span class="sd">The compiled, ONNX and polars forms need the ``bench`` extra (treelite, tl2cgen, onnxmltools,</span>
+<span class="sd">onnxruntime, polars) and a C compiler for tl2cgen. lleaves is absent on purpose: it compiles</span>
+<span class="sd">LightGBM models only and cannot read an XGBoost booster.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xgboost</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xgb</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"Scorer"</span><span class="p">,</span> <span class="s2">"compile_tl2cgen"</span><span class="p">,</span> <span class="s2">"fused"</span><span class="p">,</span> <span class="s2">"onnx_model"</span><span class="p">,</span> <span class="s2">"onnxruntime_scorer"</span><span class="p">,</span> <span class="s2">"tl2cgen_scorer"</span><span class="p">,</span> <span class="s2">"xgboost_scorer"</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"Scorer"</span><span class="p">,</span>
+    <span class="s2">"compile_tl2cgen"</span><span class="p">,</span>
+    <span class="s2">"fused"</span><span class="p">,</span>
+    <span class="s2">"onnx_model"</span><span class="p">,</span>
+    <span class="s2">"onnxruntime_scorer"</span><span class="p">,</span>
+    <span class="s2">"polars_query"</span><span class="p">,</span>
+    <span class="s2">"tl2cgen_scorer"</span><span class="p">,</span>
+    <span class="s2">"xgboost_scorer"</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="n">Scorer</span> <span class="o">=</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span>
 
@@ -676,16 +700,45 @@ window.runMermaid = runMermaid;</script>
 
 <div class="viewcode-block" id="fused">
 <a class="viewcode-back" href="../../autoapi/dau_ml/baselines/index.html#dau_ml.baselines.fused">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">fused</span><span class="p">(</span><span class="n">scorer</span><span class="p">:</span> <span class="n">Scorer</span><span class="p">,</span> <span class="n">X</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">threshold</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">chunk</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">16</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Score, filter by ``probability &gt; threshold`` and aggregate (count, sum of ``value``),</span>
-<span class="sd">    one cache-sized chunk at a time so scores never leave the chunk."""</span>
-    <span class="n">count</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="n">total</span> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">fused</span><span class="p">(</span>
+    <span class="n">scorer</span><span class="p">:</span> <span class="n">Scorer</span><span class="p">,</span> <span class="n">X</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">threshold</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">groups</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">chunk</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">16</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Score, filter by ``probability &gt; threshold``, group by ``key`` (``0 &lt;= key &lt; groups``) and</span>
+<span class="sd">    aggregate a count and a sum of ``value`` per group, one cache-sized chunk at a time so scores</span>
+<span class="sd">    never leave the chunk."""</span>
+    <span class="n">count</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">groups</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">chunk</span><span class="p">):</span>
         <span class="n">keep</span> <span class="o">=</span> <span class="n">scorer</span><span class="p">(</span><span class="n">X</span><span class="p">[</span><span class="n">i</span> <span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="n">chunk</span><span class="p">])</span> <span class="o">&gt;</span> <span class="n">threshold</span>
-        <span class="n">count</span> <span class="o">+=</span> <span class="nb">int</span><span class="p">(</span><span class="n">keep</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
-        <span class="n">total</span> <span class="o">+=</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">[</span><span class="n">i</span> <span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="n">chunk</span><span class="p">][</span><span class="n">keep</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+        <span class="n">k</span> <span class="o">=</span> <span class="n">key</span><span class="p">[</span><span class="n">i</span> <span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="n">chunk</span><span class="p">][</span><span class="n">keep</span><span class="p">]</span>
+        <span class="n">count</span> <span class="o">+=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">minlength</span><span class="o">=</span><span class="n">groups</span><span class="p">)</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="n">np</span><span class="o">.</span><span class="n">bincount</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">value</span><span class="p">[</span><span class="n">i</span> <span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="n">chunk</span><span class="p">][</span><span class="n">keep</span><span class="p">],</span> <span class="n">minlength</span><span class="o">=</span><span class="n">groups</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">count</span><span class="p">,</span> <span class="n">total</span></div>
+
+
+
+<div class="viewcode-block" id="polars_query">
+<a class="viewcode-back" href="../../autoapi/dau_ml/baselines/index.html#dau_ml.baselines.polars_query">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">polars_query</span><span class="p">(</span><span class="n">scorer</span><span class="p">:</span> <span class="n">Scorer</span><span class="p">,</span> <span class="n">frame</span><span class="p">:</span> <span class="s2">"pl.DataFrame"</span><span class="p">,</span> <span class="n">features</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">threshold</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"pl.DataFrame"</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The same query in polars: a score column, ``score &gt; threshold``, then ``group_by("key")``</span>
+<span class="sd">    with ``pl.len()`` and ``pl.col("value").sum()``. ``features`` names one fixed-size Array</span>
+<span class="sd">    column (handed to the scorer without a copy) or a list of float columns (copied into a</span>
+<span class="sd">    row-major array first)."""</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">score</span><span class="p">(</span><span class="n">s</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">Series</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
+        <span class="n">X</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">features</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">s</span><span class="o">.</span><span class="n">struct</span><span class="o">.</span><span class="n">unnest</span><span class="p">()</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">order</span><span class="o">=</span><span class="s2">"c"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">scorer</span><span class="p">(</span><span class="n">X</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">))</span>
+
+    <span class="n">column</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="n">features</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">features</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">pl</span><span class="o">.</span><span class="n">struct</span><span class="p">(</span><span class="n">features</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">frame</span><span class="o">.</span><span class="n">lazy</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">score</span><span class="o">=</span><span class="n">column</span><span class="o">.</span><span class="n">map_batches</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">return_dtype</span><span class="o">=</span><span class="n">pl</span><span class="o">.</span><span class="n">Float32</span><span class="p">))</span>
+        <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"score"</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">threshold</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">group_by</span><span class="p">(</span><span class="s2">"key"</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">len</span><span class="p">(),</span> <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"value"</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+        <span class="o">.</span><span class="n">collect</span><span class="p">()</span>
+    <span class="p">)</span></div>
 
 </pre></div>
 

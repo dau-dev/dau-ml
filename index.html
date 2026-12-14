@@ -122,6 +122,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_ml/envelope/index.html">
+      <span class="fd-link-text">dau_ml.envelope</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/dau_ml/golden/index.html">
       <span class="fd-link-text">dau_ml.golden</span>
     </a>
@@ -147,6 +152,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/test_golden/index.html">
       <span class="fd-link-text">test_golden</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/test_envelope/index.html">
+      <span class="fd-link-text">test_envelope</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -214,8 +224,9 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">FeatureEncoding</span></code> maps float columns to unsigned integers and maps split thresholds through the same encoding.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">IntegerEnsemble</span></code> evaluates a binary-logistic XGBoost model on the encoded integers: integer comparisons, leaf values in fixed point, an exact integer margin. A model trained on the encoded columns reaches the same leaf as XGBoost on every row; the margin differs from XGBoost’s by at most half an LSB per tree.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Calibrator</span></code> maps the margin to a calibrated probability with isotonic regression. The map is monotone, so the filter <code class="docutils literal notranslate"><span class="pre">probability</span> <span class="pre">&gt;</span> <span class="pre">p</span></code> is one integer comparison on the margin.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">dau_ml.baselines</span></code> scores the same rows with XGBoost, a TL2cgen-compiled library and ONNX Runtime, alone or fused with a filter and an aggregation (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">dau-ml[bench]</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dau_ml.baselines</span></code> scores the same rows with XGBoost, a TL2cgen-compiled library and ONNX Runtime, alone or fused with a filter, a group-by and an aggregation, and runs the same query in polars (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">dau-ml[bench]</span></code>).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_ml.bench</span></code> downloads OpenML’s Higgs subset (dataset 23512), reports the golden’s agreement and calibration, and measures rows per second per scorer and thread count.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dau_ml.envelope</span></code> estimates LUTs for a baked and a memory-backed one-row-per-cycle engine from conifer’s fit and TreeLUT’s published points, the card’s rows per second from clock, link and fixed cost, and whether any ensemble fits beside a scan lane or a query personality and beats the host’s best form. <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_ml.envelope</span> <span class="pre">timing.json</span></code> runs the screen on the output of <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_ml.bench</span> <span class="pre">--json</span> <span class="pre">timing.json</span></code>.</p></li>
 </ul>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xgboost</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xgb</span>
