@@ -90,6 +90,49 @@ class IntegerEnsemble:
         """Integer margin in fixed point: ``base + sum of leaves``."""
         return self.base + self.leaf[np.arange(self.trees), self.leaves(q)].sum(axis=1)
 
+    def tree_ensemble(self, features: int, feature_bits: int = 16):
+        """The same model as a ``dau_core.tree_ensemble.TreeEnsembleModel``: full
+        trees of this ensemble's depth, the base folded into tree 0's leaves, and
+        leaves at the fewest bits that hold them, so its margin equals
+        :meth:`margin` on every row of ``features`` unsigned ``feature_bits``
+        integers.
+
+        A leaf above the deepest level is repeated below a node that compares
+        feature 0 against 0, and a split whose threshold every value falls on
+        one side of (at most 0, or at least ``2**feature_bits``) takes that side
+        on both children, so neither comparison can change the walk."""
+        from dau_core.tree_ensemble import TreeEnsembleModel, TreeEnsembleShape
+
+        depth = max(self.depth, 1)
+        nodes = (1 << depth) - 1
+        used = self.feature[self.left != np.arange(self.feature.shape[1])]
+        if used.size and used.max() >= features:
+            raise ValueError(f"the ensemble splits on feature {used.max()}, beyond the {features} given")
+        feature = np.zeros((self.trees, nodes), np.int64)
+        threshold = np.zeros((self.trees, nodes), np.int64)
+        leaf = np.zeros((self.trees, 1 << depth), np.int64)
+        for t in range(self.trees):
+            stack = [(0, 0, 0)]  # (full-tree node, level, ensemble node)
+            while stack:
+                full, level, n = stack.pop()
+                if level == depth:
+                    leaf[t, full - nodes] = self.leaf[t, n]
+                    continue
+                left, right, cut = int(self.left[t, n]), int(self.right[t, n]), int(self.threshold[t, n])
+                if left == n:
+                    left = right = n
+                elif cut <= 0:
+                    left = right
+                elif cut >= 1 << feature_bits:
+                    right = left
+                else:
+                    feature[t, full], threshold[t, full] = self.feature[t, n], cut
+                stack += [(2 * full + 1, level + 1, left), (2 * full + 2, level + 1, right)]
+        leaf[0] += self.base
+        leaf_bits = max(2, int(max(leaf.max(), -leaf.min() - 1)).bit_length() + 1)
+        shape = TreeEnsembleShape(trees=self.trees, depth=depth, features=features, feature_bits=feature_bits, leaf_bits=leaf_bits)
+        return TreeEnsembleModel(shape=shape, feature=feature.tolist(), threshold=threshold.tolist(), leaf=leaf.tolist())
+
     def probability(self, margin: np.ndarray) -> np.ndarray:
         return 1.0 / (1.0 + np.exp(-np.asarray(margin, dtype=np.float64) / 2**self.frac_bits))
 

@@ -29,6 +29,7 @@ classifiers = [
 ]
 
 dependencies = [
+    "dau-core",
     "numpy",
     "scikit-learn",
     "xgboost",
