@@ -15,5 +15,6 @@ This page contains auto-generated API reference documentation [#f1]_.
    /autoapi/test_encoding/index
    /autoapi/test_baselines/index
    /autoapi/test_calibration/index
+   /autoapi/test_tree_ensemble/index
 
 .. [#f1] Created with `sphinx-autoapi <https://github.com/readthedocs/sphinx-autoapi>`_

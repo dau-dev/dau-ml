@@ -87,6 +87,21 @@ Module Contents
 
 
 
+   .. py:method:: tree_ensemble(features: int, feature_bits: int = 16)
+
+      The same model as a ``dau_core.tree_ensemble.TreeEnsembleModel``: full
+      trees of this ensemble's depth, the base folded into tree 0's leaves, and
+      leaves at the fewest bits that hold them, so its margin equals
+      :meth:`margin` on every row of ``features`` unsigned ``feature_bits``
+      integers.
+
+      A leaf above the deepest level is repeated below a node that compares
+      feature 0 against 0, and a split whose threshold every value falls on
+      one side of (at most 0, or at least ``2**feature_bits``) takes that side
+      on both children, so neither comparison can change the walk.
+
+
+
    .. py:method:: probability(margin: numpy.ndarray) -> numpy.ndarray
 
 
