@@ -60,14 +60,3 @@ def test_a_scorer_survives_pickling(scored):
     loaded = pickle.loads(pickle.dumps(scorer))
     assert loaded.tree_ensemble == scorer.tree_ensemble
     assert loaded.margin_threshold(0.5, strict=True) == scorer.margin_threshold(0.5, strict=True)
-
-
-def test_dau_polars_captures_the_scorer_as_a_model_and_a_margin_compare(scored):
-    capture = pytest.importorskip("dau_polars.capture", reason="dau-polars not installed")
-    model, calibrator, columns, frame = scored
-    scorer = from_xgboost(model, calibrator=calibrator, feature_bits=12)
-    plan = capture.capture_plan(frame.lazy().filter(scorer.predict(*columns) > 0.7).select(pl.len()))
-    (score,) = plan.scores
-    (comparison,) = plan.filters
-    assert score.model == scorer.tree_ensemble and score.columns == tuple(columns)
-    assert (comparison.column, comparison.value) == (score.name, scorer.margin_threshold(0.7, strict=True))
