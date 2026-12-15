@@ -65,6 +65,24 @@ def test_a_model_refuses_values_its_shape_cannot_hold(update, match) -> None:
         _small_model().replace(**update)
 
 
+@pytest.mark.parametrize(
+    ("field", "value", "match"),
+    [("trees", 0, "trees"), ("depth", 9, "depth"), ("features", 0, "features"), ("feature_bits", 17, "feature_bits"), ("leaf_bits", 1, "leaf_bits")],
+)
+def test_a_shape_refuses_sizes_its_image_cannot_hold(field: str, value: int, match: str) -> None:
+    sizes = {"trees": 2, "depth": 2, "features": 3, "feature_bits": 4, "leaf_bits": 8, field: value}
+    with pytest.raises(ValueError, match=match):
+        TreeEnsembleShape(**sizes)
+
+
+def test_a_row_must_fit_the_shape() -> None:
+    model = _small_model()
+    with pytest.raises(ValueError, match="has 3 features, got 2"):
+        model.margin((1, 2))
+    with pytest.raises(ValueError, match="4 unsigned bits"):
+        model.margin((16, 0, 0))
+
+
 def test_a_shape_refuses_a_margin_wider_than_its_field() -> None:
     with pytest.raises(ValueError, match="margin"):
         TreeEnsembleShape(trees=1024, leaf_bits=24)
@@ -87,6 +105,8 @@ def test_a_padded_model_scores_every_row_the_same() -> None:
 
 
 def test_the_generator_refuses_rows_wider_than_a_beat_and_misplaced_models() -> None:
+    with pytest.raises(ValueError, match="slots must be 1, 2, 4 or 8"):
+        TreeEnsembleCoreGenerator(shape=SMALL, slots=3)
     with pytest.raises(ValueError, match="do not fit"):
         TreeEnsembleCoreGenerator(shape=TreeEnsembleShape(features=28, feature_bits=16), slots=2)
     with pytest.raises(ValueError, match="from field 3 do not fit"):
