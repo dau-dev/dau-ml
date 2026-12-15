@@ -1,0 +1,31 @@
+dau_ml.tests.test_golden
+========================
+
+.. py:module:: dau_ml.tests.test_golden
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_golden.test_leaves_match_xgboost_exactly
+   dau_ml.tests.test_golden.test_probability_error_is_bounded
+   dau_ml.tests.test_golden.test_float_model_maps_through_the_encoding
+   dau_ml.tests.test_golden.test_depth_is_the_deepest_leaf
+   dau_ml.tests.test_golden.test_rejects_other_objectives
+
+
+Module Contents
+---------------
+
+.. py:function:: test_leaves_match_xgboost_exactly(encoded, rows)
+
+.. py:function:: test_probability_error_is_bounded(encoded, rows, frac_bits)
+
+.. py:function:: test_float_model_maps_through_the_encoding(data, encoded)
+
+.. py:function:: test_depth_is_the_deepest_leaf(encoded)
+
+.. py:function:: test_rejects_other_objectives(encoded)
+

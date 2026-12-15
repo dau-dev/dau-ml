@@ -89,7 +89,7 @@ Module Contents
 
    .. py:method:: tree_ensemble(features: int, feature_bits: int = 16)
 
-      The same model as a ``dau_core.tree_ensemble.TreeEnsembleModel``: full
+      The same model as a ``dau_ml.tree_ensemble.TreeEnsembleModel``: full
       trees of this ensemble's depth, the base folded into tree 0's leaves, and
       leaves at the fewest bits that hold them, so its margin equals
       :meth:`margin` on every row of ``features`` unsigned ``feature_bits``

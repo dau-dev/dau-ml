@@ -1,0 +1,36 @@
+dau_ml.tests.conftest
+=====================
+
+.. py:module:: dau_ml.tests.conftest
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.tests.conftest._render_generated_cores
+   dau_ml.tests.conftest.data
+   dau_ml.tests.conftest.encoded
+   dau_ml.tests.conftest.rows
+
+
+Module Contents
+---------------
+
+.. py:function:: _render_generated_cores()
+
+   Compose this package's cores and render the generated ones once for
+   the session.
+
+   A generated core refuses its source path until rendered. Rendering here
+   keeps that refusal strict outside the tests while letting them read the
+   sources, as dau-core's suite does for its own palette.
+
+
+.. py:function:: data()
+
+.. py:function:: encoded(data)
+
+.. py:function:: rows(encoded)
+

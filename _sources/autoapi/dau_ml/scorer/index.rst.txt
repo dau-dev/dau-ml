@@ -40,7 +40,7 @@ Module Contents
 
 
    .. py:attribute:: tree_ensemble
-      :type:  dau_core.tree_ensemble.TreeEnsembleModel
+      :type:  dau_ml.tree_ensemble.TreeEnsembleModel
 
 
    .. py:attribute:: calibrator

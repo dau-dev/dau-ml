@@ -1,0 +1,41 @@
+dau_ml.tests.test_scorer
+========================
+
+.. py:module:: dau_ml.tests.test_scorer
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_scorer.pl
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_scorer.scored
+   dau_ml.tests.test_scorer.test_the_card_model_scores_the_same_margins_as_the_cpu_scorer
+   dau_ml.tests.test_scorer.test_a_probability_filter_keeps_the_rows_on_one_side_of_its_margin_threshold
+   dau_ml.tests.test_scorer.test_a_bound_beyond_every_reachable_probability_keeps_all_or_none
+   dau_ml.tests.test_scorer.test_a_scorer_survives_pickling
+
+
+Module Contents
+---------------
+
+.. py:data:: pl
+
+.. py:function:: scored(encoded)
+
+.. py:function:: test_the_card_model_scores_the_same_margins_as_the_cpu_scorer(scored)
+
+.. py:function:: test_a_probability_filter_keeps_the_rows_on_one_side_of_its_margin_threshold(scored, calibrated, compare, strict, keeps_above)
+
+.. py:function:: test_a_bound_beyond_every_reachable_probability_keeps_all_or_none(scored)
+
+.. py:function:: test_a_scorer_survives_pickling(scored)
+

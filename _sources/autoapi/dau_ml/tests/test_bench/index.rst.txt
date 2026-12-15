@@ -1,0 +1,22 @@
+dau_ml.tests.test_bench
+=======================
+
+.. py:module:: dau_ml.tests.test_bench
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_bench.test_golden_report
+   dau_ml.tests.test_bench.test_timing_report
+
+
+Module Contents
+---------------
+
+.. py:function:: test_golden_report(data)
+
+.. py:function:: test_timing_report(encoded, rows)
+

@@ -1,0 +1,25 @@
+dau_ml.tests.test_encoding
+==========================
+
+.. py:module:: dau_ml.tests.test_encoding
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_encoding.test_threshold_disagrees_only_below_it_inside_its_quantum
+   dau_ml.tests.test_encoding.test_value_equal_to_threshold_goes_right
+   dau_ml.tests.test_encoding.test_encode_clips_to_bits
+
+
+Module Contents
+---------------
+
+.. py:function:: test_threshold_disagrees_only_below_it_inside_its_quantum()
+
+.. py:function:: test_value_equal_to_threshold_goes_right()
+
+.. py:function:: test_encode_clips_to_bits()
+

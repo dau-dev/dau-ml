@@ -1,0 +1,89 @@
+dau_ml.tests.test_tree_ensemble_core
+====================================
+
+.. py:module:: dau_ml.tests.test_tree_ensemble_core
+
+.. autoapi-nested-parse::
+
+   The tree-ensemble model, its golden, its LOAD image, the generator's
+   refusals, the registered cores and their HDL against the golden.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_tree_ensemble_core.HDL
+   dau_ml.tests.test_tree_ensemble_core.SMALL
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_tree_ensemble_core._small_model
+   dau_ml.tests.test_tree_ensemble_core.test_a_row_goes_left_below_its_threshold_and_sums_the_leaves
+   dau_ml.tests.test_tree_ensemble_core.test_the_image_is_the_threshold_then_each_tree_nodes_then_leaves
+   dau_ml.tests.test_tree_ensemble_core.test_a_model_refuses_values_its_shape_cannot_hold
+   dau_ml.tests.test_tree_ensemble_core.test_a_shape_refuses_sizes_its_image_cannot_hold
+   dau_ml.tests.test_tree_ensemble_core.test_a_row_must_fit_the_shape
+   dau_ml.tests.test_tree_ensemble_core.test_a_shape_refuses_a_margin_wider_than_its_field
+   dau_ml.tests.test_tree_ensemble_core.test_a_random_model_is_a_function_of_its_seed
+   dau_ml.tests.test_tree_ensemble_core.test_a_padded_model_scores_every_row_the_same
+   dau_ml.tests.test_tree_ensemble_core.test_the_generator_refuses_rows_wider_than_a_beat_and_misplaced_models
+   dau_ml.tests.test_tree_ensemble_core.test_a_baked_core_renders_its_model_and_a_memory_core_a_load_port
+   dau_ml.tests.test_tree_ensemble_core.test_a_baked_level_is_one_stage_and_a_memory_level_three
+   dau_ml.tests.test_tree_ensemble_core.test_the_registered_points
+   dau_ml.tests.test_tree_ensemble_core.test_a_registered_core_renders_into_this_package
+   dau_ml.tests.test_tree_ensemble_core.test_the_score_tile_runs_on_the_memory_backed_core
+   dau_ml.tests.test_tree_ensemble_core.test_tree_ensemble_runs_real_cocotb_against_systemverilog
+
+
+Module Contents
+---------------
+
+.. py:data:: HDL
+
+.. py:data:: SMALL
+
+.. py:function:: _small_model() -> dau_ml.tree_ensemble.TreeEnsembleModel
+
+.. py:function:: test_a_row_goes_left_below_its_threshold_and_sums_the_leaves() -> None
+
+.. py:function:: test_the_image_is_the_threshold_then_each_tree_nodes_then_leaves() -> None
+
+.. py:function:: test_a_model_refuses_values_its_shape_cannot_hold(update, match) -> None
+
+.. py:function:: test_a_shape_refuses_sizes_its_image_cannot_hold(field: str, value: int, match: str) -> None
+
+.. py:function:: test_a_row_must_fit_the_shape() -> None
+
+.. py:function:: test_a_shape_refuses_a_margin_wider_than_its_field() -> None
+
+.. py:function:: test_a_random_model_is_a_function_of_its_seed() -> None
+
+.. py:function:: test_a_padded_model_scores_every_row_the_same() -> None
+
+.. py:function:: test_the_generator_refuses_rows_wider_than_a_beat_and_misplaced_models() -> None
+
+.. py:function:: test_a_baked_core_renders_its_model_and_a_memory_core_a_load_port() -> None
+
+.. py:function:: test_a_baked_level_is_one_stage_and_a_memory_level_three() -> None
+
+.. py:function:: test_the_registered_points(name: str, depth: int, memory_backed: bool) -> None
+
+.. py:function:: test_a_registered_core_renders_into_this_package(name: str) -> None
+
+.. py:function:: test_the_score_tile_runs_on_the_memory_backed_core() -> None
+
+.. py:function:: test_tree_ensemble_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path, monkeypatch, memory_backed: bool, trees: int, depth: int, features: int, feature_bits: int, slots: int, feature_field: int) -> None
+
+   Small shapes of both variants against the golden: an odd tree count
+   (the adder tree's carried operand) on a 128-bit beat, its features inside
+   the quad row, and the 28 16-bit features behind a key and a value that
+   fill a 512-bit row.
+
+

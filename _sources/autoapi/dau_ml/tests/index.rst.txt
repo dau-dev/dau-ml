@@ -1,0 +1,26 @@
+dau_ml.tests
+============
+
+.. py:module:: dau_ml.tests
+
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   /autoapi/dau_ml/tests/conftest/index
+   /autoapi/dau_ml/tests/dau_tree_ensemble_tb/index
+   /autoapi/dau_ml/tests/test_all/index
+   /autoapi/dau_ml/tests/test_baselines/index
+   /autoapi/dau_ml/tests/test_bench/index
+   /autoapi/dau_ml/tests/test_calibration/index
+   /autoapi/dau_ml/tests/test_encoding/index
+   /autoapi/dau_ml/tests/test_envelope/index
+   /autoapi/dau_ml/tests/test_golden/index
+   /autoapi/dau_ml/tests/test_scorer/index
+   /autoapi/dau_ml/tests/test_tree_ensemble/index
+   /autoapi/dau_ml/tests/test_tree_ensemble_core/index
+
+
