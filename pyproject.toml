@@ -70,6 +70,11 @@ develop = [
 
 [project.scripts]
 
+# joins the hydra searchpath, so +dau-ml=cores composes this package's
+# cores and tiles next to dau-core's palette
+[project.entry-points."hydra.lernaplugins"]
+dau-ml = "pkg:dau_ml.config"
+
 [project.urls]
 Repository = "https://github.com/dau-dev/dau-ml"
 Homepage = "https://github.com/dau-dev/dau-ml"

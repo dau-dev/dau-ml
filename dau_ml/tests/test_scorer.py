@@ -6,9 +6,9 @@ import pytest
 
 from dau_ml import Calibrator
 from dau_ml.scorer import from_xgboost
+from dau_ml.tree_ensemble import tree_ensemble_margins
 
 pl = pytest.importorskip("polars")
-tree_ensemble = pytest.importorskip("dau_core.tree_ensemble", reason="the installed dau-core has no tree-ensemble golden")
 
 
 @pytest.fixture(scope="module")
@@ -25,7 +25,7 @@ def test_the_card_model_scores_the_same_margins_as_the_cpu_scorer(scored):
     model, _, columns, frame = scored
     scorer = from_xgboost(model, feature_bits=12)
     rows = frame.select(columns).to_numpy()
-    assert tree_ensemble.tree_ensemble_margins(scorer.tree_ensemble, rows.tolist()) == scorer.ensemble.margin(rows).tolist()
+    assert tree_ensemble_margins(scorer.tree_ensemble, rows.tolist()) == scorer.ensemble.margin(rows).tolist()
     assert scorer.tree_ensemble.shape.features == len(columns)
 
 

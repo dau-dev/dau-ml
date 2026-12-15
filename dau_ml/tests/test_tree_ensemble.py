@@ -5,8 +5,7 @@ from sklearn.datasets import make_classification
 from dau_ml.data import split, train
 from dau_ml.encoding import FeatureEncoding
 from dau_ml.golden import IntegerEnsemble
-
-tree_ensemble = pytest.importorskip("dau_core.tree_ensemble", reason="the installed dau-core has no tree-ensemble golden")
+from dau_ml.tree_ensemble import tree_ensemble_margins
 
 
 def _edges(features: int, bits: int) -> np.ndarray:
@@ -19,7 +18,7 @@ def _edges(features: int, bits: int) -> np.ndarray:
 def _assert_same_margins(ensemble: IntegerEnsemble, rows: np.ndarray, bits: int) -> None:
     model = ensemble.tree_ensemble(rows.shape[1], bits)
     assert model.shape.depth == ensemble.depth
-    assert tree_ensemble.tree_ensemble_margins(model, rows.tolist()) == ensemble.margin(rows).tolist()
+    assert tree_ensemble_margins(model, rows.tolist()) == ensemble.margin(rows).tolist()
 
 
 def test_a_higgs_shaped_model_scores_the_same_on_the_card_golden():
