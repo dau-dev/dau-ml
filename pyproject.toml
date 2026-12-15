@@ -41,8 +41,8 @@ bench = [
     "onnxmltools",
     "onnxruntime",
     "polars",
-    "tl2cgen<1",
-    "treelite<5",
+    "tl2cgen",
+    "treelite>=4,<5",
 ]
 develop = [
     "build",
@@ -60,8 +60,8 @@ develop = [
     "pytest",
     "pytest-cov",
     "ruff",
-    "tl2cgen<1",
-    "treelite<5",
+    "tl2cgen",
+    "treelite>=4,<5",
     "twine",
     "ty",
     "uv",
