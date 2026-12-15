@@ -1,0 +1,44 @@
+test_scorer
+===========
+
+.. py:module:: test_scorer
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   test_scorer.pl
+   test_scorer.tree_ensemble
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_scorer.scored
+   test_scorer.test_the_card_model_scores_the_same_margins_as_the_cpu_scorer
+   test_scorer.test_a_probability_filter_keeps_the_rows_on_one_side_of_its_margin_threshold
+   test_scorer.test_a_bound_beyond_every_reachable_probability_keeps_all_or_none
+   test_scorer.test_a_scorer_survives_pickling
+
+
+Module Contents
+---------------
+
+.. py:data:: pl
+
+.. py:data:: tree_ensemble
+
+.. py:function:: scored(encoded)
+
+.. py:function:: test_the_card_model_scores_the_same_margins_as_the_cpu_scorer(scored)
+
+.. py:function:: test_a_probability_filter_keeps_the_rows_on_one_side_of_its_margin_threshold(scored, calibrated, compare, strict, keeps_above)
+
+.. py:function:: test_a_bound_beyond_every_reachable_probability_keeps_all_or_none(scored)
+
+.. py:function:: test_a_scorer_survives_pickling(scored)
+

@@ -1,0 +1,76 @@
+dau_ml.scorer
+=============
+
+.. py:module:: dau_ml.scorer
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_ml.scorer.Scorer
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.scorer.from_xgboost
+
+
+Module Contents
+---------------
+
+.. py:class:: Scorer
+
+   A booster's probability as a polars expression.
+
+   ``scorer.predict("f0", "f1", ...) > 0.9`` inside ``filter`` scores the rows on
+   the CPU through :class:`IntegerEnsemble`, and dau-polars reads the same object
+   to put the model on the card: ``tree_ensemble`` is the model the card loads and
+   ``margin_threshold`` turns the probability bound into one integer compare on
+   the margin. The columns are the encoded unsigned integers the booster was
+   trained on, in the booster's feature order.
+
+
+   .. py:attribute:: ensemble
+      :type:  dau_ml.golden.IntegerEnsemble
+
+
+   .. py:attribute:: tree_ensemble
+      :type:  dau_core.tree_ensemble.TreeEnsembleModel
+
+
+   .. py:attribute:: calibrator
+      :type:  dau_ml.calibration.Calibrator | None
+      :value: None
+
+
+
+   .. py:method:: probability(margin: numpy.ndarray) -> numpy.ndarray
+
+
+   .. py:method:: margin_threshold(p: float, strict: bool) -> int
+
+      Smallest margin whose probability is above ``p`` (``strict``) or at
+      least ``p``. The probability never falls as the margin rises, so a
+      filter on it keeps exactly the rows at or above this margin; past the
+      reachable margins it is one beyond them on either side.
+
+
+
+   .. py:method:: __call__(struct: polars.Series) -> polars.Series
+
+
+   .. py:method:: predict(*columns: str) -> polars.Expr
+
+
+.. py:function:: from_xgboost(booster: xgboost.Booster, calibrator: dau_ml.calibration.Calibrator | None = None, feature_bits: int = 16, frac_bits: int = 16) -> Scorer
+
+   A scorer for a binary-logistic booster trained on ``feature_bits``-bit
+   encoded integers, with leaves at ``frac_bits`` fractional bits. Without a
+   calibrator the probability is the booster's sigmoid of the margin.
+
+

@@ -1,0 +1,32 @@
+test_dau_polars_capture
+=======================
+
+.. py:module:: test_dau_polars_capture
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   test_dau_polars_capture.pl
+   test_dau_polars_capture.capture
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_dau_polars_capture.test_dau_polars_captures_the_scorer_as_a_model_and_a_margin_compare
+
+
+Module Contents
+---------------
+
+.. py:data:: pl
+
+.. py:data:: capture
+
+.. py:function:: test_dau_polars_captures_the_scorer_as_a_model_and_a_margin_compare(encoded)
+
