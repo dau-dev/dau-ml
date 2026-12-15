@@ -23,7 +23,9 @@ tree-ensemble:
   # 50 of the BRAM36 are the leaf memories, which synthesis moved into block
   # RAM with the leaf register, and 3.5 the output FIFO, which holds one quad
   # row a beat; the node memories are distributed RAM.
-  measured_from: 1:8649e3cdb868c4cc695664c5a79ca53ef1c5d0786ef60c4d35dd22a6879e2abf
+  # Re-stamped on the move out of dau-core: the digest covers the package, and
+  # the rendered source differs only in two comment lines, so the points stand.
+  measured_from: 1:fd460940ef71ee5350c215963e6f5118a69b82467192629173876ca89426f604
   resources:
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
@@ -90,7 +92,9 @@ tree-ensemble-d4:
   # Two thirds of the depth-6 core for two thirds of its levels: a level costs
   # the same feature mux per tree at any depth. The 3.5 BRAM36 are the output
   # FIFO; 16-deep leaf memories stay in distributed RAM.
-  measured_from: 1:62c58c45716d91bbbc2e298bd2b929ae0483f5c6686f25275cb33ffe3f0fee86
+  # Re-stamped on the move out of dau-core: the digest covers the package, and
+  # the rendered source differs only in two comment lines, so the points stand.
+  measured_from: 1:b86a05819ce172d9e468cd20283a909dffb91efba07752d1571d5b7285c24722
   resources:
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
@@ -154,7 +158,9 @@ tree-ensemble-baked:
   # A fifth of the memory-backed core's LUTs: comparisons against constants
   # need no feature mux. The leaf tables are ROMs that synthesis placed in 50
   # BRAM36 beside the FIFO's 3.5.
-  measured_from: 1:d1f6cc78c367011ea25adadf35bc64487e90b375ba236c5e3e4c0d7d80e4726d
+  # Re-stamped on the move out of dau-core: the digest covers the package, and
+  # the rendered source differs only in two comment lines, so the points stand.
+  measured_from: 1:a0109562eb269ca623fa625639b09c2bdcba34b19ef4825e229b21d2b4472486
   resources:
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
@@ -215,7 +221,9 @@ tree-ensemble-baked-d4:
   # Measured 2026-12-14 via dau-build task=tasks/build/synthesize-cores, out of
   # context on the Kintex at 150 and 125 MHz; the rendered source is the closure.
   # The 3.5 BRAM36 are the output FIFO; the 16-entry leaf ROMs stay in LUTs.
-  measured_from: 1:4b5d288e7bac70a71eb347e46a7caf4859cc6a8f1d341715c5d6cb331d355833
+  # Re-stamped on the move out of dau-core: the digest covers the package, and
+  # the rendered source differs only in two comment lines, so the points stand.
+  measured_from: 1:e5f1bd48af2b1bed7e5d84dad1f90012874c1f9ea67cd7b004f62591cc1cbcd6
   resources:
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
