@@ -52,6 +52,7 @@ develop = [
     "check-dist",
     "cocotb",
     "codespell",
+    "dau-sim",
     "hatchling",
     "mdformat",
     "mdformat-myst",
