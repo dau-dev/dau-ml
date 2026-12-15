@@ -25,7 +25,9 @@ import numpy as np
 import xgboost as xgb
 from sklearn.datasets import make_classification
 
-from dau_ml import Calibrator, FeatureEncoding, IntegerEnsemble
+from dau_ml.calibration import Calibrator
+from dau_ml.encoding import FeatureEncoding
+from dau_ml.golden import IntegerEnsemble
 from dau_ml.data import split, train
 
 X, y = make_classification(n_samples=20_000, n_features=16, n_informative=10, random_state=0)

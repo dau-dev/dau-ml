@@ -1,5 +1,5 @@
-from dau_ml import *
+import dau_ml
 
 
 def test_all():
-    assert True
+    assert dau_ml.__version__

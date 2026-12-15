@@ -4,7 +4,7 @@ import pickle
 import numpy as np
 import pytest
 
-from dau_ml import Calibrator
+from dau_ml.calibration import Calibrator
 from dau_ml.scorer import from_xgboost
 from dau_ml.tree_ensemble import tree_ensemble_margins
 

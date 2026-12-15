@@ -48,6 +48,7 @@ develop = [
     "build",
     "bump-my-version",
     "check-dist",
+    "cocotb",
     "codespell",
     "hatchling",
     "mdformat",
