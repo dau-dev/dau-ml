@@ -9,7 +9,8 @@ from dau_ml.golden import IntegerEnsemble
 
 if TYPE_CHECKING:
     import polars as pl
-    from dau_core.tree_ensemble import TreeEnsembleModel
+
+    from dau_ml.tree_ensemble import TreeEnsembleModel
 
 __all__ = ("Scorer", "from_xgboost")
 

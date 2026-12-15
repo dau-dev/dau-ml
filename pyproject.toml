@@ -29,7 +29,9 @@ classifiers = [
 ]
 
 dependencies = [
-    "dau-core>=0.21",
+    "dau-core>=0.23",
+    # the search-path bridge that honours the hydra.lernaplugins entry point below
+    "lerna>=2.0.4",
     "numpy",
     "scikit-learn",
     "xgboost",
@@ -48,6 +50,7 @@ develop = [
     "build",
     "bump-my-version",
     "check-dist",
+    "cocotb",
     "codespell",
     "hatchling",
     "mdformat",
@@ -69,6 +72,11 @@ develop = [
 ]
 
 [project.scripts]
+
+# joins the hydra searchpath, so +dau-ml=cores composes this package's
+# cores and tiles next to dau-core's palette
+[project.entry-points."hydra.lernaplugins"]
+dau-ml = "pkg:dau_ml.config"
 
 [project.urls]
 Repository = "https://github.com/dau-dev/dau-ml"
@@ -94,6 +102,10 @@ replace = 'version = "{new_version}"'
 branch = true
 omit = [
     "dau_ml/tests/integration/*",
+    # cocotb benches execute inside the Verilator/cocotb subprocess (and not
+    # at all where verilator is absent): pytest-process coverage over them is
+    # structurally meaningless
+    "dau_ml/tests/*_tb.py",
 ]
 
 [tool.coverage.report]

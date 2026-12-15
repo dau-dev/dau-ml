@@ -158,6 +158,10 @@ emsdk
 /outputs/
 /multirun/
 
+# Rendered output of generated cores, rendered beside the package that
+# declares them; a committed copy would go stale against its generator.
+dau_ml/hdl/generated/
+
 # AI
 ROADMAP.md
 AGENTS.md

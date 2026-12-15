@@ -91,7 +91,7 @@ class IntegerEnsemble:
         return self.base + self.leaf[np.arange(self.trees), self.leaves(q)].sum(axis=1)
 
     def tree_ensemble(self, features: int, feature_bits: int = 16):
-        """The same model as a ``dau_core.tree_ensemble.TreeEnsembleModel``: full
+        """The same model as a ``dau_ml.tree_ensemble.TreeEnsembleModel``: full
         trees of this ensemble's depth, the base folded into tree 0's leaves, and
         leaves at the fewest bits that hold them, so its margin equals
         :meth:`margin` on every row of ``features`` unsigned ``feature_bits``
@@ -101,7 +101,7 @@ class IntegerEnsemble:
         feature 0 against 0, and a split whose threshold every value falls on
         one side of (at most 0, or at least ``2**feature_bits``) takes that side
         on both children, so neither comparison can change the walk."""
-        from dau_core.tree_ensemble import TreeEnsembleModel, TreeEnsembleShape
+        from dau_ml.tree_ensemble import TreeEnsembleModel, TreeEnsembleShape
 
         depth = max(self.depth, 1)
         nodes = (1 << depth) - 1

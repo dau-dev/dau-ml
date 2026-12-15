@@ -15,6 +15,7 @@ dau-ml holds the integer reference for scoring rows with a gradient-boosted tree
 - `IntegerEnsemble` evaluates a binary-logistic XGBoost model on the encoded integers: integer comparisons, leaf values in fixed point, an exact integer margin. A model trained on the encoded columns reaches the same leaf as XGBoost on every row; the margin differs from XGBoost's by at most half an LSB per tree.
 - `Calibrator` maps the margin to a calibrated probability with isotonic regression. The map is monotone, so the filter `probability > p` is one integer comparison on the margin.
 - `from_xgboost(booster, calibrator)` returns a `Scorer`: `scorer.predict("f0", "f1", ...) > 0.9` inside a polars `filter` scores the rows on the CPU, and dau-polars reads the same object to load the model on the card and turn the bound into a compare on the margin.
+- The `tree-ensemble`, `tree-ensemble-d4`, `tree-ensemble-baked` and `tree-ensemble-baked-d4` cores and the `score` tile are declared in `dau_ml/config/dau-ml/cores.yaml`. `dau_ml.tree_ensemble` is their golden and LOAD image, and `dau_ml.tree_ensemble_generator` renders their HDL from the shape into `dau_ml/hdl/generated`. Select the group with `+dau-ml=cores` to compose them next to dau-core's palette.
 - `dau_ml.baselines` scores the same rows with XGBoost, a TL2cgen-compiled library and ONNX Runtime, alone or fused with a filter, a group-by and an aggregation, and runs the same query in polars (`pip install dau-ml[bench]`).
 - `python -m dau_ml.bench` downloads OpenML's Higgs subset (dataset 23512), reports the golden's agreement and calibration, and measures rows per second per scorer and thread count.
 - `dau_ml.envelope` estimates LUTs for a baked and a memory-backed one-row-per-cycle engine from conifer's fit and TreeLUT's published points, the card's rows per second from clock, link and fixed cost, and whether any ensemble fits beside a scan lane or a query personality and beats the host's best form. `python -m dau_ml.envelope timing.json` runs the screen on the output of `python -m dau_ml.bench --json timing.json`.
@@ -24,7 +25,9 @@ import numpy as np
 import xgboost as xgb
 from sklearn.datasets import make_classification
 
-from dau_ml import Calibrator, FeatureEncoding, IntegerEnsemble
+from dau_ml.calibration import Calibrator
+from dau_ml.encoding import FeatureEncoding
+from dau_ml.golden import IntegerEnsemble
 from dau_ml.data import split, train
 
 X, y = make_classification(n_samples=20_000, n_features=16, n_informative=10, random_state=0)

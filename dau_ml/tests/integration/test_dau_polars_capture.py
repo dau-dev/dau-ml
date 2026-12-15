@@ -1,6 +1,6 @@
 import pytest
 
-from dau_ml import Calibrator
+from dau_ml.calibration import Calibrator
 from dau_ml.scorer import from_xgboost
 
 pl = pytest.importorskip("polars")
