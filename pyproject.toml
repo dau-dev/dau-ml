@@ -102,6 +102,10 @@ replace = 'version = "{new_version}"'
 branch = true
 omit = [
     "dau_ml/tests/integration/*",
+    # cocotb benches execute inside the Verilator/cocotb subprocess (and not
+    # at all where verilator is absent): pytest-process coverage over them is
+    # structurally meaningless
+    "dau_ml/tests/*_tb.py",
 ]
 
 [tool.coverage.report]
