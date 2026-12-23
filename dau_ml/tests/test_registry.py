@@ -8,6 +8,7 @@ import re
 from importlib.util import find_spec
 
 import pytest
+from dau_core.composition import LOAD_PHASE_BINDING
 
 from dau_ml import dot_product, linear, row_tree_ensemble
 
@@ -15,7 +16,7 @@ CORES = {"linear-score": linear, "dot-product": dot_product, "row-tree-ensemble"
 # cores with no synthesis point yet: they price no design until measured, and
 # this set only shrinks
 UNMEASURED = frozenset(CORES)
-TILES = ("linear-4",)
+TILES = ("linear-4", "linear-model")
 
 
 @pytest.mark.parametrize("name", sorted(CORES))
@@ -64,11 +65,16 @@ def test_the_tiles_set_ports_parameters_and_operators_their_cores_declare(name: 
         assert set(used.parameters()) <= set(definition.parameters)
         for expression in declared.expressions:
             for port, value in declared.config_for(expression)[used.label].items():
+                if value == LOAD_PHASE_BINDING:
+                    assert port == "cfg_load" and definition.config_operator(port) is None
+                    continue
                 operator = definition.config_operator(port)
-                if isinstance(value, str):
-                    assert operator is not None and value in operator.__members__, (port, value)
-                else:
-                    assert operator is None, (port, value)
+                # a list is the values the staging chooses between
+                for choice in value if isinstance(value, tuple) else (value,):
+                    if isinstance(choice, str):
+                        assert operator is not None and choice in operator.__members__, (port, choice)
+                    else:
+                        assert operator is None, (port, choice)
 
 
 def test_a_linear_tile_binds_every_term_of_the_core() -> None:
@@ -79,3 +85,13 @@ def test_a_linear_tile_binds_every_term_of_the_core() -> None:
     (used,) = contributed_tiles()["linear-4"].cores
     stream = {"clk", "rst", "input_valid", "input_data", "input_last", "output_ready", "status_ready"}
     assert set(used.wired_ports()) == _input_ports("linear-score") - stream
+
+
+def test_the_linear_model_tile_loads_its_model_and_lets_it_choose_the_operation() -> None:
+    from dau_core.registry import contributed_tiles
+    from dau_core.tiles import InputSource
+
+    declared = contributed_tiles()["linear-model"]
+    (used,) = declared.cores
+    assert used.taken("model").source is InputSource.LOAD_IMAGE and used.taken("features").source is InputSource.ROW_FEATURES
+    assert declared.config_for(declared.expressions[0])[used.label]["cfg_op"] == tuple(op.name for op in dot_product.DotOp)
