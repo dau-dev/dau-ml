@@ -1,0 +1,40 @@
+"""The multiply-accumulate cores' cocotb benches against their goldens, on
+Verilator."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from dau_core.registry import core
+from dau_sim.integrations.verilator import find_verilator
+
+pytestmark = pytest.mark.skipif(find_verilator() is None, reason="verilator not found")
+
+
+def _core(tmp_path: Path, name: str, parameters=None) -> None:
+    from dau_core.tests.test_hdl_cocotb import VERILATOR_BUILD_ARGS
+
+    cocotb = pytest.importorskip("dau_sim.integrations.cocotb", reason="dau-sim cocotb integration not installed")
+    definition = core(name)
+    assert definition.bench is not None, name
+    cocotb.run_cocotb_testbench(
+        sources=(definition.source_path(),),
+        hdl_toplevel=definition.module,
+        test_module=definition.bench,
+        build_dir=tmp_path / definition.module,
+        results_xml=tmp_path / f"{definition.module}-cocotb-results.xml",
+        build_args=VERILATOR_BUILD_ARGS,
+        parameters=parameters,
+    )
+
+
+def test_linear_score(tmp_path: Path) -> None:
+    _core(tmp_path, "linear-score")
+
+
+@pytest.mark.parametrize("lanes", [1, 3, 8])
+def test_dot_product(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, lanes: int) -> None:
+    """No lane tree, an odd tree with a padded slot, and the default."""
+    monkeypatch.setenv("DAU_DOT_PRODUCT_LANES", str(lanes))
+    _core(tmp_path, "dot-product", {"LANES": lanes})

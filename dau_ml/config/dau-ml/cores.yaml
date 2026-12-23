@@ -1,7 +1,6 @@
-# The tree-ensemble scorer cores and the score tile, composed at
-# /dau-ml/<name> when the group is selected: +dau-ml=cores. The cores are
-# generated; dau_ml.tree_ensemble_generator renders them into
-# dau_ml/hdl/generated.
+# This package's cores and tiles, composed at /dau-ml/<name> when the group
+# is selected: +dau-ml=cores. The tree-ensemble cores are generated;
+# dau_ml.tree_ensemble_generator renders them into dau_ml/hdl/generated.
 tree-ensemble:
   _target_: dau_core.cores.CoreDefinition
   name: tree-ensemble
@@ -268,6 +267,73 @@ tree-ensemble-baked-d4:
       feature_bits: 16
       leaf_bits: 18
 
+linear-score:
+  _target_: dau_core.cores.CoreDefinition
+  name: linear-score
+  kind: operator
+  module: dau_linear_score
+  source: dau_linear_score.sv
+  source_package: dau_ml.hdl
+  description: 'Row stage: writes bias + w0*x0 + w1*x1 + w2*x2 + w3*x3 into one field of each quad row (cfg_dst_field),
+    where x_i is the int32 field cfg_field_i selects and w_i (cfg_weight_i) and the bias (cfg_bias) are int32 config
+    values; every row in is a row out and the other fields pass through, so it sits anywhere in a lane''s chain, behind
+    stages that derive its inputs and ahead of a filter, a top-k or a grouped aggregation that reads the score. A term a
+    query does not use has weight 0. Full 64-bit products and a 66-bit sum, so the score is exact for every int32 input;
+    a free-running pipeline of four stages behind a row queue. Config latches on a batch''s first row, and a batch is
+    accepted once the one before it has left. Silent on success. Errors close the batch out once the rows already
+    forwarded have left: a row torn by input_last on its first word ERR_STREAM, a score outside int32 ERR_RANGE (that row
+    and the rest of the batch are not forwarded).'
+  golden: dau_ml.linear:linear_score
+  bench: dau_ml.tests.dau_linear_score_tb
+  contract_kind: row-stream
+  record_words: 2
+  # the bench's rate probe sustains one row per two cycles (a row is two
+  # words): the pipeline never stalls and the queue keeps a ready sink fed
+  ingest:
+    rows: 1
+    per_cycles: 2
+  success_close_out: false
+
+dot-product:
+  _target_: dau_core.cores.CoreDefinition
+  name: dot-product
+  kind: operator
+  module: dau_dot_product
+  source: dau_dot_product.sv
+  source_package: dau_ml.hdl
+  description: 'Dot products over one 512-bit row a beat, one row a cycle: LANES weight vectors of 28 signed 18-bit weights
+    and a signed 46-bit bias against the row''s 28 unsigned 16-bit features in fields 2 to 15, behind its key and value,
+    every score exact in 48 bits. cfg_op 0 SCORE writes lane 0''s score (a linear or logistic score, or a similarity a
+    top-k behind it ranks by), 1 ARGMAX the index of the lane with the largest score, the lowest on ties (a multiclass
+    linear model, or the nearest centroid when lane k holds 2*c_k and bias -|c_k|^2), into field cfg_dst_field of slot 0.
+    It hands on slot 0 with the other slots padded, so the wide cores behind it see one quad row a beat; a row whose score
+    (or best score) is below the threshold becomes a pad beat, so a probability bound on a logistic score is one integer
+    compare. MEMORY-BACKED: weights, biases and the threshold are written by a LOAD batch, so a retrained model of up to
+    LANES vectors, or a new threshold, is a reload, not a rebuild. A written SCORE outside int32 is ERR_RANGE (the rest of
+    the batch is dropped); an image of the wrong length ERR_LOAD.'
+  golden: dau_ml.dot_product:dot_product_outputs
+  bench: dau_ml.tests.dau_dot_product_tb
+  config_operators:
+    cfg_op: dau_ml.dot_product:DotOp
+  contract_kind: wide-row-stream
+  record_words: 8
+  output_record_words: 2
+  # the bench's rate probe sustains one row a cycle at every lane count: the
+  # pipeline never stalls and the FIFO keeps a ready sink fed
+  ingest:
+    rows: 1
+    per_cycles: 1
+  parameters:
+    LANES:
+      default: 8
+      # both bounds mirror the RTL elaboration guard
+      minimum: 1
+      maximum: 16
+    SLOTS:
+      # one row a beat; a wide lane passes its own
+      default: 4
+      choices: [4]
+
 score:
   _target_: dau_core.tiles.TileDefinition
   name: score
@@ -285,3 +351,19 @@ score:
         model: {source: load-image}
       output: {name: margin, ports: [cfg_dst_field]}
       config: {cfg_load: load_phase}
+
+linear-4:
+  _target_: dau_core.tiles.TileDefinition
+  name: linear-4
+  kind: map
+  description: Writes into each row a weighted sum of four integer columns plus a constant, with integer weights. The
+    sum is exact; one that does not fit int32 is computed on the host.
+  literals: [w0, w1, w2, w3, bias]
+  expressions:
+    - expression: pl.col("x0") * pl.col("w0") + pl.col("x1") * pl.col("w1") + pl.col("x2") * pl.col("w2") + pl.col("x3") * pl.col("w3") + pl.col("bias")
+  cores:
+    - core: linear-score
+      inputs:
+        {x0: cfg_field_0, w0: cfg_weight_0, x1: cfg_field_1, w1: cfg_weight_1, x2: cfg_field_2, w2: cfg_weight_2, x3: cfg_field_3, w3: cfg_weight_3,
+        bias: cfg_bias}
+      output: {name: score, ports: [cfg_dst_field]}
