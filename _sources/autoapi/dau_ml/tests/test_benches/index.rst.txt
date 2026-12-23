@@ -1,0 +1,51 @@
+dau_ml.tests.test_benches
+=========================
+
+.. py:module:: dau_ml.tests.test_benches
+
+.. autoapi-nested-parse::
+
+   The cocotb benches of the multiply-accumulate cores and the row tree
+   ensemble against their goldens, on Verilator.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_benches.pytestmark
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_benches._core
+   dau_ml.tests.test_benches.test_linear_score
+   dau_ml.tests.test_benches.test_dot_product
+   dau_ml.tests.test_benches.test_row_tree_ensemble
+
+
+Module Contents
+---------------
+
+.. py:data:: pytestmark
+
+.. py:function:: _core(tmp_path: pathlib.Path, name: str, parameters=None) -> None
+
+.. py:function:: test_linear_score(tmp_path: pathlib.Path) -> None
+
+.. py:function:: test_dot_product(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, lanes: int) -> None
+
+   No lane tree, an odd tree with a padded slot, and the default.
+
+
+.. py:function:: test_row_tree_ensemble(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, trees: int, depth: int) -> None
+
+   One root and no adder tree, an odd tree count with a padded adder
+   slot, and a power of two.
+
+

@@ -1,0 +1,71 @@
+dau_ml.tests.test_linear_model
+==============================
+
+.. py:module:: dau_ml.tests.test_linear_model
+
+.. autoapi-nested-parse::
+
+   Linear models on integers: quantized from a trained model, the host's
+   scores equal the golden's on every row, a probability bound is one integer
+   threshold, and nearest-centroid and similarity are exact.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_linear_model.data
+   dau_ml.tests.test_linear_model.encoded
+   dau_ml.tests.test_linear_model._logistic
+   dau_ml.tests.test_linear_model._golden
+   dau_ml.tests.test_linear_model.test_a_logistic_model_is_a_score_whose_probability_follows_the_float_model
+   dau_ml.tests.test_linear_model.test_a_probability_bound_is_one_integer_threshold
+   dau_ml.tests.test_linear_model.test_a_bound_past_every_score_keeps_nothing_or_everything
+   dau_ml.tests.test_linear_model.test_a_multiclass_model_is_the_argmax_of_its_quantized_scores
+   dau_ml.tests.test_linear_model.test_a_regression_trained_on_the_integers_writes_its_score
+   dau_ml.tests.test_linear_model.test_fixed_point_is_chosen_or_refused
+   dau_ml.tests.test_linear_model.test_nearest_centroid_is_the_exact_nearest_integer_centroid
+   dau_ml.tests.test_linear_model.test_nearest_centroid_takes_the_lowest_of_equal_centroids
+   dau_ml.tests.test_linear_model.test_similarity_is_the_signed_dot_product
+   dau_ml.tests.test_linear_model.test_columns_must_fit_the_model
+   dau_ml.tests.test_linear_model.test_the_scorer_is_a_polars_expression
+
+
+Module Contents
+---------------
+
+.. py:function:: data()
+
+   Float columns, their encoding and the encoded integer columns.
+
+
+.. py:function:: encoded(data)
+
+.. py:function:: _logistic(data, classes: bool = False)
+
+.. py:function:: _golden(scorer: dau_ml.linear_model.LinearScorer, rows: numpy.ndarray) -> list[int | None]
+
+.. py:function:: test_a_logistic_model_is_a_score_whose_probability_follows_the_float_model(data) -> None
+
+.. py:function:: test_a_probability_bound_is_one_integer_threshold(data, p: float, strict: bool) -> None
+
+.. py:function:: test_a_bound_past_every_score_keeps_nothing_or_everything(data) -> None
+
+.. py:function:: test_a_multiclass_model_is_the_argmax_of_its_quantized_scores(data) -> None
+
+.. py:function:: test_a_regression_trained_on_the_integers_writes_its_score(encoded) -> None
+
+.. py:function:: test_fixed_point_is_chosen_or_refused() -> None
+
+.. py:function:: test_nearest_centroid_is_the_exact_nearest_integer_centroid() -> None
+
+.. py:function:: test_nearest_centroid_takes_the_lowest_of_equal_centroids() -> None
+
+.. py:function:: test_similarity_is_the_signed_dot_product() -> None
+
+.. py:function:: test_columns_must_fit_the_model() -> None
+
+.. py:function:: test_the_scorer_is_a_polars_expression(data) -> None
+

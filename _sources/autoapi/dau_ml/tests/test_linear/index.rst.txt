@@ -1,0 +1,32 @@
+dau_ml.tests.test_linear
+========================
+
+.. py:module:: dau_ml.tests.test_linear
+
+.. autoapi-nested-parse::
+
+   The linear-score golden against polars itself: every row's score is the
+   one polars computes, exact over int32 extremes, and a score outside int32 is
+   refused rather than wrapped.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_linear.test_linear_score_is_polars
+   dau_ml.tests.test_linear.test_linear_score_is_exact_far_outside_int32_and_writes_its_bounds
+   dau_ml.tests.test_linear.test_linear_score_refuses_what_int32_cannot_hold
+
+
+Module Contents
+---------------
+
+.. py:function:: test_linear_score_is_polars(terms: int, seed: int) -> None
+
+.. py:function:: test_linear_score_is_exact_far_outside_int32_and_writes_its_bounds() -> None
+
+.. py:function:: test_linear_score_refuses_what_int32_cannot_hold(operands, match: str) -> None
+

@@ -15,10 +15,14 @@ Submodules
    /autoapi/dau_ml/calibration/index
    /autoapi/dau_ml/config/index
    /autoapi/dau_ml/data/index
+   /autoapi/dau_ml/dot_product/index
    /autoapi/dau_ml/encoding/index
    /autoapi/dau_ml/envelope/index
    /autoapi/dau_ml/golden/index
    /autoapi/dau_ml/hdl/index
+   /autoapi/dau_ml/linear/index
+   /autoapi/dau_ml/linear_model/index
+   /autoapi/dau_ml/row_tree_ensemble/index
    /autoapi/dau_ml/scorer/index
    /autoapi/dau_ml/tests/index
    /autoapi/dau_ml/tree_ensemble/index

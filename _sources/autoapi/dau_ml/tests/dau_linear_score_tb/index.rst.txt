@@ -1,0 +1,110 @@
+dau_ml.tests.dau_linear_score_tb
+================================
+
+.. py:module:: dau_ml.tests.dau_linear_score_tb
+
+.. autoapi-nested-parse::
+
+   The cocotb bench for ``linear-score``: every row against the golden over
+   field bindings, int32 extremes and random batches under backpressure on both
+   sides, scores on the int32 bounds, unused terms, a range error and a torn
+   row, each closing out once the rows before it have left, config latching per
+   batch and the declared rate.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_ml.tests.dau_linear_score_tb._RNG
+   dau_ml.tests.dau_linear_score_tb._ROWS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.tests.dau_linear_score_tb._row
+   dau_ml.tests.dau_linear_score_tb._config
+   dau_ml.tests.dau_linear_score_tb._golden
+   dau_ml.tests.dau_linear_score_tb._run_case
+   dau_ml.tests.dau_linear_score_tb.every_binding_matches_golden
+   dau_ml.tests.dau_linear_score_tb.unused_terms_count_zero_whatever_they_select
+   dau_ml.tests.dau_linear_score_tb.scores_on_the_int32_bounds_are_written
+   dau_ml.tests.dau_linear_score_tb._collect_until_status
+   dau_ml.tests.dau_linear_score_tb.a_score_outside_int32_forwards_the_rows_before_it_then_reports_range
+   dau_ml.tests.dau_linear_score_tb.a_torn_row_reports_stream_and_recovers
+   dau_ml.tests.dau_linear_score_tb.configuration_latches_per_batch
+   dau_ml.tests.dau_linear_score_tb.backpressure_on_both_sides
+   dau_ml.tests.dau_linear_score_tb.constrained_random_batches_match_golden
+   dau_ml.tests.dau_linear_score_tb.sustained_ingest_meets_registry_floor
+
+
+Module Contents
+---------------
+
+.. py:data:: _RNG
+
+.. py:function:: _row(field) -> dau_ml.tests.row_stage_tb.Row
+
+.. py:data:: _ROWS
+
+.. py:function:: _config(fields=(0, 1, 2, 3), weights=(0, 0, 0, 0), bias: int = 0, dst: int = 0) -> dict[str, int]
+
+.. py:function:: _golden(rows, fields=(0, 1, 2, 3), weights=(0, 0, 0, 0), bias: int = 0, dst: int = 0)
+
+.. py:function:: _run_case(dut, rows, fields, weights, bias, dst, **patterns)
+   :async:
+
+
+.. py:function:: every_binding_matches_golden(dut)
+   :async:
+
+
+.. py:function:: unused_terms_count_zero_whatever_they_select(dut)
+   :async:
+
+
+   A tile with fewer terms fixes the rest at weight 0: they add nothing,
+   even over a field of int32 extremes.
+
+
+.. py:function:: scores_on_the_int32_bounds_are_written(dut)
+   :async:
+
+
+.. py:function:: _collect_until_status(dut, ready_pattern=(1, )) -> tuple[list[int], tuple[int, int]]
+   :async:
+
+
+   The words forwarded ahead of a close-out, and its status; none of
+   them may carry output_last.
+
+
+.. py:function:: a_score_outside_int32_forwards_the_rows_before_it_then_reports_range(dut)
+   :async:
+
+
+.. py:function:: a_torn_row_reports_stream_and_recovers(dut)
+   :async:
+
+
+.. py:function:: configuration_latches_per_batch(dut)
+   :async:
+
+
+.. py:function:: backpressure_on_both_sides(dut)
+   :async:
+
+
+.. py:function:: constrained_random_batches_match_golden(dut)
+   :async:
+
+
+.. py:function:: sustained_ingest_meets_registry_floor(dut)
+   :async:
+
+

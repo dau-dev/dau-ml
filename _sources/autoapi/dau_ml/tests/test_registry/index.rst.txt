@@ -1,0 +1,65 @@
+dau_ml.tests.test_registry
+==========================
+
+.. py:module:: dau_ml.tests.test_registry
+
+.. autoapi-nested-parse::
+
+   The multiply-accumulate and row tree-ensemble cores and the tiles on them
+   compose into dau-core's registry as the ``dau-ml`` group, and every port,
+   parameter and operator a tile sets is one its core declares.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_registry.CORES
+   dau_ml.tests.test_registry.UNMEASURED
+   dau_ml.tests.test_registry.TILES
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_registry.test_the_cores_compose_under_this_packages_group
+   dau_ml.tests.test_registry._input_ports
+   dau_ml.tests.test_registry.test_the_cores_declare_the_parameters_and_operators_of_their_hdl
+   dau_ml.tests.test_registry.test_the_tiles_set_ports_parameters_and_operators_their_cores_declare
+   dau_ml.tests.test_registry.test_a_linear_tile_binds_every_term_of_the_core
+
+
+Module Contents
+---------------
+
+.. py:data:: CORES
+
+.. py:data:: UNMEASURED
+
+.. py:data:: TILES
+   :value: ('linear-4',)
+
+
+.. py:function:: test_the_cores_compose_under_this_packages_group(name: str) -> None
+
+.. py:function:: _input_ports(name: str) -> set[str]
+
+.. py:function:: test_the_cores_declare_the_parameters_and_operators_of_their_hdl() -> None
+
+.. py:function:: test_the_tiles_set_ports_parameters_and_operators_their_cores_declare(name: str) -> None
+
+   Every config port a tile wires or fixes is an input of the core's
+   HDL, every parameter it sets is declared, and every operator it names is
+   one of the port's operators.
+
+
+.. py:function:: test_a_linear_tile_binds_every_term_of_the_core() -> None
+
+   The four-term tile wires every field, weight and the bias, so it needs
+   no fixed config and no port is left to the default.
+
+

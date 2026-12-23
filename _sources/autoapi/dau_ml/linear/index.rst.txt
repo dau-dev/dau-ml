@@ -1,0 +1,87 @@
+dau_ml.linear
+=============
+
+.. py:module:: dau_ml.linear
+
+.. autoapi-nested-parse::
+
+   The linear-score row stage: an exact integer weighted sum of up to four
+   fields of a quad row, plus a bias, written into a field of the row.
+
+   ``linear_score`` is the core's golden, called once per row with the tile's
+   placeholders by name: the columns ``x0`` to ``x3``, their weights ``w0`` to
+   ``w3`` and ``bias``. A term the tile does not use is left out and counts
+   zero. Every operand is an int32, as the fields and the value ports are; the
+   sum is exact, and one outside int32 raises ``ValueError``, where the core
+   closes the batch out with :attr:`RowStageErrorCode.RANGE`.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_ml.linear.INT32_MIN
+   dau_ml.linear.INT32_MAX
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_ml.linear.RowStageErrorCode
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.linear.linear_score
+
+
+Module Contents
+---------------
+
+.. py:data:: INT32_MIN
+   :value: -2147483648
+
+
+.. py:data:: INT32_MAX
+   :value: 2147483647
+
+
+.. py:class:: RowStageErrorCode
+
+   Bases: :py:obj:`enum.IntEnum`
+
+
+   Status codes of the linear-score core; the values are its
+   ``status_error_code`` wire encoding, the same as dau-timeseries' row
+   stages.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:attribute:: OK
+      :value: 0
+
+
+
+   .. py:attribute:: STREAM
+      :value: 2
+
+
+
+   .. py:attribute:: RANGE
+      :value: 4
+
+
+
+.. py:function:: linear_score(x0: int, w0: int, bias: int, x1: int = 0, w1: int = 0, x2: int = 0, w2: int = 0, x3: int = 0, w3: int = 0) -> int
+
+   ``bias + w0*x0 + w1*x1 + w2*x2 + w3*x3``, exact.
+
+

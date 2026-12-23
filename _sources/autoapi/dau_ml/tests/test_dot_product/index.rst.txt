@@ -1,0 +1,51 @@
+dau_ml.tests.test_dot_product
+=============================
+
+.. py:module:: dau_ml.tests.test_dot_product
+
+.. autoapi-nested-parse::
+
+   The dot-product model, its golden and its LOAD image.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_dot_product._model
+   dau_ml.tests.test_dot_product.test_scores_are_each_vectors_exact_dot_product_plus_its_bias
+   dau_ml.tests.test_dot_product.test_score_writes_vector_zero_and_argmax_the_lowest_best_vector
+   dau_ml.tests.test_dot_product.test_a_row_below_the_threshold_is_dropped
+   dau_ml.tests.test_dot_product.test_only_a_written_score_must_fit_int32
+   dau_ml.tests.test_dot_product.test_the_image_is_the_threshold_then_each_lane_bias_and_weights
+   dau_ml.tests.test_dot_product.test_an_image_refuses_a_core_too_small_and_a_threshold_too_wide
+   dau_ml.tests.test_dot_product.test_a_model_refuses_what_the_core_cannot_hold
+   dau_ml.tests.test_dot_product.test_a_row_must_fit_the_model
+   dau_ml.tests.test_dot_product.test_a_random_model_is_a_function_of_its_seed
+
+
+Module Contents
+---------------
+
+.. py:function:: _model() -> dau_ml.dot_product.DotProductModel
+
+.. py:function:: test_scores_are_each_vectors_exact_dot_product_plus_its_bias() -> None
+
+.. py:function:: test_score_writes_vector_zero_and_argmax_the_lowest_best_vector() -> None
+
+.. py:function:: test_a_row_below_the_threshold_is_dropped() -> None
+
+.. py:function:: test_only_a_written_score_must_fit_int32() -> None
+
+.. py:function:: test_the_image_is_the_threshold_then_each_lane_bias_and_weights() -> None
+
+.. py:function:: test_an_image_refuses_a_core_too_small_and_a_threshold_too_wide(lanes: int, threshold: int, match: str) -> None
+
+.. py:function:: test_a_model_refuses_what_the_core_cannot_hold(update, match: str) -> None
+
+.. py:function:: test_a_row_must_fit_the_model() -> None
+
+.. py:function:: test_a_random_model_is_a_function_of_its_seed() -> None
+

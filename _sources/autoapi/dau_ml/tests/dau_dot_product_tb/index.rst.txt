@@ -1,0 +1,163 @@
+dau_ml.tests.dau_dot_product_tb
+===============================
+
+.. py:module:: dau_ml.tests.dau_dot_product_tb
+
+.. autoapi-nested-parse::
+
+   Dot-product core: every output beat equals the golden's for both
+   operations, under backpressure, across batches, thresholds and reloads; ties
+   go to the lowest lane; a written score outside int32 and an image of the
+   wrong length close out with their errors; the declared rate holds.
+
+   The core's lane count arrives in ``DAU_DOT_PRODUCT_LANES``, the LANES the
+   bench's build was elaborated with.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_ml.tests.dau_dot_product_tb.ERR_LOAD
+   dau_ml.tests.dau_dot_product_tb.ERR_RANGE
+   dau_ml.tests.dau_dot_product_tb.SLOTS
+   dau_ml.tests.dau_dot_product_tb.PAD
+   dau_ml.tests.dau_dot_product_tb.MASK32
+   dau_ml.tests.dau_dot_product_tb.BEAT_ENTRIES
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.tests.dau_dot_product_tb._lanes
+   dau_ml.tests.dau_dot_product_tb._small
+   dau_ml.tests.dau_dot_product_tb._features
+   dau_ml.tests.dau_dot_product_tb._expected
+   dau_ml.tests.dau_dot_product_tb._start
+   dau_ml.tests.dau_dot_product_tb._image_beats
+   dau_ml.tests.dau_dot_product_tb._load
+   dau_ml.tests.dau_dot_product_tb._score
+   dau_ml.tests.dau_dot_product_tb._median
+   dau_ml.tests.dau_dot_product_tb.both_operations_match_golden_under_backpressure
+   dau_ml.tests.dau_dot_product_tb.a_model_with_fewer_vectors_and_features_pads_its_lanes
+   dau_ml.tests.dau_dot_product_tb.ties_go_to_the_lowest_lane
+   dau_ml.tests.dau_dot_product_tb.batches_reuse_the_core_with_their_own_config
+   dau_ml.tests.dau_dot_product_tb.a_reload_between_batches_replaces_the_model
+   dau_ml.tests.dau_dot_product_tb._collect_until_status
+   dau_ml.tests.dau_dot_product_tb.a_score_outside_int32_drops_the_rest_of_the_batch_and_reports_range
+   dau_ml.tests.dau_dot_product_tb.an_image_of_the_wrong_length_reports_a_load_error
+   dau_ml.tests.dau_dot_product_tb.sustained_ingest_meets_registry_floor
+
+
+Module Contents
+---------------
+
+.. py:data:: ERR_LOAD
+   :value: 3
+
+
+.. py:data:: ERR_RANGE
+   :value: 4
+
+
+.. py:data:: SLOTS
+   :value: 4
+
+
+.. py:data:: PAD
+   :value: 1340780792994259709957402499820584612747936582059239337772356144372176403007354697680187429816690...
+
+
+.. py:data:: MASK32
+   :value: 4294967295
+
+
+.. py:data:: BEAT_ENTRIES
+   :value: 16
+
+
+.. py:function:: _lanes() -> int
+
+.. py:function:: _small(vectors: int, seed: int, features: int = FEATURES) -> dau_ml.dot_product.DotProductModel
+
+   Weights and biases small enough that every score fits int32, so a
+   SCORE is always written.
+
+
+.. py:function:: _features(beat: int, model: dau_ml.dot_product.DotProductModel) -> list[int]
+
+.. py:function:: _expected(model: dau_ml.dot_product.DotProductModel, beats, *, op: dau_ml.dot_product.DotOp, dst: int, threshold: int) -> list[int]
+
+.. py:function:: _start(dut) -> None
+   :async:
+
+
+.. py:function:: _image_beats(model: dau_ml.dot_product.DotProductModel, threshold: int) -> list[int]
+
+.. py:function:: _load(dut, model: dau_ml.dot_product.DotProductModel, threshold: int = NO_THRESHOLD) -> None
+   :async:
+
+
+   Stream the image and take the success close-out; nothing is forwarded.
+
+
+.. py:function:: _score(dut, model, beats, *, op: dau_ml.dot_product.DotOp, dst: int, threshold: int = NO_THRESHOLD, ready_pattern=(1, )) -> list[int]
+   :async:
+
+
+.. py:function:: _median(model: dau_ml.dot_product.DotProductModel, beats, op: dau_ml.dot_product.DotOp) -> int
+
+.. py:function:: both_operations_match_golden_under_backpressure(dut)
+   :async:
+
+
+   SCORE with weights small enough to write every score, ARGMAX with
+   weights and biases over their full range, each with no threshold and
+   with one that drops about half the rows.
+
+
+.. py:function:: a_model_with_fewer_vectors_and_features_pads_its_lanes(dut)
+   :async:
+
+
+   Unused lanes never win an ARGMAX, even against scores near the
+   bottom of the range, and unused features weigh nothing.
+
+
+.. py:function:: ties_go_to_the_lowest_lane(dut)
+   :async:
+
+
+.. py:function:: batches_reuse_the_core_with_their_own_config(dut)
+   :async:
+
+
+.. py:function:: a_reload_between_batches_replaces_the_model(dut)
+   :async:
+
+
+.. py:function:: _collect_until_status(dut) -> tuple[list[int], tuple[int, int]]
+   :async:
+
+
+.. py:function:: a_score_outside_int32_drops_the_rest_of_the_batch_and_reports_range(dut)
+   :async:
+
+
+   Only a row that is kept writes its score: below the threshold, a
+   score outside int32 is no error. The rows ahead of the bad one leave,
+   then the batch closes out, and the core scores the next batch.
+
+
+.. py:function:: an_image_of_the_wrong_length_reports_a_load_error(dut)
+   :async:
+
+
+.. py:function:: sustained_ingest_meets_registry_floor(dut)
+   :async:
+
+

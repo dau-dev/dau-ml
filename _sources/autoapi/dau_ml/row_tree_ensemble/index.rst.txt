@@ -1,0 +1,168 @@
+dau_ml.row_tree_ensemble
+========================
+
+.. py:module:: dau_ml.row_tree_ensemble
+
+.. autoapi-nested-parse::
+
+   Integer tree ensembles over the four int32 fields of a quad row: the model a
+   row-tree-ensemble core evaluates, its golden and its LOAD image.
+
+   The trees are laid out as :mod:`dau_ml.tree_ensemble` lays them out: every
+   tree is full to ``depth``, node ``n`` has children ``2n+1`` (taken when
+   ``row[feature[n]] < threshold[n]``) and ``2n+2``, nodes are numbered breadth
+   first, and the walk lands on leaf ``n - (2**depth - 1)``. Here a feature is
+   one of the row's four fields, and fields, thresholds and leaves are all
+   signed 32-bit integers, so the core can score the values row stages ahead of
+   it wrote (a rolling sum, a difference) without an encoding. The margin is the
+   exact sum of the leaves reached; one outside int32 cannot be written, raises
+   ``ValueError`` and closes the core's batch out with ERR_RANGE.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_ml.row_tree_ensemble.RowTreeEnsembleShape
+   dau_ml.row_tree_ensemble.RowTreeEnsembleModel
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.row_tree_ensemble.row_tree_ensemble_rows
+
+
+Module Contents
+---------------
+
+.. py:class:: RowTreeEnsembleShape(/, **data: Any)
+
+   Bases: :py:obj:`dau_core.models.CheckedModel`
+
+
+   The dimensions a core is built for: its ``TREES`` and ``DEPTH``.
+
+   Create a new model by parsing and validating input data from keyword arguments.
+
+   Raises [`ValidationError`][pydantic_core.ValidationError] if the input data cannot be
+   validated to form a valid model.
+
+   `self` is explicitly positional-only to allow `self` as a field name.
+
+
+   .. py:attribute:: trees
+      :type:  int
+      :value: 32
+
+
+
+   .. py:attribute:: depth
+      :type:  int
+      :value: 4
+
+
+
+   .. py:method:: model_post_init(context) -> None
+
+      Override this method to perform additional initialization after `__init__` and `model_construct`.
+      This is useful if you want to do some validation that requires the entire model to be initialized.
+
+
+
+   .. py:property:: nodes
+      :type: int
+
+
+      Internal nodes per tree.
+
+
+   .. py:property:: leaves
+      :type: int
+
+
+
+   .. py:property:: image_entries
+      :type: int
+
+
+      per tree two per
+      node and one per leaf, padded to whole quad rows of four.
+
+      :type: Entries in a LOAD image, its padding included
+
+
+.. py:class:: RowTreeEnsembleModel(/, **data: Any)
+
+   Bases: :py:obj:`dau_core.models.CheckedModel`
+
+
+   A full-tree ensemble at one shape: per tree, ``feature`` (a field,
+   0 to 3) and ``threshold`` for each internal node and ``leaf`` for each
+   leaf.
+
+   Create a new model by parsing and validating input data from keyword arguments.
+
+   Raises [`ValidationError`][pydantic_core.ValidationError] if the input data cannot be
+   validated to form a valid model.
+
+   `self` is explicitly positional-only to allow `self` as a field name.
+
+
+   .. py:attribute:: shape
+      :type:  RowTreeEnsembleShape
+
+
+   .. py:attribute:: feature
+      :type:  tuple[tuple[int, ...], ...]
+
+
+   .. py:attribute:: threshold
+      :type:  tuple[tuple[int, ...], ...]
+
+
+   .. py:attribute:: leaf
+      :type:  tuple[tuple[int, ...], ...]
+
+
+   .. py:method:: model_post_init(context) -> None
+
+      Override this method to perform additional initialization after `__init__` and `model_construct`.
+      This is useful if you want to do some validation that requires the entire model to be initialized.
+
+
+
+   .. py:method:: random(shape: RowTreeEnsembleShape, seed: int = 0) -> RowTreeEnsembleModel
+      :classmethod:
+
+
+      Uniform random fields, thresholds and leaves, the leaves small
+      enough that every margin fits int32: a stand-in model for benches.
+
+
+
+   .. py:method:: margin(row: collections.abc.Sequence[int]) -> int
+
+      The exact sum of the leaves ``row`` reaches.
+
+
+
+   .. py:method:: image() -> tuple[int, ...]
+
+      The LOAD image: per tree its nodes breadth first (the field, then
+      the threshold) and then its leaves, each an unsigned 32-bit entry in
+      two's complement, zero-padded to whole quad rows. Entry ``2i`` is the
+      low half of the image's 64-bit word ``i``.
+
+
+
+.. py:function:: row_tree_ensemble_rows(model: RowTreeEnsembleModel, rows: collections.abc.Sequence[collections.abc.Sequence[int]], *, cfg_dst_field: int) -> list[QuadRow]
+
+   The golden: every row with its margin written into field
+   ``cfg_dst_field`` and the other fields passed through.
+
+

@@ -1,0 +1,46 @@
+dau_ml.tests.test_row_tree_ensemble
+===================================
+
+.. py:module:: dau_ml.tests.test_row_tree_ensemble
+
+.. autoapi-nested-parse::
+
+   The row tree-ensemble golden against an independent vectorized walk, its
+   LOAD image layout, and the models and rows it refuses.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_row_tree_ensemble._numpy_margins
+   dau_ml.tests.test_row_tree_ensemble.test_the_golden_writes_the_margin_into_one_field_and_forwards_the_rest
+   dau_ml.tests.test_row_tree_ensemble.test_a_threshold_sends_a_row_equal_to_it_right
+   dau_ml.tests.test_row_tree_ensemble.test_the_image_lays_trees_out_node_pairs_then_leaves_padded_to_quad_rows
+   dau_ml.tests.test_row_tree_ensemble.test_a_margin_outside_int32_is_refused_not_wrapped
+   dau_ml.tests.test_row_tree_ensemble.test_a_shape_outside_the_rtl_bounds_is_refused
+   dau_ml.tests.test_row_tree_ensemble.test_a_malformed_model_is_refused
+   dau_ml.tests.test_row_tree_ensemble.test_rows_and_destinations_outside_the_quad_row_are_refused
+
+
+Module Contents
+---------------
+
+.. py:function:: _numpy_margins(model: dau_ml.row_tree_ensemble.RowTreeEnsembleModel, rows: numpy.ndarray) -> numpy.ndarray
+
+.. py:function:: test_the_golden_writes_the_margin_into_one_field_and_forwards_the_rest(trees: int, depth: int) -> None
+
+.. py:function:: test_a_threshold_sends_a_row_equal_to_it_right() -> None
+
+.. py:function:: test_the_image_lays_trees_out_node_pairs_then_leaves_padded_to_quad_rows() -> None
+
+.. py:function:: test_a_margin_outside_int32_is_refused_not_wrapped() -> None
+
+.. py:function:: test_a_shape_outside_the_rtl_bounds_is_refused(kwargs: dict[str, int], match: str) -> None
+
+.. py:function:: test_a_malformed_model_is_refused() -> None
+
+.. py:function:: test_rows_and_destinations_outside_the_quad_row_are_refused() -> None
+
