@@ -1,5 +1,5 @@
-"""The multiply-accumulate cores' cocotb benches against their goldens, on
-Verilator."""
+"""The cocotb benches of the multiply-accumulate cores and the row tree
+ensemble against their goldens, on Verilator."""
 
 from __future__ import annotations
 
@@ -38,3 +38,12 @@ def test_dot_product(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, lanes: int
     """No lane tree, an odd tree with a padded slot, and the default."""
     monkeypatch.setenv("DAU_DOT_PRODUCT_LANES", str(lanes))
     _core(tmp_path, "dot-product", {"LANES": lanes})
+
+
+@pytest.mark.parametrize(("trees", "depth"), [(1, 1), (5, 3), (8, 2)])
+def test_row_tree_ensemble(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, trees: int, depth: int) -> None:
+    """One root and no adder tree, an odd tree count with a padded adder
+    slot, and a power of two."""
+    monkeypatch.setenv("DAU_ROW_TREE_TREES", str(trees))
+    monkeypatch.setenv("DAU_ROW_TREE_DEPTH", str(depth))
+    _core(tmp_path, "row-tree-ensemble", {"TREES": trees, "DEPTH": depth})

@@ -1,6 +1,6 @@
-"""The multiply-accumulate cores and the tiles on them compose into dau-core's
-registry as the ``dau-ml`` group, and every port, parameter and operator a
-tile sets is one its core declares."""
+"""The multiply-accumulate and row tree-ensemble cores and the tiles on them
+compose into dau-core's registry as the ``dau-ml`` group, and every port,
+parameter and operator a tile sets is one its core declares."""
 
 from __future__ import annotations
 
@@ -9,9 +9,9 @@ from importlib.util import find_spec
 
 import pytest
 
-from dau_ml import dot_product, linear
+from dau_ml import dot_product, linear, row_tree_ensemble
 
-CORES = {"linear-score": linear, "dot-product": dot_product}
+CORES = {"linear-score": linear, "dot-product": dot_product, "row-tree-ensemble": row_tree_ensemble}
 # cores with no synthesis point yet: they price no design until measured, and
 # this set only shrinks
 UNMEASURED = frozenset(CORES)
@@ -42,8 +42,9 @@ def _input_ports(name: str) -> set[str]:
 def test_the_cores_declare_the_parameters_and_operators_of_their_hdl() -> None:
     from dau_core.registry import core
 
-    source = core("dot-product").source_path().read_text()
-    assert set(re.findall(r"parameter\s+int\s+(\w+)", source)) == set(core("dot-product").parameters)
+    for name in ("dot-product", "row-tree-ensemble"):
+        source = core(name).source_path().read_text()
+        assert set(re.findall(r"parameter\s+int\s+(\w+)", source)) == set(core(name).parameters)
     assert core("dot-product").config_operator("cfg_op") is dot_product.DotOp
     assert "cfg_op" in _input_ports("dot-product")
 

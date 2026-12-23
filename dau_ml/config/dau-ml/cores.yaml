@@ -334,6 +334,46 @@ dot-product:
       default: 4
       choices: [4]
 
+row-tree-ensemble:
+  _target_: dau_core.cores.CoreDefinition
+  name: row-tree-ensemble
+  kind: operator
+  module: dau_row_tree_ensemble
+  source: dau_row_tree_ensemble.sv
+  source_package: dau_ml.hdl
+  description: 'Row stage: scores each quad row with a tree ensemble over its four int32 fields and writes the margin, the
+    exact sum of the leaves reached, into one field (cfg_dst_field); every row in is a row out and the other fields pass
+    through, so a tree score can follow row stages that derive its features and feed a filter, a top-k or a grouped
+    aggregation in the same lane. TREES full trees of depth DEPTH; a node compares the signed field it names with a
+    signed 32-bit threshold, and leaves are signed 32-bit. MEMORY-BACKED: nodes and leaves are written by a LOAD batch, so
+    a retrained model of this shape is a reload, not a rebuild; an image of the wrong length is ERR_LOAD. A free-running
+    pipeline of two stages a level, the leaves and an adder tree, behind a row queue. Config latches on a batch''s first
+    row, and a batch is accepted once the one before it has left. Silent on success. Errors close the batch out once the
+    rows already forwarded have left: a row torn by input_last on its first word ERR_STREAM, a margin outside int32
+    ERR_RANGE (that row and the rest of the batch are not forwarded).'
+  golden: dau_ml.row_tree_ensemble:row_tree_ensemble_rows
+  bench: dau_ml.tests.dau_row_tree_ensemble_tb
+  contract_kind: row-stream
+  record_words: 2
+  # the bench's rate probe sustains one row per two cycles (a row is two
+  # words) at every shape: the pipeline never stalls and the queue keeps a
+  # ready sink fed
+  ingest:
+    rows: 1
+    per_cycles: 2
+  success_close_out: false
+  load_image: tree-ensemble
+  parameters:
+    TREES:
+      default: 32
+      # both bounds mirror the RTL elaboration guards
+      minimum: 1
+      maximum: 256
+    DEPTH:
+      default: 4
+      minimum: 1
+      maximum: 8
+
 score:
   _target_: dau_core.tiles.TileDefinition
   name: score
