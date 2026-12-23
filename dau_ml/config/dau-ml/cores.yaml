@@ -392,6 +392,57 @@ score:
       output: {name: margin, ports: [cfg_dst_field]}
       config: {cfg_load: load_phase}
 
+linear-1:
+  _target_: dau_core.tiles.TileDefinition
+  name: linear-1
+  kind: map
+  description: Writes into each row an integer column times an integer weight plus a constant. The result is exact;
+    one that does not fit int32 is computed on the host.
+  literals: [w0, bias]
+  expressions:
+    - expression: pl.col("x0") * pl.col("w0") + pl.col("bias")
+  cores:
+    # the unused terms weigh nothing; the fixed values also tell this tile's
+    # stage apart from the other linear tiles' when a design is read back
+    - core: linear-score
+      inputs: {x0: cfg_field_0, w0: cfg_weight_0, bias: cfg_bias}
+      output: {name: score, ports: [cfg_dst_field]}
+      config: {cfg_field_1: 0, cfg_weight_1: 0, cfg_field_2: 0, cfg_weight_2: 0, cfg_field_3: 0, cfg_weight_3: 0}
+
+linear-2:
+  _target_: dau_core.tiles.TileDefinition
+  name: linear-2
+  kind: map
+  description: Writes into each row a weighted sum of two integer columns plus a constant, with integer weights. The
+    sum is exact; one that does not fit int32 is computed on the host.
+  literals: [w0, w1, bias]
+  expressions:
+    - expression: pl.col("x0") * pl.col("w0") + pl.col("x1") * pl.col("w1") + pl.col("bias")
+  cores:
+    # the unused terms weigh nothing; the fixed values also tell this tile's
+    # stage apart from the other linear tiles' when a design is read back
+    - core: linear-score
+      inputs: {x0: cfg_field_0, w0: cfg_weight_0, x1: cfg_field_1, w1: cfg_weight_1, bias: cfg_bias}
+      output: {name: score, ports: [cfg_dst_field]}
+      config: {cfg_field_2: 0, cfg_weight_2: 0, cfg_field_3: 0, cfg_weight_3: 0}
+
+linear-3:
+  _target_: dau_core.tiles.TileDefinition
+  name: linear-3
+  kind: map
+  description: Writes into each row a weighted sum of three integer columns plus a constant, with integer weights. The
+    sum is exact; one that does not fit int32 is computed on the host.
+  literals: [w0, w1, w2, bias]
+  expressions:
+    - expression: pl.col("x0") * pl.col("w0") + pl.col("x1") * pl.col("w1") + pl.col("x2") * pl.col("w2") + pl.col("bias")
+  cores:
+    # the unused terms weigh nothing; the fixed values also tell this tile's
+    # stage apart from the other linear tiles' when a design is read back
+    - core: linear-score
+      inputs: {x0: cfg_field_0, w0: cfg_weight_0, x1: cfg_field_1, w1: cfg_weight_1, x2: cfg_field_2, w2: cfg_weight_2, bias: cfg_bias}
+      output: {name: score, ports: [cfg_dst_field]}
+      config: {cfg_field_3: 0, cfg_weight_3: 0}
+
 linear-4:
   _target_: dau_core.tiles.TileDefinition
   name: linear-4

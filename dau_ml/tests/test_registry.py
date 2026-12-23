@@ -15,7 +15,7 @@ CORES = {"linear-score": linear, "dot-product": dot_product, "row-tree-ensemble"
 # cores with no synthesis point yet: they price no design until measured, and
 # this set only shrinks
 UNMEASURED = frozenset(CORES)
-TILES = ("linear-4",)
+TILES = ("linear-1", "linear-2", "linear-3", "linear-4")
 
 
 @pytest.mark.parametrize("name", sorted(CORES))
@@ -71,11 +71,17 @@ def test_the_tiles_set_ports_parameters_and_operators_their_cores_declare(name: 
                     assert operator is None, (port, value)
 
 
-def test_a_linear_tile_binds_every_term_of_the_core() -> None:
-    """The four-term tile wires every field, weight and the bias, so it needs
-    no fixed config and no port is left to the default."""
+@pytest.mark.parametrize("terms", [1, 2, 3, 4])
+def test_a_linear_tile_sets_every_port_of_the_core(terms: int) -> None:
+    """A linear tile wires its terms and fixes the rest at weight 0, so no
+    port is left to a default, and the fixed values tell the tiles' stages
+    apart."""
     from dau_core.registry import contributed_tiles
 
-    (used,) = contributed_tiles()["linear-4"].cores
+    declared = contributed_tiles()[f"linear-{terms}"]
+    (used,) = declared.cores
+    (expression,) = declared.expressions
+    fixed = declared.config_for(expression)[used.label]
     stream = {"clk", "rst", "input_valid", "input_data", "input_last", "output_ready", "status_ready"}
-    assert set(used.wired_ports()) == _input_ports("linear-score") - stream
+    assert set(used.wired_ports()) | set(fixed) == _input_ports("linear-score") - stream
+    assert fixed == {port: 0 for i in range(terms, 4) for port in (f"cfg_field_{i}", f"cfg_weight_{i}")}
