@@ -30,7 +30,7 @@ Functions
    dau_ml.tests.test_registry._input_ports
    dau_ml.tests.test_registry.test_the_cores_declare_the_parameters_and_operators_of_their_hdl
    dau_ml.tests.test_registry.test_the_tiles_set_ports_parameters_and_operators_their_cores_declare
-   dau_ml.tests.test_registry.test_a_linear_tile_binds_every_term_of_the_core
+   dau_ml.tests.test_registry.test_a_linear_tile_sets_every_port_of_the_core
 
 
 Module Contents
@@ -41,7 +41,7 @@ Module Contents
 .. py:data:: UNMEASURED
 
 .. py:data:: TILES
-   :value: ('linear-4',)
+   :value: ('linear-1', 'linear-2', 'linear-3', 'linear-4')
 
 
 .. py:function:: test_the_cores_compose_under_this_packages_group(name: str) -> None
@@ -57,9 +57,10 @@ Module Contents
    one of the port's operators.
 
 
-.. py:function:: test_a_linear_tile_binds_every_term_of_the_core() -> None
+.. py:function:: test_a_linear_tile_sets_every_port_of_the_core(terms: int) -> None
 
-   The four-term tile wires every field, weight and the bias, so it needs
-   no fixed config and no port is left to the default.
+   A linear tile wires its terms and fixes the rest at weight 0, so no
+   port is left to a default, and the fixed values tell the tiles' stages
+   apart.
 
 

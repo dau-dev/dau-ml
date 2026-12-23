@@ -363,7 +363,7 @@
     <a href="#dau_ml.tests.test_registry.test_the_tiles_set_ports_parameters_and_operators_their_cores_declare">test_the_tiles_set_ports_parameters_and_operators_their_cores_declare()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_ml.tests.test_registry.test_a_linear_tile_binds_every_term_of_the_core">test_a_linear_tile_binds_every_term_of_the_core()</a>
+    <a href="#dau_ml.tests.test_registry.test_a_linear_tile_sets_every_port_of_the_core">test_a_linear_tile_sets_every_port_of_the_core()</a>
   </li>
 </ul>
 </div>
@@ -426,8 +426,8 @@ parameter and operator a tile sets is one its core declares.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.tests.test_registry.test_the_tiles_set_ports_parameters_and_operators_their_cores_declare" title="dau_ml.tests.test_registry.test_the_tiles_set_ports_parameters_and_operators_their_cores_declare"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_tiles_set_ports_parameters_and_operators_their_cores_declare</span></code></a>(name) → None</p></td>
 <td><p>Every config port a tile wires or fixes is an input of the core's</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.tests.test_registry.test_a_linear_tile_binds_every_term_of_the_core" title="dau_ml.tests.test_registry.test_a_linear_tile_binds_every_term_of_the_core"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_linear_tile_binds_every_term_of_the_core</span></code></a>() → None</p></td>
-<td><p>The four-term tile wires every field, weight and the bias, so it needs</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.tests.test_registry.test_a_linear_tile_sets_every_port_of_the_core" title="dau_ml.tests.test_registry.test_a_linear_tile_sets_every_port_of_the_core"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_linear_tile_sets_every_port_of_the_core</span></code></a>(terms) → None</p></td>
+<td><p>A linear tile wires its terms and fixes the rest at weight 0, so no</p></td>
 </tr>
 </tbody>
 </table>
@@ -446,7 +446,7 @@ parameter and operator a tile sets is one its core declares.</p>
 
 <dl class="py data">
 <dt class="sig sig-object py" id="dau_ml.tests.test_registry.TILES">
-<span class="sig-prename descclassname"><span class="pre">dau_ml.tests.test_registry.</span></span><span class="sig-name descname"><span class="pre">TILES</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('linear-4',)</span></em><a class="headerlink" href="#dau_ml.tests.test_registry.TILES" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">dau_ml.tests.test_registry.</span></span><span class="sig-name descname"><span class="pre">TILES</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('linear-1',</span> <span class="pre">'linear-2',</span> <span class="pre">'linear-3',</span> <span class="pre">'linear-4')</span></em><a class="headerlink" href="#dau_ml.tests.test_registry.TILES" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
@@ -473,10 +473,11 @@ one of the port’s operators.</p>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="dau_ml.tests.test_registry.test_a_linear_tile_binds_every_term_of_the_core">
-<span class="sig-prename descclassname"><span class="pre">dau_ml.tests.test_registry.</span></span><span class="sig-name descname"><span class="pre">test_a_linear_tile_binds_every_term_of_the_core</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_ml.tests.test_registry.test_a_linear_tile_binds_every_term_of_the_core" title="Link to this definition">¶</a></dt>
-<dd><p>The four-term tile wires every field, weight and the bias, so it needs
-no fixed config and no port is left to the default.</p>
+<dt class="sig sig-object py" id="dau_ml.tests.test_registry.test_a_linear_tile_sets_every_port_of_the_core">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.tests.test_registry.</span></span><span class="sig-name descname"><span class="pre">test_a_linear_tile_sets_every_port_of_the_core</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">terms</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_ml.tests.test_registry.test_a_linear_tile_sets_every_port_of_the_core" title="Link to this definition">¶</a></dt>
+<dd><p>A linear tile wires its terms and fixes the rest at weight 0, so no
+port is left to a default, and the fixed values tell the tiles’ stages
+apart.</p>
 </dd></dl>
 
 </section>
@@ -546,7 +547,7 @@ no fixed config and no port is left to the default.</p>
     <a href="#dau_ml.tests.test_registry.test_the_tiles_set_ports_parameters_and_operators_their_cores_declare">test_the_tiles_set_ports_parameters_and_operators_their_cores_declare()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_ml.tests.test_registry.test_a_linear_tile_binds_every_term_of_the_core">test_a_linear_tile_binds_every_term_of_the_core()</a>
+    <a href="#dau_ml.tests.test_registry.test_a_linear_tile_sets_every_port_of_the_core">test_a_linear_tile_sets_every_port_of_the_core()</a>
   </li>
 </ul>
 
