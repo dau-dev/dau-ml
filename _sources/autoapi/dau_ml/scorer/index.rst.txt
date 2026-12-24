@@ -10,6 +10,7 @@ Classes
 .. autoapisummary::
 
    dau_ml.scorer.Scorer
+   dau_ml.scorer.RowScorer
 
 
 Functions
@@ -18,6 +19,7 @@ Functions
 .. autoapisummary::
 
    dau_ml.scorer.from_xgboost
+   dau_ml.scorer.row_scorer_from_xgboost
 
 
 Module Contents
@@ -67,10 +69,74 @@ Module Contents
    .. py:method:: predict(*columns: str) -> polars.Expr
 
 
+.. py:class:: RowScorer
+
+   A booster over at most four integer columns as a polars expression, in
+   the form a row-tree-ensemble core scores: the columns are the fields of a
+   quad row.
+
+   ``scorer.predict("a", "b", "c") > 0.9`` inside ``filter`` scores the rows
+   on the CPU through :class:`IntegerEnsemble`, and dau-polars reads the same
+   object to put the model on the card as a row stage: ``row_tree_ensemble``
+   is the model the card loads, its node features indexing the predicted
+   columns in order, and ``margin_threshold`` turns the probability bound
+   into one integer compare on the margin. The columns are signed 32-bit
+   integers and every split compares them as integers; the booster's own
+   float32 splits agree wherever float32 holds the values exactly (below
+   ``2**24`` in magnitude).
+
+
+   .. py:attribute:: ensemble
+      :type:  dau_ml.golden.IntegerEnsemble
+
+
+   .. py:attribute:: row_tree_ensemble
+      :type:  dau_ml.row_tree_ensemble.RowTreeEnsembleModel
+
+
+   .. py:attribute:: calibrator
+      :type:  dau_ml.calibration.Calibrator | None
+      :value: None
+
+
+
+   .. py:method:: probability(margin: numpy.ndarray) -> numpy.ndarray
+
+
+   .. py:method:: margin_threshold(p: float, strict: bool) -> int
+
+      Smallest margin whose probability is above ``p`` (``strict``) or at
+      least ``p``: a filter on the probability keeps exactly the rows at or
+      above it.
+
+
+
+   .. py:method:: margin(columns: numpy.ndarray) -> numpy.ndarray
+
+      Each row's margin over ``columns``, ``(n, k)`` integers in the
+      predicted order: what
+      :func:`~dau_ml.row_tree_ensemble.row_tree_ensemble_rows` writes for
+      the row with the columns in fields 0 to ``k - 1``.
+
+
+
+   .. py:method:: __call__(struct: polars.Series) -> polars.Series
+
+
+   .. py:method:: predict(*columns: str) -> polars.Expr
+
+
 .. py:function:: from_xgboost(booster: xgboost.Booster, calibrator: dau_ml.calibration.Calibrator | None = None, feature_bits: int = 16, frac_bits: int = 16) -> Scorer
 
    A scorer for a binary-logistic booster trained on ``feature_bits``-bit
    encoded integers, with leaves at ``frac_bits`` fractional bits. Without a
+   calibrator the probability is the booster's sigmoid of the margin.
+
+
+.. py:function:: row_scorer_from_xgboost(booster: xgboost.Booster, calibrator: dau_ml.calibration.Calibrator | None = None, frac_bits: int = 16) -> RowScorer
+
+   A row scorer for a binary-logistic booster trained on at most four
+   integer columns, with leaves at ``frac_bits`` fractional bits. Without a
    calibrator the probability is the booster's sigmoid of the margin.
 
 

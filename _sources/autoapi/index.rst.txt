@@ -9,5 +9,6 @@ This page contains auto-generated API reference documentation [#f1]_.
    /autoapi/dau_ml/index
    /autoapi/test_dau_polars_capture/index
    /autoapi/test_higgs_selection_scan/index
+   /autoapi/test_higgs_row_selection_scan/index
 
 .. [#f1] Created with `sphinx-autoapi <https://github.com/readthedocs/sphinx-autoapi>`_

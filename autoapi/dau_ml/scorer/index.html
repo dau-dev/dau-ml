@@ -183,6 +183,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../higgs_row_selection/index.html">
+      <span class="fd-link-text">dau_ml.higgs_row_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../higgs_selection/index.html">
       <span class="fd-link-text">dau_ml.higgs_selection</span>
     </a>
@@ -293,6 +298,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_higgs_row_selection/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_higgs_row_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../tests/test_higgs_selection/index.html">
       <span class="fd-link-text">dau_ml.tests.test_higgs_selection</span>
     </a>
@@ -310,6 +320,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../tests/test_registry/index.html">
       <span class="fd-link-text">dau_ml.tests.test_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_row_scorer/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_row_scorer</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -356,6 +371,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../../test_higgs_selection_scan/index.html">
       <span class="fd-link-text">test_higgs_selection_scan</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../test_higgs_row_selection_scan/index.html">
+      <span class="fd-link-text">test_higgs_row_selection_scan</span>
     </a>
   </li>
 </ul>
@@ -416,7 +436,37 @@
     <a href="#dau_ml.scorer.Scorer.predict">Scorer.predict()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.scorer.RowScorer">RowScorer</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.scorer.RowScorer.ensemble">RowScorer.ensemble</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.scorer.RowScorer.row_tree_ensemble">RowScorer.row_tree_ensemble</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.scorer.RowScorer.calibrator">RowScorer.calibrator</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.scorer.RowScorer.probability">RowScorer.probability()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.scorer.RowScorer.margin_threshold">RowScorer.margin_threshold()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.scorer.RowScorer.margin">RowScorer.margin()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.scorer.RowScorer.__call__">RowScorer.__call__()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.scorer.RowScorer.predict">RowScorer.predict()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.scorer.from_xgboost">from_xgboost()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.scorer.row_scorer_from_xgboost">row_scorer_from_xgboost()</a>
   </li>
 </ul>
 </div>
@@ -447,6 +497,9 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.scorer.Scorer" title="dau_ml.scorer.Scorer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Scorer</span></code></a></p></td>
 <td><p>A booster's probability as a polars expression.</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.scorer.RowScorer" title="dau_ml.scorer.RowScorer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RowScorer</span></code></a></p></td>
+<td><p>A booster over at most four integer columns as a polars expression, in</p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -456,6 +509,9 @@
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.scorer.from_xgboost" title="dau_ml.scorer.from_xgboost"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_xgboost</span></code></a>(booster[, calibrator, feature_bits, ...]) → Scorer</p></td>
 <td><p>A scorer for a binary-logistic booster trained on <code class="docutils literal notranslate"><span class="pre">feature_bits</span></code>-bit</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.scorer.row_scorer_from_xgboost" title="dau_ml.scorer.row_scorer_from_xgboost"><code class="xref py py-obj docutils literal notranslate"><span class="pre">row_scorer_from_xgboost</span></code></a>(booster[, calibrator, frac_bits]) → RowScorer</p></td>
+<td><p>A row scorer for a binary-logistic booster trained on at most four</p></td>
 </tr>
 </tbody>
 </table>
@@ -513,11 +569,83 @@ reachable margins it is one beyond them on either side.</p>
 
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_ml.scorer.RowScorer">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_ml.scorer.</span></span><span class="sig-name descname"><span class="pre">RowScorer</span></span><a class="reference internal" href="../../../_modules/dau_ml/scorer.html#RowScorer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.scorer.RowScorer" title="Link to this definition">¶</a></dt>
+<dd><p>A booster over at most four integer columns as a polars expression, in
+the form a row-tree-ensemble core scores: the columns are the fields of a
+quad row.</p>
+<p><code class="docutils literal notranslate"><span class="pre">scorer.predict(&quot;a&quot;,</span> <span class="pre">&quot;b&quot;,</span> <span class="pre">&quot;c&quot;)</span> <span class="pre">&gt;</span> <span class="pre">0.9</span></code> inside <code class="docutils literal notranslate"><span class="pre">filter</span></code> scores the rows
+on the CPU through <code class="xref py py-class docutils literal notranslate"><span class="pre">IntegerEnsemble</span></code>, and dau-polars reads the same
+object to put the model on the card as a row stage: <code class="docutils literal notranslate"><span class="pre">row_tree_ensemble</span></code>
+is the model the card loads, its node features indexing the predicted
+columns in order, and <code class="docutils literal notranslate"><span class="pre">margin_threshold</span></code> turns the probability bound
+into one integer compare on the margin. The columns are signed 32-bit
+integers and every split compares them as integers; the booster’s own
+float32 splits agree wherever float32 holds the values exactly (below
+<code class="docutils literal notranslate"><span class="pre">2**24</span></code> in magnitude).</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_ml.scorer.RowScorer.ensemble">
+<span class="sig-name descname"><span class="pre">ensemble</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../golden/index.html#dau_ml.golden.IntegerEnsemble" title="dau_ml.golden.IntegerEnsemble"><span class="pre">dau_ml.golden.IntegerEnsemble</span></a></em><a class="headerlink" href="#dau_ml.scorer.RowScorer.ensemble" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_ml.scorer.RowScorer.row_tree_ensemble">
+<span class="sig-name descname"><span class="pre">row_tree_ensemble</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../row_tree_ensemble/index.html#dau_ml.row_tree_ensemble.RowTreeEnsembleModel" title="dau_ml.row_tree_ensemble.RowTreeEnsembleModel"><span class="pre">dau_ml.row_tree_ensemble.RowTreeEnsembleModel</span></a></em><a class="headerlink" href="#dau_ml.scorer.RowScorer.row_tree_ensemble" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_ml.scorer.RowScorer.calibrator">
+<span class="sig-name descname"><span class="pre">calibrator</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../calibration/index.html#dau_ml.calibration.Calibrator" title="dau_ml.calibration.Calibrator"><span class="pre">dau_ml.calibration.Calibrator</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#dau_ml.scorer.RowScorer.calibrator" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_ml.scorer.RowScorer.probability">
+<span class="sig-name descname"><span class="pre">probability</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">margin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/scorer.html#RowScorer.probability"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.scorer.RowScorer.probability" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_ml.scorer.RowScorer.margin_threshold">
+<span class="sig-name descname"><span class="pre">margin_threshold</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strict</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/scorer.html#RowScorer.margin_threshold"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.scorer.RowScorer.margin_threshold" title="Link to this definition">¶</a></dt>
+<dd><p>Smallest margin whose probability is above <code class="docutils literal notranslate"><span class="pre">p</span></code> (<code class="docutils literal notranslate"><span class="pre">strict</span></code>) or at
+least <code class="docutils literal notranslate"><span class="pre">p</span></code>: a filter on the probability keeps exactly the rows at or
+above it.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_ml.scorer.RowScorer.margin">
+<span class="sig-name descname"><span class="pre">margin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">columns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/scorer.html#RowScorer.margin"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.scorer.RowScorer.margin" title="Link to this definition">¶</a></dt>
+<dd><p>Each row’s margin over <code class="docutils literal notranslate"><span class="pre">columns</span></code>, <code class="docutils literal notranslate"><span class="pre">(n,</span> <span class="pre">k)</span></code> integers in the
+predicted order: what
+<a class="reference internal" href="../row_tree_ensemble/index.html#dau_ml.row_tree_ensemble.row_tree_ensemble_rows" title="dau_ml.row_tree_ensemble.row_tree_ensemble_rows"><code class="xref py py-func docutils literal notranslate"><span class="pre">row_tree_ensemble_rows()</span></code></a> writes for
+the row with the columns in fields 0 to <code class="docutils literal notranslate"><span class="pre">k</span> <span class="pre">-</span> <span class="pre">1</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_ml.scorer.RowScorer.__call__">
+<span class="sig-name descname"><span class="pre">__call__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">struct</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">polars.Series</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">polars.Series</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/scorer.html#RowScorer.__call__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.scorer.RowScorer.__call__" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_ml.scorer.RowScorer.predict">
+<span class="sig-name descname"><span class="pre">predict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">columns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">polars.Expr</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/scorer.html#RowScorer.predict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.scorer.RowScorer.predict" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="dau_ml.scorer.from_xgboost">
 <span class="sig-prename descclassname"><span class="pre">dau_ml.scorer.</span></span><span class="sig-name descname"><span class="pre">from_xgboost</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">booster</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">xgboost.Booster</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">calibrator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../calibration/index.html#dau_ml.calibration.Calibrator" title="dau_ml.calibration.Calibrator"><span class="pre">dau_ml.calibration.Calibrator</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">feature_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">16</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frac_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">16</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_ml.scorer.Scorer" title="dau_ml.scorer.Scorer"><span class="pre">Scorer</span></a></span></span><a class="reference internal" href="../../../_modules/dau_ml/scorer.html#from_xgboost"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.scorer.from_xgboost" title="Link to this definition">¶</a></dt>
 <dd><p>A scorer for a binary-logistic booster trained on <code class="docutils literal notranslate"><span class="pre">feature_bits</span></code>-bit
 encoded integers, with leaves at <code class="docutils literal notranslate"><span class="pre">frac_bits</span></code> fractional bits. Without a
+calibrator the probability is the booster’s sigmoid of the margin.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_ml.scorer.row_scorer_from_xgboost">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.scorer.</span></span><span class="sig-name descname"><span class="pre">row_scorer_from_xgboost</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">booster</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">xgboost.Booster</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">calibrator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../calibration/index.html#dau_ml.calibration.Calibrator" title="dau_ml.calibration.Calibrator"><span class="pre">dau_ml.calibration.Calibrator</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frac_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">16</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_ml.scorer.RowScorer" title="dau_ml.scorer.RowScorer"><span class="pre">RowScorer</span></a></span></span><a class="reference internal" href="../../../_modules/dau_ml/scorer.html#row_scorer_from_xgboost"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.scorer.row_scorer_from_xgboost" title="Link to this definition">¶</a></dt>
+<dd><p>A row scorer for a binary-logistic booster trained on at most four
+integer columns, with leaves at <code class="docutils literal notranslate"><span class="pre">frac_bits</span></code> fractional bits. Without a
 calibrator the probability is the booster’s sigmoid of the margin.</p>
 </dd></dl>
 
@@ -591,7 +719,37 @@ calibrator the probability is the booster’s sigmoid of the margin.</p>
     <a href="#dau_ml.scorer.Scorer.predict">Scorer.predict()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.scorer.RowScorer">RowScorer</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.scorer.RowScorer.ensemble">RowScorer.ensemble</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.scorer.RowScorer.row_tree_ensemble">RowScorer.row_tree_ensemble</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.scorer.RowScorer.calibrator">RowScorer.calibrator</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.scorer.RowScorer.probability">RowScorer.probability()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.scorer.RowScorer.margin_threshold">RowScorer.margin_threshold()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.scorer.RowScorer.margin">RowScorer.margin()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.scorer.RowScorer.__call__">RowScorer.__call__()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.scorer.RowScorer.predict">RowScorer.predict()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.scorer.from_xgboost">from_xgboost()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.scorer.row_scorer_from_xgboost">row_scorer_from_xgboost()</a>
   </li>
 </ul>
 

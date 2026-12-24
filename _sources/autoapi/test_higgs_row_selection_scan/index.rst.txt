@@ -1,0 +1,51 @@
+test_higgs_row_selection_scan
+=============================
+
+.. py:module:: test_higgs_row_selection_scan
+
+.. autoapi-nested-parse::
+
+   The quad-row Higgs selection compiled for the Artix A200T board and run through the design the
+   planner emits for it in verilator: the model scores on the row-tree-ensemble core as the lane's
+   first stage, and the design's count equals polars'.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   test_higgs_row_selection_scan.pl
+   test_higgs_row_selection_scan.config
+   test_higgs_row_selection_scan.capture
+   test_higgs_row_selection_scan.compiler
+   test_higgs_row_selection_scan.inference
+   test_higgs_row_selection_scan.simulated
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_higgs_row_selection_scan.test_the_selection_answers_from_its_own_design_on_the_row_tree_ensemble_core
+
+
+Module Contents
+---------------
+
+.. py:data:: pl
+
+.. py:data:: config
+
+.. py:data:: capture
+
+.. py:data:: compiler
+
+.. py:data:: inference
+
+.. py:data:: simulated
+
+.. py:function:: test_the_selection_answers_from_its_own_design_on_the_row_tree_ensemble_core(tmp_path) -> None
+

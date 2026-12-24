@@ -1,0 +1,114 @@
+dau_ml.higgs_row_selection
+==========================
+
+.. py:module:: dau_ml.higgs_row_selection
+
+.. autoapi-nested-parse::
+
+   The Higgs selection in a quad row: score the events of UCI HIGGS with a gradient-boosted
+   classifier over three integer columns, keep the events in the m_bb window around the Higgs mass
+   whose probability of being signal is above a cut, and count them and how many are signal.
+
+   A quad row is four signed 32-bit fields, which is what a row-tree-ensemble core scores, so the
+   query reads four columns: the event's m_bb bin (``m_bb_bin``), m_wbb and m_wwbb encoded as 16-bit
+   integers, and whether it is signal (``signal``). The model reads the first three; the window is a
+   compare on ``m_bb_bin`` and the sum reads ``signal``. A per-bin histogram, as
+   :mod:`dau_ml.higgs_selection` answers, needs the group table, which reads whole beats of rows and
+   cannot follow a quad-row scoring core, so this query answers one window.
+
+   The booster is trained on the first million events; the query runs over the other ten million.
+
+   python -B -m dau_ml.higgs_row_selection --json higgs-row-host.json
+
+   times the host's forms of the query on all threads: the exact integer scorer of dau-polars (the
+   engine's host arm), XGBoost and, when it is installed, a TL2cgen-compiled library, each scoring
+   only the events in the window. The integer scorer's answer is the golden, checked against the
+   query as written in polars on the first ``--check-events`` events.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_ml.higgs_row_selection.COLUMNS
+   dau_ml.higgs_row_selection.WINDOW
+   dau_ml.higgs_row_selection.PROBABILITY
+   dau_ml.higgs_row_selection.TREES
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.higgs_row_selection.selection_frame
+   dau_ml.higgs_row_selection.selection_query
+   dau_ml.higgs_row_selection.higgs_row_selection
+   dau_ml.higgs_row_selection.integer_answer
+   dau_ml.higgs_row_selection.host_record
+   dau_ml.higgs_row_selection.main
+
+
+Module Contents
+---------------
+
+.. py:data:: COLUMNS
+   :value: ['m_bb_bin', 'm_wbb', 'm_wwbb']
+
+
+   The columns the model reads, in its feature order.
+
+.. py:data:: WINDOW
+   :value: (14, 19)
+
+
+   m_bb from 0.70 to 1.00, where the signal peaks.
+
+   :type: The m_bb bins the query keeps, inclusive
+
+.. py:data:: PROBABILITY
+   :value: 0.8
+
+
+.. py:data:: TREES
+   :value: 32
+
+
+.. py:function:: selection_frame(X: numpy.ndarray, y: numpy.ndarray, encoding: dau_ml.encoding.FeatureEncoding) -> polars.DataFrame
+
+   The events as the query reads them, four signed 32-bit columns: the m_bb bin
+   (``m_bb_bin``, bins of 0.05 from 0, the last also holding the events above it), m_wbb and
+   m_wwbb encoded by ``encoding`` (fitted on those two features) and the label (``signal``).
+
+
+.. py:function:: selection_query(scorer: dau_ml.scorer.RowScorer, lazy: polars.LazyFrame, p: float = PROBABILITY) -> polars.LazyFrame
+
+   The events in :data:`WINDOW` the model scores above ``p``, and how many of them are signal.
+
+
+.. py:function:: higgs_row_selection(trees: int = TREES, data_home: str | None = None, depth: int = DEPTH, seed: int = SEED, nthread: int | None = None) -> tuple[polars.DataFrame, dau_ml.scorer.RowScorer, xgboost.Booster]
+
+   The frame of the events after the first :data:`~dau_ml.higgs_selection.TRAIN_EVENTS`, the
+   row scorer of a booster of ``trees`` trees of depth ``depth`` trained on those events'
+   :data:`COLUMNS`, and the booster. The booster is trained on the integers the query reads, so
+   its splits are the integer model's.
+
+
+.. py:function:: integer_answer(scorer: dau_ml.scorer.RowScorer, frame: polars.DataFrame, p: float = PROBABILITY) -> polars.DataFrame
+
+   The query's answer through dau-polars' compiled integer scorer (the engine's host arm,
+   equal to the golden's margins on every row).
+
+
+.. py:function:: host_record(frame: polars.DataFrame, scorer: dau_ml.scorer.RowScorer, booster: xgboost.Booster, p: float = PROBABILITY, repeats: int = 5, check_events: int = 200000) -> dict
+
+   The host's forms of the query on polars' thread count, each selecting the window and
+   scoring only the events in it: the integer scorer, XGBoost and TL2cgen when it is installed.
+   Each records its median time and whether it gave the integer scorer's answer, which is
+   checked against the query as written on the first ``check_events`` events.
+
+
+.. py:function:: main(argv: list[str] | None = None) -> None
+

@@ -145,6 +145,14 @@ Module Contents
 
 
 
+   .. py:method:: padded(shape: RowTreeEnsembleShape) -> RowTreeEnsembleModel
+
+      This model at a shape at least as large in both dimensions, with
+      the same margin on every row: deeper levels compare field 0 against 0
+      and repeat each leaf below it, and extra trees have zero leaves.
+
+
+
    .. py:method:: margin(row: collections.abc.Sequence[int]) -> int
 
       The exact sum of the leaves ``row`` reaches.

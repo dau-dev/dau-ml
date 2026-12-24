@@ -182,6 +182,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_ml/higgs_row_selection/index.html">
+      <span class="fd-link-text">dau_ml.higgs_row_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/dau_ml/higgs_selection/index.html">
       <span class="fd-link-text">dau_ml.higgs_selection</span>
     </a>
@@ -292,6 +297,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_ml/tests/test_higgs_row_selection/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_higgs_row_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/dau_ml/tests/test_higgs_selection/index.html">
       <span class="fd-link-text">dau_ml.tests.test_higgs_selection</span>
     </a>
@@ -309,6 +319,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/dau_ml/tests/test_registry/index.html">
       <span class="fd-link-text">dau_ml.tests.test_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_ml/tests/test_row_scorer/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_row_scorer</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -355,6 +370,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/test_higgs_selection_scan/index.html">
       <span class="fd-link-text">test_higgs_selection_scan</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/test_higgs_row_selection_scan/index.html">
+      <span class="fd-link-text">test_higgs_row_selection_scan</span>
     </a>
   </li>
 </ul>
@@ -417,10 +437,11 @@
 <li><p>The <code class="docutils literal notranslate"><span class="pre">tree-ensemble</span></code>, <code class="docutils literal notranslate"><span class="pre">tree-ensemble-d4</span></code>, <code class="docutils literal notranslate"><span class="pre">tree-ensemble-t512</span></code>, <code class="docutils literal notranslate"><span class="pre">tree-ensemble-baked</span></code> and <code class="docutils literal notranslate"><span class="pre">tree-ensemble-baked-d4</span></code> cores and the <code class="docutils literal notranslate"><span class="pre">score</span></code> tile are declared in <code class="docutils literal notranslate"><span class="pre">dau_ml/config/dau-ml/cores.yaml</span></code>. A model scores on the smallest memory-backed core that holds it: up to 100 trees on <code class="docutils literal notranslate"><span class="pre">tree-ensemble</span></code>, up to 512 of depth 6 on <code class="docutils literal notranslate"><span class="pre">tree-ensemble-t512</span></code>. <code class="docutils literal notranslate"><span class="pre">dau_ml.tree_ensemble</span></code> is their golden and LOAD image, and <code class="docutils literal notranslate"><span class="pre">dau_ml.tree_ensemble_generator</span></code> renders their HDL from the shape into <code class="docutils literal notranslate"><span class="pre">dau_ml/hdl/generated</span></code>. Select the group with <code class="docutils literal notranslate"><span class="pre">+dau-ml=cores</span></code> to compose them next to dau-core’s palette.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">linear-score</span></code> is a row stage: it writes <code class="docutils literal notranslate"><span class="pre">bias</span> <span class="pre">+</span> <span class="pre">w0*x0</span> <span class="pre">+</span> <span class="pre">...</span> <span class="pre">+</span> <span class="pre">w3*x3</span></code> over up to four int32 fields of a quad row into a field, exactly, and forwards every row, so a score can follow other row stages and feed a filter, a top-k or a grouped aggregation in one lane. A score outside int32 is an error, never a wrapped value. <code class="docutils literal notranslate"><span class="pre">dau_ml.linear.linear_score</span></code> is its golden, and the <code class="docutils literal notranslate"><span class="pre">linear-1</span></code> to <code class="docutils literal notranslate"><span class="pre">linear-4</span></code> tiles put it behind <code class="docutils literal notranslate"><span class="pre">pl.col(&quot;a&quot;)</span> <span class="pre">*</span> <span class="pre">wa</span> <span class="pre">+</span> <span class="pre">bias</span></code> up to <code class="docutils literal notranslate"><span class="pre">pl.col(&quot;a&quot;)</span> <span class="pre">*</span> <span class="pre">wa</span> <span class="pre">+</span> <span class="pre">pl.col(&quot;b&quot;)</span> <span class="pre">*</span> <span class="pre">wb</span> <span class="pre">+</span> <span class="pre">pl.col(&quot;c&quot;)</span> <span class="pre">*</span> <span class="pre">wc</span> <span class="pre">+</span> <span class="pre">pl.col(&quot;d&quot;)</span> <span class="pre">*</span> <span class="pre">wd</span> <span class="pre">+</span> <span class="pre">bias</span></code> over integer columns.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">dot-product</span></code> scores one wide row a cycle against up to 16 loaded weight vectors over 28 unsigned 16-bit features and writes vector 0’s score or the index of the best vector, dropping rows below a loaded threshold. <code class="docutils literal notranslate"><span class="pre">dau_ml.dot_product</span></code> is its golden and LOAD image. <code class="docutils literal notranslate"><span class="pre">dau_ml.linear_model.LinearScorer</span></code> is the exact host form: a linear or logistic model quantized from scikit-learn (a probability bound becomes one integer threshold), a multiclass model, nearest-centroid assignment for k-means, and a similarity for a top-k over embeddings. The <code class="docutils literal notranslate"><span class="pre">linear-model</span></code> tile puts the core behind <code class="docutils literal notranslate"><span class="pre">pl.struct(...).map_batches(scorer)</span></code>, as the <code class="docutils literal notranslate"><span class="pre">score</span></code> tile puts a tree ensemble.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">row-tree-ensemble</span></code> is a row stage that scores each quad row with a loaded tree ensemble over its four int32 fields and writes the margin into a field, forwarding every row, so a tree score can follow row stages that derive its features. <code class="docutils literal notranslate"><span class="pre">dau_ml.row_tree_ensemble</span></code> is its model, golden and LOAD image. It has no tile yet.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">row-tree-ensemble</span></code> is a row stage that scores each quad row with a loaded tree ensemble over its four int32 fields and writes the margin into a field, forwarding every row, so a tree score can follow row stages that derive its features. <code class="docutils literal notranslate"><span class="pre">dau_ml.row_tree_ensemble</span></code> is its model, golden and LOAD image. <code class="docutils literal notranslate"><span class="pre">row_scorer_from_xgboost(booster)</span></code> returns a <code class="docutils literal notranslate"><span class="pre">RowScorer</span></code> for a booster trained on up to four integer columns, exact on integers, and the <code class="docutils literal notranslate"><span class="pre">row-score</span></code> tile puts the core behind <code class="docutils literal notranslate"><span class="pre">scorer.predict(&quot;a&quot;,</span> <span class="pre">&quot;b&quot;,</span> <span class="pre">&quot;c&quot;)</span> <span class="pre">&gt;</span> <span class="pre">p</span></code> as a row stage, so the bound is a filter on the margin field.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">dau_ml.baselines</span></code> scores the same rows with XGBoost, a TL2cgen-compiled library and ONNX Runtime, alone or fused with a filter, a group-by and an aggregation, and runs the same query in polars (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">dau-ml[bench]</span></code>).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_ml.bench</span></code> downloads OpenML’s Higgs subset (dataset 23512), reports the golden’s agreement and calibration, and measures rows per second per scorer and thread count.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">dau_ml.higgs_selection</span></code> is a query over all of UCI HIGGS (<code class="docutils literal notranslate"><span class="pre">dau_ml.data.load_higgs_events</span></code>, 11 million events): a booster trained on the first million scores the other ten million in a polars <code class="docutils literal notranslate"><span class="pre">filter</span></code>, and the selected events’ m_bb histogram with their signal count is the answer. <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_ml.higgs_selection</span> <span class="pre">--trees</span> <span class="pre">512</span></code> times the host’s forms of it (the exact integer scorer of dau-polars, XGBoost, TL2cgen, and ONNX Runtime with <code class="docutils literal notranslate"><span class="pre">--onnx</span></code>) on all threads.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dau_ml.higgs_row_selection</span></code> is the same selection in a quad row: a 32-tree booster over the m_bb bin, m_wbb and m_wwbb counts the events in the m_bb window from 0.70 to 1.00 scored above a cut, and <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_ml.higgs_row_selection</span></code> times the host’s forms of it.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">dau_ml.envelope</span></code> estimates LUTs for a baked and a memory-backed one-row-per-cycle engine from conifer’s fit and TreeLUT’s published points, the card’s rows per second from clock, link and fixed cost, and whether any ensemble fits beside a scan lane or a query personality and beats the host’s best form. <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_ml.envelope</span> <span class="pre">timing.json</span></code> runs the screen on the output of <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_ml.bench</span> <span class="pre">--json</span> <span class="pre">timing.json</span></code>.</p></li>
 </ul>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>

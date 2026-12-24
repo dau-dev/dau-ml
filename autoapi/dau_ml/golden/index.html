@@ -183,6 +183,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../higgs_row_selection/index.html">
+      <span class="fd-link-text">dau_ml.higgs_row_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../higgs_selection/index.html">
       <span class="fd-link-text">dau_ml.higgs_selection</span>
     </a>
@@ -293,6 +298,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_higgs_row_selection/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_higgs_row_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../tests/test_higgs_selection/index.html">
       <span class="fd-link-text">dau_ml.tests.test_higgs_selection</span>
     </a>
@@ -310,6 +320,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../tests/test_registry/index.html">
       <span class="fd-link-text">dau_ml.tests.test_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_row_scorer/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_row_scorer</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -356,6 +371,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../../test_higgs_selection_scan/index.html">
       <span class="fd-link-text">test_higgs_selection_scan</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../test_higgs_row_selection_scan/index.html">
+      <span class="fd-link-text">test_higgs_row_selection_scan</span>
     </a>
   </li>
 </ul>
@@ -429,6 +449,12 @@
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.golden.IntegerEnsemble.tree_ensemble">IntegerEnsemble.tree_ensemble()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.golden.IntegerEnsemble.row_tree_ensemble">IntegerEnsemble.row_tree_ensemble()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.golden.IntegerEnsemble._full_trees">IntegerEnsemble._full_trees()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.golden.IntegerEnsemble.probability">IntegerEnsemble.probability()</a>
@@ -560,6 +586,27 @@ on both children, so neither comparison can change the walk.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="dau_ml.golden.IntegerEnsemble.row_tree_ensemble">
+<span class="sig-name descname"><span class="pre">row_tree_ensemble</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">features</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/dau_ml/golden.html#IntegerEnsemble.row_tree_ensemble"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.golden.IntegerEnsemble.row_tree_ensemble" title="Link to this definition">¶</a></dt>
+<dd><p>The same model as a <code class="docutils literal notranslate"><span class="pre">dau_ml.row_tree_ensemble.RowTreeEnsembleModel</span></code>
+over the four int32 fields of a quad row: full trees of this ensemble’s
+depth, feature <code class="docutils literal notranslate"><span class="pre">i</span></code> read from field <code class="docutils literal notranslate"><span class="pre">i</span></code>, the base folded into tree 0’s
+leaves, so its margin equals <a class="reference internal" href="#dau_ml.golden.IntegerEnsemble.margin" title="dau_ml.golden.IntegerEnsemble.margin"><code class="xref py py-meth docutils literal notranslate"><span class="pre">margin()</span></code></a> on every row of <code class="docutils literal notranslate"><span class="pre">features</span></code>
+signed 32-bit integers (at most four). Shallow leaves and one-sided
+splits are laid out as in <a class="reference internal" href="#dau_ml.golden.IntegerEnsemble.tree_ensemble" title="dau_ml.golden.IntegerEnsemble.tree_ensemble"><code class="xref py py-meth docutils literal notranslate"><span class="pre">tree_ensemble()</span></code></a>, with the int32 range
+bounding the values. A model whose margin can leave int32 is refused:
+the core would close its batch out with a range error.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_ml.golden.IntegerEnsemble._full_trees">
+<span class="sig-name descname"><span class="pre">_full_trees</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">features</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lowest</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">past</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_ml/golden.html#IntegerEnsemble._full_trees"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.golden.IntegerEnsemble._full_trees" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(depth,</span> <span class="pre">feature,</span> <span class="pre">threshold,</span> <span class="pre">leaf)</span></code> of this ensemble as full trees
+over <code class="docutils literal notranslate"><span class="pre">features</span></code> features whose values lie in <code class="docutils literal notranslate"><span class="pre">[lowest,</span> <span class="pre">past)</span></code>, the
+base folded into tree 0’s leaves.</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="dau_ml.golden.IntegerEnsemble.probability">
 <span class="sig-name descname"><span class="pre">probability</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">margin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/golden.html#IntegerEnsemble.probability"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.golden.IntegerEnsemble.probability" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
@@ -655,6 +702,12 @@ on both children, so neither comparison can change the walk.</p>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.golden.IntegerEnsemble.tree_ensemble">IntegerEnsemble.tree_ensemble()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.golden.IntegerEnsemble.row_tree_ensemble">IntegerEnsemble.row_tree_ensemble()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.golden.IntegerEnsemble._full_trees">IntegerEnsemble._full_trees()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.golden.IntegerEnsemble.probability">IntegerEnsemble.probability()</a>

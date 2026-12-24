@@ -23,6 +23,7 @@ Functions
    dau_ml.tests.test_row_tree_ensemble.test_a_shape_outside_the_rtl_bounds_is_refused
    dau_ml.tests.test_row_tree_ensemble.test_a_malformed_model_is_refused
    dau_ml.tests.test_row_tree_ensemble.test_rows_and_destinations_outside_the_quad_row_are_refused
+   dau_ml.tests.test_row_tree_ensemble.test_a_padded_model_scores_the_same_margin_at_a_larger_shape
 
 
 Module Contents
@@ -43,4 +44,6 @@ Module Contents
 .. py:function:: test_a_malformed_model_is_refused() -> None
 
 .. py:function:: test_rows_and_destinations_outside_the_quad_row_are_refused() -> None
+
+.. py:function:: test_a_padded_model_scores_the_same_margin_at_a_larger_shape() -> None
 

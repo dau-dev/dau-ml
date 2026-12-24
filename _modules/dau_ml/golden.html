@@ -587,6 +587,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_ml/higgs_row_selection/index.html">
+      <span class="fd-link-text">dau_ml.higgs_row_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_ml/higgs_selection/index.html">
       <span class="fd-link-text">dau_ml.higgs_selection</span>
     </a>
@@ -697,6 +702,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_ml/tests/test_higgs_row_selection/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_higgs_row_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_ml/tests/test_higgs_selection/index.html">
       <span class="fd-link-text">dau_ml.tests.test_higgs_selection</span>
     </a>
@@ -714,6 +724,11 @@ window.runMermaid = runMermaid;</script>
   <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_ml/tests/test_registry/index.html">
       <span class="fd-link-text">dau_ml.tests.test_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_ml/tests/test_row_scorer/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_row_scorer</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -760,6 +775,11 @@ window.runMermaid = runMermaid;</script>
   <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/test_higgs_selection_scan/index.html">
       <span class="fd-link-text">test_higgs_selection_scan</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_higgs_row_selection_scan/index.html">
+      <span class="fd-link-text">test_higgs_row_selection_scan</span>
     </a>
   </li>
 </ul>
@@ -913,6 +933,41 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        on both children, so neither comparison can change the walk."""</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">dau_ml.tree_ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">TreeEnsembleModel</span><span class="p">,</span> <span class="n">TreeEnsembleShape</span>
 
+        <span class="n">depth</span><span class="p">,</span> <span class="n">feature</span><span class="p">,</span> <span class="n">threshold</span><span class="p">,</span> <span class="n">leaf</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_full_trees</span><span class="p">(</span><span class="n">features</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">feature_bits</span><span class="p">)</span>
+        <span class="n">leaf_bits</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">leaf</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="o">-</span><span class="n">leaf</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">shape</span> <span class="o">=</span> <span class="n">TreeEnsembleShape</span><span class="p">(</span><span class="n">trees</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">trees</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="n">depth</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="n">features</span><span class="p">,</span> <span class="n">feature_bits</span><span class="o">=</span><span class="n">feature_bits</span><span class="p">,</span> <span class="n">leaf_bits</span><span class="o">=</span><span class="n">leaf_bits</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">TreeEnsembleModel</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="n">shape</span><span class="p">,</span> <span class="n">feature</span><span class="o">=</span><span class="n">feature</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">threshold</span><span class="o">=</span><span class="n">threshold</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">leaf</span><span class="o">=</span><span class="n">leaf</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span></div>
+
+
+<div class="viewcode-block" id="IntegerEnsemble.row_tree_ensemble">
+<a class="viewcode-back" href="../../autoapi/dau_ml/golden/index.html#dau_ml.golden.IntegerEnsemble.row_tree_ensemble">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">row_tree_ensemble</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">features</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""The same model as a ``dau_ml.row_tree_ensemble.RowTreeEnsembleModel``</span>
+<span class="sd">        over the four int32 fields of a quad row: full trees of this ensemble's</span>
+<span class="sd">        depth, feature ``i`` read from field ``i``, the base folded into tree 0's</span>
+<span class="sd">        leaves, so its margin equals :meth:`margin` on every row of ``features``</span>
+<span class="sd">        signed 32-bit integers (at most four). Shallow leaves and one-sided</span>
+<span class="sd">        splits are laid out as in :meth:`tree_ensemble`, with the int32 range</span>
+<span class="sd">        bounding the values. A model whose margin can leave int32 is refused:</span>
+<span class="sd">        the core would close its batch out with a range error."""</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">dau_ml.row_tree_ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">FIELDS</span><span class="p">,</span> <span class="n">INT32_MAX</span><span class="p">,</span> <span class="n">INT32_MIN</span><span class="p">,</span> <span class="n">RowTreeEnsembleModel</span><span class="p">,</span> <span class="n">RowTreeEnsembleShape</span>
+
+        <span class="k">if</span> <span class="n">features</span> <span class="o">&gt;</span> <span class="n">FIELDS</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a quad row holds </span><span class="si">{</span><span class="n">FIELDS</span><span class="si">}</span><span class="s2"> fields, and the ensemble reads </span><span class="si">{</span><span class="n">features</span><span class="si">}</span><span class="s2"> features"</span><span class="p">)</span>
+        <span class="n">depth</span><span class="p">,</span> <span class="n">feature</span><span class="p">,</span> <span class="n">threshold</span><span class="p">,</span> <span class="n">leaf</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_full_trees</span><span class="p">(</span><span class="n">features</span><span class="p">,</span> <span class="n">INT32_MIN</span><span class="p">,</span> <span class="n">INT32_MAX</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">leaf</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="nb">int</span><span class="p">(</span><span class="n">leaf</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+        <span class="k">if</span> <span class="n">low</span> <span class="o">&lt;</span> <span class="n">INT32_MIN</span> <span class="ow">or</span> <span class="n">high</span> <span class="o">&gt;</span> <span class="n">INT32_MAX</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the margin spans [</span><span class="si">{</span><span class="n">low</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">high</span><span class="si">}</span><span class="s2">], outside int32: score with fewer frac_bits"</span><span class="p">)</span>
+        <span class="n">shape</span> <span class="o">=</span> <span class="n">RowTreeEnsembleShape</span><span class="p">(</span><span class="n">trees</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">trees</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="n">depth</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">RowTreeEnsembleModel</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="n">shape</span><span class="p">,</span> <span class="n">feature</span><span class="o">=</span><span class="n">feature</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">threshold</span><span class="o">=</span><span class="n">threshold</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">leaf</span><span class="o">=</span><span class="n">leaf</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span></div>
+
+
+<div class="viewcode-block" id="IntegerEnsemble._full_trees">
+<a class="viewcode-back" href="../../autoapi/dau_ml/golden/index.html#dau_ml.golden.IntegerEnsemble._full_trees">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_full_trees</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">features</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">lowest</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">past</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""``(depth, feature, threshold, leaf)`` of this ensemble as full trees</span>
+<span class="sd">        over ``features`` features whose values lie in ``[lowest, past)``, the</span>
+<span class="sd">        base folded into tree 0's leaves."""</span>
         <span class="n">depth</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">depth</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
         <span class="n">nodes</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">depth</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
         <span class="n">used</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">feature</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">left</span> <span class="o">!=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">feature</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])]</span>
@@ -931,17 +986,15 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">,</span> <span class="n">cut</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">left</span><span class="p">[</span><span class="n">t</span><span class="p">,</span> <span class="n">n</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">right</span><span class="p">[</span><span class="n">t</span><span class="p">,</span> <span class="n">n</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">threshold</span><span class="p">[</span><span class="n">t</span><span class="p">,</span> <span class="n">n</span><span class="p">])</span>
                 <span class="k">if</span> <span class="n">left</span> <span class="o">==</span> <span class="n">n</span><span class="p">:</span>
                     <span class="n">left</span> <span class="o">=</span> <span class="n">right</span> <span class="o">=</span> <span class="n">n</span>
-                <span class="k">elif</span> <span class="n">cut</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">elif</span> <span class="n">cut</span> <span class="o">&lt;=</span> <span class="n">lowest</span><span class="p">:</span>
                     <span class="n">left</span> <span class="o">=</span> <span class="n">right</span>
-                <span class="k">elif</span> <span class="n">cut</span> <span class="o">&gt;=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">feature_bits</span><span class="p">:</span>
+                <span class="k">elif</span> <span class="n">cut</span> <span class="o">&gt;=</span> <span class="n">past</span><span class="p">:</span>
                     <span class="n">right</span> <span class="o">=</span> <span class="n">left</span>
                 <span class="k">else</span><span class="p">:</span>
                     <span class="n">feature</span><span class="p">[</span><span class="n">t</span><span class="p">,</span> <span class="n">full</span><span class="p">],</span> <span class="n">threshold</span><span class="p">[</span><span class="n">t</span><span class="p">,</span> <span class="n">full</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">feature</span><span class="p">[</span><span class="n">t</span><span class="p">,</span> <span class="n">n</span><span class="p">],</span> <span class="n">cut</span>
                 <span class="n">stack</span> <span class="o">+=</span> <span class="p">[(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">full</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">level</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">left</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">full</span> <span class="o">+</span> <span class="mi">2</span><span class="p">,</span> <span class="n">level</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">right</span><span class="p">)]</span>
         <span class="n">leaf</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">base</span>
-        <span class="n">leaf_bits</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">leaf</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span> <span class="o">-</span><span class="n">leaf</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">bit_length</span><span class="p">()</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
-        <span class="n">shape</span> <span class="o">=</span> <span class="n">TreeEnsembleShape</span><span class="p">(</span><span class="n">trees</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">trees</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="n">depth</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="n">features</span><span class="p">,</span> <span class="n">feature_bits</span><span class="o">=</span><span class="n">feature_bits</span><span class="p">,</span> <span class="n">leaf_bits</span><span class="o">=</span><span class="n">leaf_bits</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">TreeEnsembleModel</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="n">shape</span><span class="p">,</span> <span class="n">feature</span><span class="o">=</span><span class="n">feature</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">threshold</span><span class="o">=</span><span class="n">threshold</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">leaf</span><span class="o">=</span><span class="n">leaf</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span></div>
+        <span class="k">return</span> <span class="n">depth</span><span class="p">,</span> <span class="n">feature</span><span class="p">,</span> <span class="n">threshold</span><span class="p">,</span> <span class="n">leaf</span></div>
 
 
 <div class="viewcode-block" id="IntegerEnsemble.probability">

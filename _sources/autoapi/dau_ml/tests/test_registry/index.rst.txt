@@ -32,6 +32,7 @@ Functions
    dau_ml.tests.test_registry.test_the_tiles_set_ports_parameters_and_operators_their_cores_declare
    dau_ml.tests.test_registry.test_a_linear_tile_sets_every_port_of_the_core
    dau_ml.tests.test_registry.test_the_linear_model_tile_loads_its_model_and_lets_it_choose_the_operation
+   dau_ml.tests.test_registry.test_the_row_score_tile_loads_its_model_and_sizes_the_core_to_it
 
 
 Module Contents
@@ -42,7 +43,7 @@ Module Contents
 .. py:data:: UNMEASURED
 
 .. py:data:: TILES
-   :value: ('linear-1', 'linear-2', 'linear-3', 'linear-4', 'linear-model')
+   :value: ('linear-1', 'linear-2', 'linear-3', 'linear-4', 'linear-model', 'row-score')
 
 
 .. py:function:: test_the_cores_compose_under_this_packages_group(name: str) -> None
@@ -66,4 +67,11 @@ Module Contents
 
 
 .. py:function:: test_the_linear_model_tile_loads_its_model_and_lets_it_choose_the_operation() -> None
+
+.. py:function:: test_the_row_score_tile_loads_its_model_and_sizes_the_core_to_it() -> None
+
+   The model arrives in the LOAD image with the field each node reads,
+   the tile sets every config port of the core, and the core's shape is
+   the model's.
+
 

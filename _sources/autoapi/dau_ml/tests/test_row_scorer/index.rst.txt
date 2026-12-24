@@ -1,0 +1,59 @@
+dau_ml.tests.test_row_scorer
+============================
+
+.. py:module:: dau_ml.tests.test_row_scorer
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_row_scorer.pl
+   dau_ml.tests.test_row_scorer.COLUMNS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_row_scorer.signed
+   dau_ml.tests.test_row_scorer.booster
+   dau_ml.tests.test_row_scorer.test_the_card_model_writes_the_margin_the_cpu_scorer_computes
+   dau_ml.tests.test_row_scorer.test_the_integer_model_takes_the_boosters_splits
+   dau_ml.tests.test_row_scorer.test_rows_at_the_int32_extremes_score_as_the_ensemble_does
+   dau_ml.tests.test_row_scorer.test_a_probability_filter_keeps_the_rows_on_one_side_of_its_margin_threshold
+   dau_ml.tests.test_row_scorer.test_a_booster_over_more_than_a_quad_row_or_a_margin_outside_int32_is_refused
+   dau_ml.tests.test_row_scorer.test_a_row_scorer_survives_pickling
+
+
+Module Contents
+---------------
+
+.. py:data:: pl
+
+.. py:data:: COLUMNS
+   :value: ['a', 'b', 'c']
+
+
+.. py:function:: signed(data)
+
+   Three of the synthetic features as signed integers, split for
+   training, calibration and testing.
+
+
+.. py:function:: booster(signed)
+
+.. py:function:: test_the_card_model_writes_the_margin_the_cpu_scorer_computes(signed, booster)
+
+.. py:function:: test_the_integer_model_takes_the_boosters_splits(signed, booster)
+
+.. py:function:: test_rows_at_the_int32_extremes_score_as_the_ensemble_does(signed, booster)
+
+.. py:function:: test_a_probability_filter_keeps_the_rows_on_one_side_of_its_margin_threshold(signed, booster, calibrated, compare, strict, keeps_above)
+
+.. py:function:: test_a_booster_over_more_than_a_quad_row_or_a_margin_outside_int32_is_refused(data, signed, booster)
+
+.. py:function:: test_a_row_scorer_survives_pickling(booster)
+

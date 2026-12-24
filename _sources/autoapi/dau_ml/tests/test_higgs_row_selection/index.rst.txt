@@ -1,0 +1,38 @@
+dau_ml.tests.test_higgs_row_selection
+=====================================
+
+.. py:module:: dau_ml.tests.test_higgs_row_selection
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_higgs_row_selection.pl
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_higgs_row_selection.events
+   dau_ml.tests.test_higgs_row_selection.test_the_frame_is_the_mass_bin_two_encoded_masses_and_the_label_as_int32
+   dau_ml.tests.test_higgs_row_selection.test_the_query_counts_the_events_in_the_window_at_or_above_the_margin_threshold
+
+
+Module Contents
+---------------
+
+.. py:data:: pl
+
+.. py:function:: events()
+
+   HIGGS-shaped events: 28 positive features and a label that leans on m_bb and m_wbb.
+
+
+.. py:function:: test_the_frame_is_the_mass_bin_two_encoded_masses_and_the_label_as_int32(events)
+
+.. py:function:: test_the_query_counts_the_events_in_the_window_at_or_above_the_margin_threshold(events)
+

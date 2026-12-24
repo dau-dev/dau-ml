@@ -587,6 +587,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_ml/higgs_row_selection/index.html">
+      <span class="fd-link-text">dau_ml.higgs_row_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_ml/higgs_selection/index.html">
       <span class="fd-link-text">dau_ml.higgs_selection</span>
     </a>
@@ -697,6 +702,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_ml/tests/test_higgs_row_selection/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_higgs_row_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_ml/tests/test_higgs_selection/index.html">
       <span class="fd-link-text">dau_ml.tests.test_higgs_selection</span>
     </a>
@@ -714,6 +724,11 @@ window.runMermaid = runMermaid;</script>
   <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_ml/tests/test_registry/index.html">
       <span class="fd-link-text">dau_ml.tests.test_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_ml/tests/test_row_scorer/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_row_scorer</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -760,6 +775,11 @@ window.runMermaid = runMermaid;</script>
   <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/test_higgs_selection_scan/index.html">
       <span class="fd-link-text">test_higgs_selection_scan</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_higgs_row_selection_scan/index.html">
+      <span class="fd-link-text">test_higgs_row_selection_scan</span>
     </a>
   </li>
 </ul>
@@ -905,6 +925,27 @@ window.runMermaid = runMermaid;</script>
             <span class="n">feature</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">randrange</span><span class="p">(</span><span class="n">FIELDS</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">shape</span><span class="o">.</span><span class="n">nodes</span><span class="p">))</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">shape</span><span class="o">.</span><span class="n">trees</span><span class="p">)),</span>
             <span class="n">threshold</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="n">INT32_MIN</span><span class="p">,</span> <span class="n">INT32_MAX</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">shape</span><span class="o">.</span><span class="n">nodes</span><span class="p">))</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">shape</span><span class="o">.</span><span class="n">trees</span><span class="p">)),</span>
             <span class="n">leaf</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">randrange</span><span class="p">(</span><span class="o">-</span><span class="n">top</span><span class="p">,</span> <span class="n">top</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">shape</span><span class="o">.</span><span class="n">leaves</span><span class="p">))</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">shape</span><span class="o">.</span><span class="n">trees</span><span class="p">)),</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="RowTreeEnsembleModel.padded">
+<a class="viewcode-back" href="../../autoapi/dau_ml/row_tree_ensemble/index.html#dau_ml.row_tree_ensemble.RowTreeEnsembleModel.padded">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">padded</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">shape</span><span class="p">:</span> <span class="n">RowTreeEnsembleShape</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RowTreeEnsembleModel</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""This model at a shape at least as large in both dimensions, with</span>
+<span class="sd">        the same margin on every row: deeper levels compare field 0 against 0</span>
+<span class="sd">        and repeat each leaf below it, and extra trees have zero leaves."""</span>
+        <span class="n">s</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span>
+        <span class="k">if</span> <span class="n">shape</span><span class="o">.</span><span class="n">trees</span> <span class="o">&lt;</span> <span class="n">s</span><span class="o">.</span><span class="n">trees</span> <span class="ow">or</span> <span class="n">shape</span><span class="o">.</span><span class="n">depth</span> <span class="o">&lt;</span> <span class="n">s</span><span class="o">.</span><span class="n">depth</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a </span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2"> model does not pad to </span><span class="si">{</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">repeat</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="n">shape</span><span class="o">.</span><span class="n">depth</span> <span class="o">-</span> <span class="n">s</span><span class="o">.</span><span class="n">depth</span><span class="p">)</span>
+        <span class="n">extra_nodes</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,)</span> <span class="o">*</span> <span class="p">(</span><span class="n">shape</span><span class="o">.</span><span class="n">nodes</span> <span class="o">-</span> <span class="n">s</span><span class="o">.</span><span class="n">nodes</span><span class="p">)</span>
+        <span class="n">empty</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,)</span> <span class="o">*</span> <span class="n">shape</span><span class="o">.</span><span class="n">nodes</span>
+        <span class="n">spare</span> <span class="o">=</span> <span class="n">shape</span><span class="o">.</span><span class="n">trees</span> <span class="o">-</span> <span class="n">s</span><span class="o">.</span><span class="n">trees</span>
+        <span class="k">return</span> <span class="n">RowTreeEnsembleModel</span><span class="p">(</span>
+            <span class="n">shape</span><span class="o">=</span><span class="n">shape</span><span class="p">,</span>
+            <span class="n">feature</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">tree</span> <span class="o">+</span> <span class="n">extra_nodes</span> <span class="k">for</span> <span class="n">tree</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">feature</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">empty</span><span class="p">,)</span> <span class="o">*</span> <span class="n">spare</span><span class="p">,</span>
+            <span class="n">threshold</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">tree</span> <span class="o">+</span> <span class="n">extra_nodes</span> <span class="k">for</span> <span class="n">tree</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">threshold</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">empty</span><span class="p">,)</span> <span class="o">*</span> <span class="n">spare</span><span class="p">,</span>
+            <span class="n">leaf</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">tree</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">repeat</span><span class="p">))</span> <span class="k">for</span> <span class="n">tree</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">leaf</span><span class="p">)</span> <span class="o">+</span> <span class="p">((</span><span class="mi">0</span><span class="p">,)</span> <span class="o">*</span> <span class="n">shape</span><span class="o">.</span><span class="n">leaves</span><span class="p">,)</span> <span class="o">*</span> <span class="n">spare</span><span class="p">,</span>
         <span class="p">)</span></div>
 
 
