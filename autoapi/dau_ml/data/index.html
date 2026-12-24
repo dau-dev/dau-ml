@@ -183,6 +183,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../higgs_selection/index.html">
+      <span class="fd-link-text">dau_ml.higgs_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../linear/index.html">
       <span class="fd-link-text">dau_ml.linear</span>
     </a>
@@ -288,6 +293,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_higgs_selection/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_higgs_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../tests/test_linear/index.html">
       <span class="fd-link-text">dau_ml.tests.test_linear</span>
     </a>
@@ -343,6 +353,11 @@
       <span class="fd-link-text">test_dau_polars_capture</span>
     </a>
   </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../test_higgs_selection_scan/index.html">
+      <span class="fd-link-text">test_higgs_selection_scan</span>
+    </a>
+  </li>
 </ul>
     </details>
   </li>
@@ -380,7 +395,13 @@
     <a href="#dau_ml.data.HIGGS_OPENML_ID">HIGGS_OPENML_ID</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.data.HIGGS_URL">HIGGS_URL</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.data.load_higgs">load_higgs()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.data.load_higgs_events">load_higgs_events()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.data.split">split()</a>
@@ -417,6 +438,9 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.data.HIGGS_OPENML_ID" title="dau_ml.data.HIGGS_OPENML_ID"><code class="xref py py-obj docutils literal notranslate"><span class="pre">HIGGS_OPENML_ID</span></code></a></p></td>
 <td><p>28 float features, binary label.</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.data.HIGGS_URL" title="dau_ml.data.HIGGS_URL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">HIGGS_URL</span></code></a></p></td>
+<td><p>11,000,000 simulated events, the label then 28 float features.</p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -427,10 +451,13 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.data.load_higgs" title="dau_ml.data.load_higgs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_higgs</span></code></a>([data_home]) → tuple[numpy.ndarray, numpy.ndarray]</p></td>
 <td><p>Download (once, into <code class="docutils literal notranslate"><span class="pre">data_home</span></code>) and return <code class="docutils literal notranslate"><span class="pre">(X,</span> <span class="pre">y)</span></code>, dropping rows with missing values.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.data.split" title="dau_ml.data.split"><code class="xref py py-obj docutils literal notranslate"><span class="pre">split</span></code></a>(n, seed[, fractions]) → tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.data.load_higgs_events" title="dau_ml.data.load_higgs_events"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_higgs_events</span></code></a>([data_home]) → tuple[numpy.ndarray, numpy.ndarray]</p></td>
+<td><p>All 11,000,000 events of UCI HIGGS as <code class="docutils literal notranslate"><span class="pre">(X,</span> <span class="pre">y)</span></code> in file order (the last 500,000 are the</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.data.split" title="dau_ml.data.split"><code class="xref py py-obj docutils literal notranslate"><span class="pre">split</span></code></a>(n, seed[, fractions]) → tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]</p></td>
 <td><p>Shuffled row indices for train, calibration and test.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.data.train" title="dau_ml.data.train"><code class="xref py py-obj docutils literal notranslate"><span class="pre">train</span></code></a>(X, y, trees, depth[, seed, nthread]) → xgboost.Booster</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.data.train" title="dau_ml.data.train"><code class="xref py py-obj docutils literal notranslate"><span class="pre">train</span></code></a>(X, y, trees, depth[, seed, nthread]) → xgboost.Booster</p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -449,10 +476,30 @@
 </dl>
 </dd></dl>
 
+<dl class="py data">
+<dt class="sig sig-object py" id="dau_ml.data.HIGGS_URL">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.data.</span></span><span class="sig-name descname"><span class="pre">HIGGS_URL</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'https://archive.ics.uci.edu/static/public/280/higgs.zip'</span></em><a class="headerlink" href="#dau_ml.data.HIGGS_URL" title="Link to this definition">¶</a></dt>
+<dd><p>11,000,000 simulated events, the label then 28 float features.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The full UCI HIGGS dataset</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="dau_ml.data.load_higgs">
 <span class="sig-prename descclassname"><span class="pre">dau_ml.data.</span></span><span class="sig-name descname"><span class="pre">load_higgs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_home</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_ml/data.html#load_higgs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.data.load_higgs" title="Link to this definition">¶</a></dt>
 <dd><p>Download (once, into <code class="docutils literal notranslate"><span class="pre">data_home</span></code>) and return <code class="docutils literal notranslate"><span class="pre">(X,</span> <span class="pre">y)</span></code>, dropping rows with missing values.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_ml.data.load_higgs_events">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.data.</span></span><span class="sig-name descname"><span class="pre">load_higgs_events</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_home</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_ml/data.html#load_higgs_events"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.data.load_higgs_events" title="Link to this definition">¶</a></dt>
+<dd><p>All 11,000,000 events of UCI HIGGS as <code class="docutils literal notranslate"><span class="pre">(X,</span> <span class="pre">y)</span></code> in file order (the last 500,000 are the
+dataset’s test set). The first call downloads the archive (2.8 GB) into <code class="docutils literal notranslate"><span class="pre">data_home</span></code>
+(<code class="docutils literal notranslate"><span class="pre">~/dau_ml_data</span></code> by default), or reads <code class="docutils literal notranslate"><span class="pre">HIGGS.csv.gz</span></code> placed there by hand, and keeps the
+events as <code class="docutils literal notranslate"><span class="pre">HIGGS.parquet</span></code> for the next.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -515,7 +562,13 @@
     <a href="#dau_ml.data.HIGGS_OPENML_ID">HIGGS_OPENML_ID</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.data.HIGGS_URL">HIGGS_URL</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.data.load_higgs">load_higgs()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.data.load_higgs_events">load_higgs_events()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.data.split">split()</a>

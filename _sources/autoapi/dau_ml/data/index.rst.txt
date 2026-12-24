@@ -10,6 +10,7 @@ Attributes
 .. autoapisummary::
 
    dau_ml.data.HIGGS_OPENML_ID
+   dau_ml.data.HIGGS_URL
 
 
 Functions
@@ -18,6 +19,7 @@ Functions
 .. autoapisummary::
 
    dau_ml.data.load_higgs
+   dau_ml.data.load_higgs_events
    dau_ml.data.split
    dau_ml.data.train
 
@@ -33,9 +35,25 @@ Module Contents
 
    :type: OpenML's 98,050-row subset of the UCI HIGGS dataset
 
+.. py:data:: HIGGS_URL
+   :value: 'https://archive.ics.uci.edu/static/public/280/higgs.zip'
+
+
+   11,000,000 simulated events, the label then 28 float features.
+
+   :type: The full UCI HIGGS dataset
+
 .. py:function:: load_higgs(data_home: str | None = None) -> tuple[numpy.ndarray, numpy.ndarray]
 
    Download (once, into ``data_home``) and return ``(X, y)``, dropping rows with missing values.
+
+
+.. py:function:: load_higgs_events(data_home: str | None = None) -> tuple[numpy.ndarray, numpy.ndarray]
+
+   All 11,000,000 events of UCI HIGGS as ``(X, y)`` in file order (the last 500,000 are the
+   dataset's test set). The first call downloads the archive (2.8 GB) into ``data_home``
+   (``~/dau_ml_data`` by default), or reads ``HIGGS.csv.gz`` placed there by hand, and keeps the
+   events as ``HIGGS.parquet`` for the next.
 
 
 .. py:function:: split(n: int, seed: int, fractions: tuple[float, float] = (0.6, 0.2)) -> tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]

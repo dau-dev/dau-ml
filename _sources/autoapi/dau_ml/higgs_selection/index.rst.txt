@@ -1,0 +1,98 @@
+dau_ml.higgs_selection
+======================
+
+.. py:module:: dau_ml.higgs_selection
+
+.. autoapi-nested-parse::
+
+   The Higgs selection: score every event of UCI HIGGS with a gradient-boosted classifier inside a
+   polars query, keep the events whose probability of being signal is above a cut, and histogram the
+   selected events' m_bb (the b-jet pair's invariant mass) with how many of them are signal. On a
+   simulated sample this is how an analysis reads a selection's efficiency and purity per mass bin.
+
+   The booster is trained on the first million events, encoded as 16-bit integers; the query runs
+   over the other ten million. The model is the query's only expensive part, and its cost on the host
+   grows with the tree count while a card that walks every tree in parallel scores a row a cycle at
+   any count it holds.
+
+   python -B -m dau_ml.higgs_selection --trees 512 --json higgs-host.json
+
+   times the host's forms of the query on all threads: the exact integer scorer of dau-polars (the
+   engine's host arm), XGBoost, a TL2cgen-compiled library and, with ``--onnx``, ONNX Runtime, each
+   fused with the filter and the histogram. The integer scorer's answer is the golden, checked against
+   the query as written in polars on the first ``--check-events`` events.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_ml.higgs_selection.FEATURES
+   dau_ml.higgs_selection.PROBABILITY
+   dau_ml.higgs_selection.TREES
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.higgs_selection.selection_frame
+   dau_ml.higgs_selection.selection_query
+   dau_ml.higgs_selection.higgs_selection
+   dau_ml.higgs_selection.integer_answer
+   dau_ml.higgs_selection.host_record
+   dau_ml.higgs_selection.main
+
+
+Module Contents
+---------------
+
+.. py:data:: FEATURES
+
+.. py:data:: PROBABILITY
+   :value: 0.8
+
+
+.. py:data:: TREES
+   :value: 512
+
+
+.. py:function:: selection_frame(X: numpy.ndarray, y: numpy.ndarray, encoding: dau_ml.encoding.FeatureEncoding) -> polars.DataFrame
+
+   The events as the query reads them: the 28 features encoded (``f0`` to ``f27``, unsigned 16
+   bits), the event's m_bb bin (``m_bb_bin``) and whether it is signal (``signal``).
+
+
+.. py:function:: selection_query(scorer: dau_ml.scorer.Scorer, lazy: polars.LazyFrame, p: float = PROBABILITY) -> polars.LazyFrame
+
+   Per m_bb bin, the events the model scores above ``p`` and how many of them are signal.
+
+
+.. py:function:: higgs_selection(trees: int, data_home: str | None = None, depth: int = DEPTH, seed: int = SEED, nthread: int | None = None) -> tuple[polars.DataFrame, dau_ml.scorer.Scorer, xgboost.Booster]
+
+   The frame of the events after the first :data:`TRAIN_EVENTS`, the scorer of a booster of
+   ``trees`` trees of depth ``depth`` trained on those, and the booster. The encoding is fitted
+   on the training events, so the booster's splits are the integer model's.
+
+
+.. py:function:: integer_answer(scorer: dau_ml.scorer.Scorer, frame: polars.DataFrame, p: float = PROBABILITY) -> polars.DataFrame
+
+   The query's answer, ordered by bin, through dau-polars' compiled integer scorer (the
+   engine's host arm, equal to the golden's margins on every row), which is fast enough for
+   every event where the query as written is not.
+
+
+.. py:function:: host_record(frame: polars.DataFrame, scorer: dau_ml.scorer.Scorer, booster: xgboost.Booster, p: float = PROBABILITY, repeats: int = 3, onnx: bool = False, check_events: int = 200000) -> dict
+
+   The host's forms of the query on polars' thread count, each fused with the filter and
+   the histogram over the features as one row-major array: the integer scorer, XGBoost,
+   TL2cgen when it is installed and ONNX Runtime with ``onnx``. Each records its median time and
+   whether it gave the integer scorer's answer, which is checked against the query as written
+   on the first ``check_events`` events and recorded as the golden.
+
+
+.. py:function:: main(argv: list[str] | None = None) -> None
+

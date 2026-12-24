@@ -587,6 +587,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_ml/higgs_selection/index.html">
+      <span class="fd-link-text">dau_ml.higgs_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_ml/linear/index.html">
       <span class="fd-link-text">dau_ml.linear</span>
     </a>
@@ -692,6 +697,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_ml/tests/test_higgs_selection/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_higgs_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_ml/tests/test_linear/index.html">
       <span class="fd-link-text">dau_ml.tests.test_linear</span>
     </a>
@@ -747,6 +757,11 @@ window.runMermaid = runMermaid;</script>
       <span class="fd-link-text">test_dau_polars_capture</span>
     </a>
   </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_higgs_selection_scan/index.html">
+      <span class="fd-link-text">test_higgs_selection_scan</span>
+    </a>
+  </li>
 </ul>
     </details>
   </li>
@@ -780,13 +795,19 @@ window.runMermaid = runMermaid;</script>
 </nav>
       <div class="fd-prose">
   <h1>Source code for dau_ml.data</h1><div class="highlight"><pre>
-<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">urllib.request</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlretrieve</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xgboost</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xgb</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"HIGGS_OPENML_ID"</span><span class="p">,</span> <span class="s2">"load_higgs"</span><span class="p">,</span> <span class="s2">"split"</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">)</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"HIGGS_OPENML_ID"</span><span class="p">,</span> <span class="s2">"HIGGS_URL"</span><span class="p">,</span> <span class="s2">"load_higgs"</span><span class="p">,</span> <span class="s2">"load_higgs_events"</span><span class="p">,</span> <span class="s2">"split"</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">)</span>
 
 <span class="n">HIGGS_OPENML_ID</span> <span class="o">=</span> <span class="mi">23512</span>
 <span class="sd">"""OpenML's 98,050-row subset of the UCI HIGGS dataset: 28 float features, binary label."""</span>
+<span class="n">HIGGS_URL</span> <span class="o">=</span> <span class="s2">"https://archive.ics.uci.edu/static/public/280/higgs.zip"</span>
+<span class="sd">"""The full UCI HIGGS dataset: 11,000,000 simulated events, the label then 28 float features."""</span>
 
 
 <div class="viewcode-block" id="load_higgs">
@@ -800,6 +821,34 @@ window.runMermaid = runMermaid;</script>
     <span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">bunch</span><span class="o">.</span><span class="n">target</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
     <span class="n">keep</span> <span class="o">=</span> <span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">X</span><span class="p">)</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">X</span><span class="p">[</span><span class="n">keep</span><span class="p">],</span> <span class="n">y</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span></div>
+
+
+
+<div class="viewcode-block" id="load_higgs_events">
+<a class="viewcode-back" href="../../autoapi/dau_ml/data/index.html#dau_ml.data.load_higgs_events">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_higgs_events</span><span class="p">(</span><span class="n">data_home</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""All 11,000,000 events of UCI HIGGS as ``(X, y)`` in file order (the last 500,000 are the</span>
+<span class="sd">    dataset's test set). The first call downloads the archive (2.8 GB) into ``data_home``</span>
+<span class="sd">    (``~/dau_ml_data`` by default), or reads ``HIGGS.csv.gz`` placed there by hand, and keeps the</span>
+<span class="sd">    events as ``HIGGS.parquet`` for the next."""</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
+
+    <span class="n">home</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">data_home</span> <span class="ow">or</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"dau_ml_data"</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span>
+    <span class="n">cached</span> <span class="o">=</span> <span class="n">home</span> <span class="o">/</span> <span class="s2">"HIGGS.parquet"</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">cached</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="n">home</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">csv</span> <span class="o">=</span> <span class="n">home</span> <span class="o">/</span> <span class="s2">"HIGGS.csv.gz"</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">csv</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+            <span class="n">archive</span> <span class="o">=</span> <span class="n">home</span> <span class="o">/</span> <span class="s2">"higgs.zip"</span>
+            <span class="n">urlretrieve</span><span class="p">(</span><span class="n">HIGGS_URL</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
+            <span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">archive</span><span class="p">)</span> <span class="k">as</span> <span class="n">opened</span><span class="p">:</span>
+                <span class="n">opened</span><span class="o">.</span><span class="n">extract</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">home</span><span class="p">)</span>
+            <span class="n">archive</span><span class="o">.</span><span class="n">unlink</span><span class="p">()</span>
+        <span class="c1"># the file prints float32 values, so float32 holds them exactly</span>
+        <span class="n">schema</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"label"</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">Float32</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span><span class="sa">f</span><span class="s2">"x</span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">Float32</span> <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">28</span><span class="p">)}}</span>
+        <span class="n">pl</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">csv</span><span class="p">,</span> <span class="n">has_header</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">schema</span><span class="o">=</span><span class="n">schema</span><span class="p">)</span><span class="o">.</span><span class="n">write_parquet</span><span class="p">(</span><span class="n">cached</span><span class="p">)</span>
+    <span class="n">events</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">cached</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">events</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">:]),</span> <span class="n">events</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span></div>
 
 
 

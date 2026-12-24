@@ -20,6 +20,7 @@ Submodules
    /autoapi/dau_ml/envelope/index
    /autoapi/dau_ml/golden/index
    /autoapi/dau_ml/hdl/index
+   /autoapi/dau_ml/higgs_selection/index
    /autoapi/dau_ml/linear/index
    /autoapi/dau_ml/linear_model/index
    /autoapi/dau_ml/row_tree_ensemble/index

@@ -73,7 +73,7 @@ Module Contents
 
 .. py:function:: test_a_baked_level_is_one_stage_and_a_memory_level_three() -> None
 
-.. py:function:: test_the_registered_points(name: str, depth: int, memory_backed: bool) -> None
+.. py:function:: test_the_registered_points(name: str, trees: int, depth: int, memory_backed: bool) -> None
 
 .. py:function:: test_a_registered_core_renders_into_this_package(name: str) -> None
 
