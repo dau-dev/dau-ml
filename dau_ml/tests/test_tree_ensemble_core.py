@@ -135,14 +135,20 @@ def test_a_baked_level_is_one_stage_and_a_memory_level_three() -> None:
 
 
 @pytest.mark.parametrize(
-    ("name", "depth", "memory_backed"),
-    [("tree-ensemble", 6, True), ("tree-ensemble-d4", 4, True), ("tree-ensemble-baked", 6, False), ("tree-ensemble-baked-d4", 4, False)],
+    ("name", "trees", "depth", "memory_backed"),
+    [
+        ("tree-ensemble", 100, 6, True),
+        ("tree-ensemble-d4", 100, 4, True),
+        ("tree-ensemble-t512", 512, 6, True),
+        ("tree-ensemble-baked", 100, 6, False),
+        ("tree-ensemble-baked-d4", 100, 4, False),
+    ],
 )
-def test_the_registered_points(name: str, depth: int, memory_backed: bool) -> None:
+def test_the_registered_points(name: str, trees: int, depth: int, memory_backed: bool) -> None:
     definition = core(name)
     generator = definition.generator
     assert isinstance(generator, TreeEnsembleCoreGenerator)
-    assert generator.shape == TreeEnsembleShape(trees=100, depth=depth, features=28, feature_bits=16, leaf_bits=18)
+    assert generator.shape == TreeEnsembleShape(trees=trees, depth=depth, features=28, feature_bits=16, leaf_bits=18)
     assert generator.memory_backed is memory_backed
     assert generator.feature_field == 2
     assert generator.module == definition.module
@@ -151,7 +157,7 @@ def test_the_registered_points(name: str, depth: int, memory_backed: bool) -> No
     assert definition.output_record_words == 2
 
 
-@pytest.mark.parametrize("name", ["tree-ensemble", "tree-ensemble-d4", "tree-ensemble-baked", "tree-ensemble-baked-d4"])
+@pytest.mark.parametrize("name", ["tree-ensemble", "tree-ensemble-d4", "tree-ensemble-t512", "tree-ensemble-baked", "tree-ensemble-baked-d4"])
 def test_a_registered_core_renders_into_this_package(name: str) -> None:
     definition = core(name)
     assert core_group(name) == "dau-ml"
