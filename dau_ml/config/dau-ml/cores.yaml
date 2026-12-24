@@ -503,3 +503,23 @@ linear-4:
         {x0: cfg_field_0, w0: cfg_weight_0, x1: cfg_field_1, w1: cfg_weight_1, x2: cfg_field_2, w2: cfg_weight_2, x3: cfg_field_3, w3: cfg_weight_3,
         bias: cfg_bias}
       output: {name: score, ports: [cfg_dst_field]}
+
+linear-model:
+  _target_: dau_core.tiles.TileDefinition
+  name: linear-model
+  kind: map
+  description: Scores each row with a linear model over encoded columns, exactly on integers (dau_ml.linear_model.LinearScorer).
+    A one-vector model writes its score, so a logistic model's probability threshold is one compare on it, and a similarity
+    feeds a top-k; a model of several vectors writes the index of the best one, a multiclass model's class or the nearest
+    of up to 16 centroids. The core makes the threshold compare itself against a threshold loaded with the model.
+  arguments: [model]
+  expressions:
+    - expression: pl.struct(pl.col("features")).map_batches(model)
+  cores:
+    - core: dot-product
+      inputs:
+        features: {source: row-features}
+        model: {source: load-image}
+      output: {name: score, ports: [cfg_dst_field]}
+      # the model decides: SCORE for one vector, ARGMAX for several
+      config: {cfg_load: load_phase, cfg_op: [SCORE, ARGMAX]}
