@@ -52,5 +52,37 @@ assert np.array_equal(calibrator(margin) > 0.9, margin >= threshold)
 print(f"max probability error {error:.1e}, rows above 0.9: {(margin >= threshold).sum()}")
 ```
 
+## Documentation
+
+The full documentation is at
+[dau-dev.github.io/dau-ml](https://dau-dev.github.io/dau-ml/).
+
+- **Tutorial**: [Follow a core end to end](docs/src/tutorial/follow-a-core-end-to-end.md)
+  takes `linear-score` from its registry entry through its golden and polars
+  shape to its simulation.
+- **How-to guides**: [Add a core](docs/src/how-to/add-a-core.md), checked in
+  or generated · [Test a core in simulation](docs/src/how-to/test-a-core.md) ·
+  [Develop and contribute](docs/src/how-to/develop.md).
+- **Reference**: [Cores and tiles](docs/src/reference/cores-and-tiles.md) the
+  group declares, with their parameters and polars shapes.
+- **Explanation**: [Why the cores are an opt-in group](docs/src/explanation/why-the-cores-are-an-opt-in-group.md) ·
+  [Why the tree ensembles come baked and memory-backed](docs/src/explanation/why-tree-ensembles-come-baked-and-memory-backed.md).
+
+## Installation
+
+Requires Python 3.12 or newer.
+
+```bash
+pip install dau-ml
+```
+
+For development:
+
+```bash
+git clone https://github.com/dau-dev/dau-ml.git
+cd dau-ml
+pip install -e ".[develop]"
+```
+
 > [!NOTE]
 > This library was generated using [copier](https://copier.readthedocs.io/en/stable/) from the [Base Python Project Template repository](https://github.com/python-project-templates/base).
