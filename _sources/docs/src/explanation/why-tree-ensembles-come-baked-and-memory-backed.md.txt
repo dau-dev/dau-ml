@@ -1,8 +1,9 @@
 # Why the tree ensembles come baked and memory-backed
 
-The group registers four tree-ensemble cores: `tree-ensemble` and
-`tree-ensemble-d4`, which are memory-backed, and `tree-ensemble-baked` and
-`tree-ensemble-baked-d4`, which are baked. All four evaluate the same model
+The group registers five tree-ensemble cores: `tree-ensemble`,
+`tree-ensemble-d4` and `tree-ensemble-t512`, which are memory-backed, and
+`tree-ensemble-baked` and `tree-ensemble-baked-d4`, which are baked. All five
+evaluate the same model
 format with the same golden, `tree_ensemble_margins`, and come from the same
 generator. This page explains why there are two variants, and why the
 cores are generated instead of written by hand.
@@ -62,7 +63,7 @@ generated core's `source_path()` raises `UnrenderedCoreError` until
 
 ## See also
 
-- [Cores and tiles](../reference/cores-and-tiles.md): the four registered
+- [Cores and tiles](../reference/cores-and-tiles.md): the five registered
   shapes and their parameters.
 - [How to add a core](../how-to/add-a-core.md): including
   rendering a tree-ensemble core at another shape.

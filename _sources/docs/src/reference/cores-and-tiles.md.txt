@@ -1,6 +1,6 @@
 # Cores and tiles
 
-The `dau-ml` config group declares seven cores and five tiles in
+The `dau-ml` config group declares eight cores and six tiles in
 `dau_ml/config/dau-ml/cores.yaml`. The package's `hydra.lernaplugins` entry
 point puts the group on the Hydra search path. Selecting it, with the
 override `+dau-ml=cores` or from a defaults list, composes each core into the
@@ -20,13 +20,14 @@ and [tile catalog](https://github.com/dau-dev/dau-core/blob/main/docs/src/refere
 | ------------------------ | --------------------------------------------------------------------------------- |
 | `tree-ensemble`          | Margin of a loaded tree ensemble, 100 trees of depth 6, one wide row a cycle      |
 | `tree-ensemble-d4`       | The same, depth 4                                                                 |
+| `tree-ensemble-t512`     | The same, 512 trees of depth 6                                                    |
 | `tree-ensemble-baked`    | Margin of a tree ensemble rendered into the HDL, 100 trees of depth 6             |
 | `tree-ensemble-baked-d4` | The same, depth 4                                                                 |
 | `linear-score`           | Writes an exact weighted sum of up to four fields, plus a bias, into a field      |
 | `dot-product`            | Scores a wide row against up to 16 loaded weight vectors                          |
 | `row-tree-ensemble`      | Writes the margin of a loaded tree ensemble over a quad row's fields into a field |
 
-The four tree-ensemble cores are generated: their HDL is rendered by
+The five tree-ensemble cores are generated: their HDL is rendered by
 `dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator` into
 `dau_ml/hdl/generated/` and is not checked in. Their `source_path()` raises
 `UnrenderedCoreError` until `render()` has written it. They share the golden
@@ -39,7 +40,8 @@ written. The wide cores, the tree ensembles and `dot-product`, take one
 512-bit row a beat, a key and a value followed by 28 unsigned 16-bit
 features in fields 2 to 15, and hand on a quad row in slot 0. Config ports
 latch on a batch's first row. A memory-backed core, `tree-ensemble`,
-`tree-ensemble-d4`, `dot-product` or `row-tree-ensemble`, takes its model in
+`tree-ensemble-d4`, `tree-ensemble-t512`, `dot-product` or
+`row-tree-ensemble`, takes its model in
 a batch with `cfg_load` set.
 
 ### `tree-ensemble`
@@ -81,6 +83,28 @@ The same as `tree-ensemble`, with trees of depth 4.
 | LOAD image              | `tree-ensemble`                                                                 |
 | Generated               | yes, memory-backed: 100 trees of depth 4, 28 features of 16 bits, 18-bit leaves |
 | Resource points         | `xc7k325tffg900-2`                                                              |
+
+| Parameter | Default | Allowed |
+| --------- | ------- | ------- |
+| `SLOTS`   | 4       | 4       |
+
+### `tree-ensemble-t512`
+
+The same as `tree-ensemble`, with 512 trees, for a model of more than 100 trees.
+
+| Field                   | Value                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------- |
+| Module                  | `dau_tree_ensemble_t512`                                                        |
+| Golden                  | `dau_ml.tree_ensemble:tree_ensemble_margins`                                    |
+| Bench                   | `dau_ml.tests.dau_tree_ensemble_tb`                                             |
+| Contract                | `wide-row-stream`                                                               |
+| Words per input record  | 8                                                                               |
+| Words per output record | 2                                                                               |
+| Declared ingest         | 1 row per cycle                                                                 |
+| Closes out on success   | no                                                                              |
+| LOAD image              | `tree-ensemble`                                                                 |
+| Generated               | yes, memory-backed: 512 trees of depth 6, 28 features of 16 bits, 18-bit leaves |
+| Resource points         | none yet                                                                        |
 
 | Parameter | Default | Allowed |
 | --------- | ------- | ------- |
@@ -267,3 +291,15 @@ The same as `linear-1`, with four weighted columns.
 | Literals | `w0`, `w1`, `w2`, `w3`, `bias` |
 
 - `pl.col("x0") * pl.col("w0") + pl.col("x1") * pl.col("w1") + pl.col("x2") * pl.col("w2") + pl.col("x3") * pl.col("w3") + pl.col("bias")`
+
+### `linear-model`
+
+Scores each row with a linear model over encoded columns, exactly on integers (`dau_ml.linear_model.LinearScorer`). A one-vector model writes its score, so a logistic model's probability threshold is one compare on it, and a similarity feeds a top-k. A model of several vectors writes the index of the best one: a multiclass model's class, or the nearest of up to 16 centroids. The core compares against a threshold loaded with the model. The model picks `cfg_op`: `SCORE` for one vector, `ARGMAX` for several.
+
+| Field     | Value         |
+| --------- | ------------- |
+| Kind      | `map`         |
+| Cores     | `dot-product` |
+| Arguments | `model`       |
+
+- `pl.struct(pl.col("features")).map_batches(model)`
