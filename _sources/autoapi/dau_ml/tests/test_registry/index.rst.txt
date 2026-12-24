@@ -17,7 +17,6 @@ Attributes
 .. autoapisummary::
 
    dau_ml.tests.test_registry.CORES
-   dau_ml.tests.test_registry.UNMEASURED
    dau_ml.tests.test_registry.TILES
 
 
@@ -39,8 +38,6 @@ Module Contents
 ---------------
 
 .. py:data:: CORES
-
-.. py:data:: UNMEASURED
 
 .. py:data:: TILES
    :value: ('linear-1', 'linear-2', 'linear-3', 'linear-4', 'linear-model', 'row-score')
