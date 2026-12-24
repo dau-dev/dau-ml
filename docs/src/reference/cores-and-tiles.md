@@ -60,7 +60,7 @@ Memory-backed tree-ensemble scorer over one 512-bit row a beat, one row a cycle:
 | Closes out on success   | no                                                                              |
 | LOAD image              | `tree-ensemble`                                                                 |
 | Generated               | yes, memory-backed: 100 trees of depth 6, 28 features of 16 bits, 18-bit leaves |
-| Resource points         | `xc7k325tffg900-2`                                                              |
+| Resource points         | `xc7k325tffg900-2`, `xcvu9p-flgb2104-2-i`                                       |
 
 | Parameter | Default | Allowed |
 | --------- | ------- | ------- |
@@ -82,7 +82,7 @@ The same as `tree-ensemble`, with trees of depth 4.
 | Closes out on success   | no                                                                              |
 | LOAD image              | `tree-ensemble`                                                                 |
 | Generated               | yes, memory-backed: 100 trees of depth 4, 28 features of 16 bits, 18-bit leaves |
-| Resource points         | `xc7k325tffg900-2`                                                              |
+| Resource points         | `xc7k325tffg900-2`, `xcvu9p-flgb2104-2-i`                                       |
 
 | Parameter | Default | Allowed |
 | --------- | ------- | ------- |
@@ -104,7 +104,7 @@ The same as `tree-ensemble`, with 512 trees, for a model of more than 100 trees.
 | Closes out on success   | no                                                                              |
 | LOAD image              | `tree-ensemble`                                                                 |
 | Generated               | yes, memory-backed: 512 trees of depth 6, 28 features of 16 bits, 18-bit leaves |
-| Resource points         | none yet                                                                        |
+| Resource points         | `xcvu9p-flgb2104-2-i`                                                           |
 
 | Parameter | Default | Allowed |
 | --------- | ------- | ------- |

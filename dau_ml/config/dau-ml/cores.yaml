@@ -22,6 +22,8 @@ tree-ensemble:
   # 50 of the BRAM36 are the leaf memories, which synthesis moved into block
   # RAM with the leaf register, and 3.5 the output FIFO, which holds one quad
   # row a beat; the node memories are distributed RAM.
+  # The Virtex UltraScale+ point (2026-12-24, 125 MHz) has no BRAM36: synthesis
+  # kept the leaf memories and the FIFO in distributed RAM there.
   # Re-stamped on the move out of dau-core: the digest covers the package, and
   # the rendered source differs only in two comment lines, so the points stand.
   measured_from: 1:fd460940ef71ee5350c215963e6f5118a69b82467192629173876ca89426f604
@@ -44,6 +46,15 @@ tree-ensemble:
       dsp: 0
       timing: met
       wns_ns: 5.107
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 4}
+      lut: 99517
+      ff: 43860
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.528
   contract_kind: wide-row-stream
   record_words: 8
   output_record_words: 2
@@ -91,6 +102,7 @@ tree-ensemble-d4:
   # Two thirds of the depth-6 core for two thirds of its levels: a level costs
   # the same feature mux per tree at any depth. The 3.5 BRAM36 are the output
   # FIFO; 16-deep leaf memories stay in distributed RAM.
+  # The Virtex UltraScale+ point (2026-12-24, 125 MHz) has no BRAM36.
   # Re-stamped on the move out of dau-core: the digest covers the package, and
   # the rendered source differs only in two comment lines, so the points stand.
   measured_from: 1:b86a05819ce172d9e468cd20283a909dffb91efba07752d1571d5b7285c24722
@@ -113,6 +125,15 @@ tree-ensemble-d4:
       dsp: 0
       timing: met
       wns_ns: 5.258
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 4}
+      lut: 65673
+      ff: 31239
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.529
   contract_kind: wide-row-stream
   record_words: 8
   output_record_words: 2
@@ -157,7 +178,20 @@ tree-ensemble-t512:
   bench: dau_ml.tests.dau_tree_ensemble_tb
   # The tree-ensemble core at production model sizes: a model of more than 100
   # trees scores here, and the card's rate does not change with the tree count.
-  # Not measured yet, so it prices no design until synthesize-cores stamps it.
+  # Measured 2026-12-24 via dau-build task=tasks/build/synthesize-cores, out of
+  # context on the Virtex UltraScale+ at 125 MHz, where every memory is
+  # distributed RAM. It does not fit the Kintex, so it has no point there.
+  measured_from: 1:dfbdcd134297fbfa66291332a80e24cec5cf7210d92d009b89f67c69b359f75c
+  resources:
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {SLOTS: 4}
+      lut: 496239
+      ff: 207894
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.272
   contract_kind: wide-row-stream
   record_words: 8
   output_record_words: 2
