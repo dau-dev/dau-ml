@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>How to add a core &#8212; dau ml v0.0.0</title>
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/fuma.css?v=ca04d621" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/fuma-code.css?v=a950e949" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/autodoc_pydantic.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/fonts/fuma-fonts.css?v=c2892c73" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/custom.css?v=88c24c6a" />
+    <script src="../../../_static/documentation_options.js?v=7026087e"></script>
+    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script data-searchlite-index="searchlite-index.json" defer="defer" src="../../../_static/searchlite.js?v=a5320898"></script>
+    <script defer="defer" src="../../../_static/fuma.js?v=9c325f6c"></script>
+    <script src="../../../_static/js/custom.js?v=956e5d78"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="How to test a core in simulation" href="test-a-core.html" />
+    <link rel="prev" title="Tutorial: follow a core end to end" href="../tutorial/follow-a-core-end-to-end.html" />
+    <script>
+      (function () {
+        var root = document.documentElement;
+        try {
+          var stored = localStorage.getItem("fuma-theme");
+          if (stored) {
+            root.classList.add(stored === "dark" ? "dark" : "light");
+            root.style.colorScheme = stored === "dark" ? "dark" : "light";
+          }
+          if (localStorage.getItem("fuma-sidebar") === "collapsed") root.dataset.sidebarCollapsed = "true";
+          if (localStorage.getItem("fuma-toc") === "collapsed") root.dataset.tocCollapsed = "true";
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+<body class="fd-body" data-layout="docs" data-toc-style="normal" data-open-level="0">
+<div id="fd-layout"><header id="fd-subnav">
+  <div class="fd-subnav-inner">
+    <button type="button" class="fd-icon-button fd-sidebar-toggle" aria-controls="fd-sidebar" aria-expanded="false" aria-label="Toggle navigation" title="Toggle navigation">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+    </button><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau ml v0.0.0</span>
+</a>
+
+    <div class="fd-nav-actions">
+      <button type="button" class="fd-icon-button" data-fd-search-open aria-label="Search" title="Search"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
+      <a class="fd-icon-button" href="https://github.com/dau-dev/dau-ml" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <button type="button" class="fd-icon-button fd-theme-toggle" aria-label="Toggle theme" title="Toggle theme">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon fd-icon-light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon fd-icon-dark"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<aside id="fd-sidebar" aria-label="Documentation">
+  <div class="fd-sidebar-header">
+    <div class="fd-sidebar-brand-row"><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau ml v0.0.0</span>
+</a>
+      <button type="button" class="fd-icon-button fd-sidebar-collapse" aria-label="Collapse sidebar" title="Collapse sidebar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
+    </div>
+    <button type="button" class="fd-search-trigger" data-fd-search-open title="Search">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Search</span><kbd class="fd-kbd">/</kbd>
+    </button>
+  </div>
+
+  <nav class="fd-sidebar-nav">
+    <div class="fd-sidebar-group">
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tutorial/follow-a-core-end-to-end.html">
+      <span class="fd-link-text">Tutorial: follow a core end to end</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link fd-current" href="#">
+      <span class="fd-link-text">How to add a core</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="test-a-core.html">
+      <span class="fd-link-text">How to test a core in simulation</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="develop.html">
+      <span class="fd-link-text">Develop and contribute</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../reference/cores-and-tiles.html">
+      <span class="fd-link-text">Cores and tiles</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../explanation/why-the-cores-are-an-opt-in-group.html">
+      <span class="fd-link-text">Why the cores are an opt-in group</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../explanation/why-tree-ensembles-come-baked-and-memory-backed.html">
+      <span class="fd-link-text">Why the tree ensembles come baked and memory-backed</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <details class="fd-folder">
+      <summary class="fd-folder-summary" title="Toggle section: API Reference">
+        <a class="fd-link" href="../../../autoapi/index.html">
+          <span class="fd-link-text">API Reference</span>
+        </a>
+        <span class="fd-folder-marker" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <details class="fd-folder">
+      <summary class="fd-folder-summary" title="Toggle section: dau_ml">
+        <a class="fd-link" href="../../../autoapi/dau_ml/index.html">
+          <span class="fd-link-text">dau_ml</span>
+        </a>
+        <span class="fd-folder-marker" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/baselines/index.html">
+      <span class="fd-link-text">dau_ml.baselines</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/bench/index.html">
+      <span class="fd-link-text">dau_ml.bench</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/calibration/index.html">
+      <span class="fd-link-text">dau_ml.calibration</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/config/index.html">
+      <span class="fd-link-text">dau_ml.config</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/data/index.html">
+      <span class="fd-link-text">dau_ml.data</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/dot_product/index.html">
+      <span class="fd-link-text">dau_ml.dot_product</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/encoding/index.html">
+      <span class="fd-link-text">dau_ml.encoding</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/envelope/index.html">
+      <span class="fd-link-text">dau_ml.envelope</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/golden/index.html">
+      <span class="fd-link-text">dau_ml.golden</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/hdl/index.html">
+      <span class="fd-link-text">dau_ml.hdl</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/linear/index.html">
+      <span class="fd-link-text">dau_ml.linear</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/linear_model/index.html">
+      <span class="fd-link-text">dau_ml.linear_model</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/row_tree_ensemble/index.html">
+      <span class="fd-link-text">dau_ml.row_tree_ensemble</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/scorer/index.html">
+      <span class="fd-link-text">dau_ml.scorer</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <details class="fd-folder">
+      <summary class="fd-folder-summary" title="Toggle section: dau_ml.tests">
+        <a class="fd-link" href="../../../autoapi/dau_ml/tests/index.html">
+          <span class="fd-link-text">dau_ml.tests</span>
+        </a>
+        <span class="fd-folder-marker" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/conftest/index.html">
+      <span class="fd-link-text">dau_ml.tests.conftest</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/dau_dot_product_tb/index.html">
+      <span class="fd-link-text">dau_ml.tests.dau_dot_product_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/dau_linear_score_tb/index.html">
+      <span class="fd-link-text">dau_ml.tests.dau_linear_score_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/dau_row_tree_ensemble_tb/index.html">
+      <span class="fd-link-text">dau_ml.tests.dau_row_tree_ensemble_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/dau_tree_ensemble_tb/index.html">
+      <span class="fd-link-text">dau_ml.tests.dau_tree_ensemble_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/row_stage_tb/index.html">
+      <span class="fd-link-text">dau_ml.tests.row_stage_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_all/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_all</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_baselines/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_baselines</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_bench/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_bench</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_benches/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_benches</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_calibration/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_calibration</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_dot_product/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_dot_product</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_encoding/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_encoding</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_envelope/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_envelope</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_golden/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_golden</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_linear/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_linear</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_linear_model/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_linear_model</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_registry/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_row_tree_ensemble/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_row_tree_ensemble</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_scorer/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_scorer</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_tree_ensemble/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_tree_ensemble</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_tree_ensemble_core/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_tree_ensemble_core</span>
+    </a>
+  </li>
+</ul>
+    </details>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tree_ensemble/index.html">
+      <span class="fd-link-text">dau_ml.tree_ensemble</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tree_ensemble_generator/index.html">
+      <span class="fd-link-text">dau_ml.tree_ensemble_generator</span>
+    </a>
+  </li>
+</ul>
+    </details>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/test_dau_polars_capture/index.html">
+      <span class="fd-link-text">test_dau_polars_capture</span>
+    </a>
+  </li>
+</ul>
+    </details>
+  </li>
+</ul>
+    </div>
+  </nav>
+
+  <div class="fd-sidebar-footer">
+    <div class="fd-toolbar">
+      <a class="fd-toolbar-item" href="https://github.com/dau-dev/dau-ml" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <div class="fd-theme-switch" role="group" aria-label="Theme">
+        <button type="button" class="fd-theme-option" data-fd-theme="light" aria-label="Light theme" title="Light theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+        <button type="button" class="fd-theme-option" data-fd-theme="dark" aria-label="Dark theme" title="Dark theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/></svg></button>
+      </div>
+    </div>
+  </div>
+</aside>
+<button type="button" id="fd-sidebar-restore" class="fd-icon-button" aria-label="Expand sidebar" title="Expand sidebar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
+<div class="fd-sidebar-scrim" hidden></div>
+  <div id="fd-toc-popover">
+    <button type="button" class="fd-toc-trigger" aria-expanded="false" aria-controls="fd-toc-mobile" title="On this page">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg><span>On this page</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div id="fd-toc-mobile" hidden><ul class="fd-toc-list">
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#add-a-checked-in-core">Add a checked-in core</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#write-the-golden">1. Write the golden</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test-the-golden">2. Test the golden</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#write-the-hdl">3. Write the HDL</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#write-the-bench">4. Write the bench</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#add-the-registry-entry">5. Add the registry entry</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#add-a-tile">6. Add a tile</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#add-a-tree-ensemble-core-at-another-shape">Add a tree-ensemble core at another shape</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#check-the-shape">1. Check the shape</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#add-the-entry">2. Add the entry</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#render-and-test-it">3. Render and test it</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#measure-the-resources">Measure the resources</a>
+  </li>
+</ul>
+</div>
+  </div>
+
+  <main id="fd-main">
+    <article class="fd-page">
+      <div class="fd-prose">
+  <section class="tex2jax_ignore mathjax_ignore" id="how-to-add-a-core">
+<h1>How to add a core<a class="headerlink" href="#how-to-add-a-core" title="Link to this heading">¶</a></h1>
+<p>This guide adds a new core to the <code class="docutils literal notranslate"><span class="pre">dau-ml</span></code> group. The first part covers a
+core whose SystemVerilog is checked in, such as <code class="docutils literal notranslate"><span class="pre">linear-score</span></code>: a golden, the
+HDL, a cocotb bench, a registry entry and optionally a tile. The second part
+covers a tree-ensemble core rendered at a new shape, whose HDL is generated.</p>
+<p>dau-core’s
+<a class="reference external" href="https://github.com/dau-dev/dau-core/blob/main/docs/src/how-to/add-an-operator-core.md">guide to adding an operator core</a>
+covers the conventions shared by every core (stream ports, close-out,
+naming). This page covers where each piece goes in this repository.</p>
+<p>You need a clone with the develop extras installed and <code class="docutils literal notranslate"><span class="pre">verilator</span></code> on <code class="docutils literal notranslate"><span class="pre">PATH</span></code>.</p>
+<section id="add-a-checked-in-core">
+<h2>Add a checked-in core<a class="headerlink" href="#add-a-checked-in-core" title="Link to this heading">¶</a></h2>
+<section id="write-the-golden">
+<h3>1. Write the golden<a class="headerlink" href="#write-the-golden" title="Link to this heading">¶</a></h3>
+<p>Add a module under <code class="docutils literal notranslate"><span class="pre">dau_ml/</span></code> with a pure function that computes what the core
+computes, over the integers the hardware sees. <code class="docutils literal notranslate"><span class="pre">dau_ml/linear.py</span></code> is the
+smallest example. A core that takes a model, as <code class="docutils literal notranslate"><span class="pre">dot-product</span></code> and
+<code class="docutils literal notranslate"><span class="pre">row-tree-ensemble</span></code> do, also gets a <code class="docutils literal notranslate"><span class="pre">CheckedModel</span></code> that validates the model
+against the core’s limits and builds its LOAD image.</p>
+<ul class="simple">
+<li><p>If a config port selects an operation, add an <code class="docutils literal notranslate"><span class="pre">IntEnum</span></code> whose values are
+the port’s encoding (<code class="docutils literal notranslate"><span class="pre">DotOp</span></code>).</p></li>
+<li><p>If the core reports errors, give their <code class="docutils literal notranslate"><span class="pre">status_error_code</span></code> values in an
+<code class="docutils literal notranslate"><span class="pre">IntEnum</span></code>, as <code class="docutils literal notranslate"><span class="pre">dau_ml.linear.RowStageErrorCode</span></code> does.</p></li>
+<li><p>Raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> where the core reports a range error. Never wrap.</p></li>
+</ul>
+</section>
+<section id="test-the-golden">
+<h3>2. Test the golden<a class="headerlink" href="#test-the-golden" title="Link to this heading">¶</a></h3>
+<p>Add <code class="docutils literal notranslate"><span class="pre">dau_ml/tests/test_&lt;module&gt;.py</span></code> with property tests. If the core answers a
+polars expression, compare the golden with polars on generated rows, as
+<code class="docutils literal notranslate"><span class="pre">test_linear.py</span></code> does:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>dau_ml/tests/test_linear.py<span class="w"> </span>-q
+</pre></div>
+</div>
+</section>
+<section id="write-the-hdl">
+<h3>3. Write the HDL<a class="headerlink" href="#write-the-hdl" title="Link to this heading">¶</a></h3>
+<p>Put <code class="docutils literal notranslate"><span class="pre">dau_&lt;name&gt;.sv</span></code> in <code class="docutils literal notranslate"><span class="pre">dau_ml/hdl/</span></code>. Mirror the golden’s operation and error
+codes as localparams, and guard each module parameter’s bounds with an
+elaboration-time <code class="docutils literal notranslate"><span class="pre">$error</span></code>. Lint it before simulating:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>verilator<span class="w"> </span>--lint-only<span class="w"> </span>-Wall<span class="w"> </span>--timing<span class="w"> </span>dau_ml/hdl/dau_&lt;name&gt;.sv
+</pre></div>
+</div>
+</section>
+<section id="write-the-bench">
+<h3>4. Write the bench<a class="headerlink" href="#write-the-bench" title="Link to this heading">¶</a></h3>
+<p>Add <code class="docutils literal notranslate"><span class="pre">dau_ml/tests/dau_&lt;name&gt;_tb.py</span></code>. It drives the HDL and compares its output
+with the golden’s over the same inputs, using no hand-written expected
+values. A row stage can use the helpers in <code class="docutils literal notranslate"><span class="pre">row_stage_tb.py</span></code>. To check the
+declared ingest rate, call dau-core’s rate probe, which reads the rate from
+the registry. A bench that does so selects the group before calling it:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">dau_core.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_config</span>
+
+<span class="n">load_config</span><span class="p">([</span><span class="s2">"+dau-ml=cores"</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>Then add a runner to <code class="docutils literal notranslate"><span class="pre">dau_ml/tests/test_benches.py</span></code>, one per parameter value
+worth covering:</p>
+<!-- excerpt -->
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@pytest</span><span class="o">.</span><span class="n">mark</span><span class="o">.</span><span class="n">parametrize</span><span class="p">(</span><span class="s2">"lanes"</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">8</span><span class="p">])</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">test_dot_product</span><span class="p">(</span><span class="n">tmp_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">monkeypatch</span><span class="p">:</span> <span class="n">pytest</span><span class="o">.</span><span class="n">MonkeyPatch</span><span class="p">,</span> <span class="n">lanes</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">monkeypatch</span><span class="o">.</span><span class="n">setenv</span><span class="p">(</span><span class="s2">"DAU_DOT_PRODUCT_LANES"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">lanes</span><span class="p">))</span>
+    <span class="n">_core</span><span class="p">(</span><span class="n">tmp_path</span><span class="p">,</span> <span class="s2">"dot-product"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"LANES"</span><span class="p">:</span> <span class="n">lanes</span><span class="p">})</span>
+</pre></div>
+</div>
+<p>The parameter reaches Verilator through the last argument and the bench
+through the environment variable. Set both, or the bench will drive the
+default shape against a differently elaborated DUT.</p>
+</section>
+<section id="add-the-registry-entry">
+<h3>5. Add the registry entry<a class="headerlink" href="#add-the-registry-entry" title="Link to this heading">¶</a></h3>
+<p>Append a <code class="docutils literal notranslate"><span class="pre">CoreDefinition</span></code> to <code class="docutils literal notranslate"><span class="pre">dau_ml/config/dau-ml/cores.yaml</span></code>:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">&lt;name&gt;</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">_target_</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dau_core.cores.CoreDefinition</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;name&gt;</span>
+<span class="w">  </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">operator</span>
+<span class="w">  </span><span class="nt">module</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dau_&lt;name&gt;</span>
+<span class="w">  </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dau_&lt;name&gt;.sv</span>
+<span class="w">  </span><span class="nt">source_package</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dau_ml.hdl</span>
+<span class="w">  </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">What the core does, its record layout and its errors.</span>
+<span class="w">  </span><span class="nt">golden</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dau_ml.&lt;module&gt;:&lt;golden&gt;</span>
+<span class="w">  </span><span class="nt">bench</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dau_ml.tests.dau_&lt;name&gt;_tb</span>
+<span class="w">  </span><span class="nt">contract_kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">row-stream</span>
+<span class="w">  </span><span class="nt">record_words</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="w">  </span><span class="nt">ingest</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">rows</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w">    </span><span class="nt">per_cycles</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="w">  </span><span class="nt">success_close_out</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">source_package</span></code> must be <code class="docutils literal notranslate"><span class="pre">dau_ml.hdl</span></code>, or the registry looks for the source
+in dau-core. Add <code class="docutils literal notranslate"><span class="pre">config_operators</span></code> for a port that takes an <code class="docutils literal notranslate"><span class="pre">IntEnum</span></code>,
+<code class="docutils literal notranslate"><span class="pre">parameters</span></code> mirroring the HDL’s guards, and <code class="docutils literal notranslate"><span class="pre">load_image</span></code> for a core loaded
+with a model. dau-core’s
+<a class="reference external" href="https://github.com/dau-dev/dau-core/blob/main/docs/src/reference/core-definition.md"><code class="docutils literal notranslate"><span class="pre">CoreDefinition</span></code> reference</a>
+lists every field.</p>
+<p>Add the core and its golden’s module to <code class="docutils literal notranslate"><span class="pre">CORES</span></code> in
+<code class="docutils literal notranslate"><span class="pre">dau_ml/tests/test_registry.py</span></code>. Check that it composes:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from dau_core.config import load_config; load_config(['+dau-ml=cores']); from dau_core.registry import core; print(core('&lt;name&gt;').module)"</span>
+</pre></div>
+</div>
+</section>
+<section id="add-a-tile">
+<h3>6. Add a tile<a class="headerlink" href="#add-a-tile" title="Link to this heading">¶</a></h3>
+<p>If a polars expression maps to the new core, declare a <code class="docutils literal notranslate"><span class="pre">TileDefinition</span></code> in the
+same yaml file. Give its polars shapes, the core chain, and the config port
+each placeholder sets. dau-core’s
+<a class="reference external" href="https://github.com/dau-dev/dau-core/blob/main/docs/src/reference/tile-catalog.md">tile catalog reference</a>
+describes each field. <code class="docutils literal notranslate"><span class="pre">linear-1</span></code> is a short example:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">linear-1</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">_target_</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dau_core.tiles.TileDefinition</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">linear-1</span>
+<span class="w">  </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">map</span>
+<span class="w">  </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Writes into each row an integer column times an integer weight plus a constant. The result is exact;</span>
+<span class="w">    </span><span class="l l-Scalar l-Scalar-Plain">one that does not fit int32 is computed on the host.</span>
+<span class="w">  </span><span class="nt">literals</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">w0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">bias</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">expressions</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">expression</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pl.col("x0") * pl.col("w0") + pl.col("bias")</span>
+<span class="w">  </span><span class="nt">cores</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">core</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">linear-score</span>
+<span class="w">      </span><span class="nt">inputs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">x0</span><span class="p">:</span><span class="w"> </span><span class="nv">cfg_field_0</span><span class="p p-Indicator">,</span><span class="nt"> w0</span><span class="p">:</span><span class="w"> </span><span class="nv">cfg_weight_0</span><span class="p p-Indicator">,</span><span class="nt"> bias</span><span class="p">:</span><span class="w"> </span><span class="nv">cfg_bias</span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="nt">output</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="nv">score</span><span class="p p-Indicator">,</span><span class="nt"> ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">cfg_dst_field</span><span class="p p-Indicator">]}</span>
+<span class="w">      </span><span class="nt">config</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">cfg_field_1</span><span class="p">:</span><span class="w"> </span><span class="nv">0</span><span class="p p-Indicator">,</span><span class="nt"> cfg_weight_1</span><span class="p">:</span><span class="w"> </span><span class="nv">0</span><span class="p p-Indicator">,</span><span class="nt"> cfg_field_2</span><span class="p">:</span><span class="w"> </span><span class="nv">0</span><span class="p p-Indicator">,</span><span class="nt"> cfg_weight_2</span><span class="p">:</span><span class="w"> </span><span class="nv">0</span><span class="p p-Indicator">,</span><span class="nt"> cfg_field_3</span><span class="p">:</span><span class="w"> </span><span class="nv">0</span><span class="p p-Indicator">,</span><span class="nt"> cfg_weight_3</span><span class="p">:</span><span class="w"> </span><span class="nv">0</span><span class="p p-Indicator">}</span>
+</pre></div>
+</div>
+<p>Add the tile’s name to <code class="docutils literal notranslate"><span class="pre">TILES</span></code> in <code class="docutils literal notranslate"><span class="pre">test_registry.py</span></code>. The parametrized
+<code class="docutils literal notranslate"><span class="pre">test_the_tiles_set_ports_parameters_and_operators_their_cores_declare</span></code> then
+checks that every port the tile sets is an input of the HDL and every
+operator it names is a member of the port’s <code class="docutils literal notranslate"><span class="pre">IntEnum</span></code>.</p>
+</section>
+</section>
+<section id="add-a-tree-ensemble-core-at-another-shape">
+<h2>Add a tree-ensemble core at another shape<a class="headerlink" href="#add-a-tree-ensemble-core-at-another-shape" title="Link to this heading">¶</a></h2>
+<p>The tree-ensemble cores are rendered by
+<code class="docutils literal notranslate"><span class="pre">dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator</span></code> from a
+<code class="docutils literal notranslate"><span class="pre">TreeEnsembleShape</span></code>. A new shape needs no new HDL, only a new entry.</p>
+<section id="check-the-shape">
+<h3>1. Check the shape<a class="headerlink" href="#check-the-shape" title="Link to this heading">¶</a></h3>
+<p>Build the generator in Python first. It refuses a shape whose margin does not
+fit 32 bits, or whose features do not fit the beat:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">dau_ml.tree_ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">TreeEnsembleShape</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dau_ml.tree_ensemble_generator</span><span class="w"> </span><span class="kn">import</span> <span class="n">TreeEnsembleCoreGenerator</span>
+
+<span class="n">shape</span> <span class="o">=</span> <span class="n">TreeEnsembleShape</span><span class="p">(</span><span class="n">trees</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="mi">28</span><span class="p">,</span> <span class="n">feature_bits</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">leaf_bits</span><span class="o">=</span><span class="mi">18</span><span class="p">)</span>
+<span class="n">generator</span> <span class="o">=</span> <span class="n">TreeEnsembleCoreGenerator</span><span class="p">(</span><span class="n">module</span><span class="o">=</span><span class="s2">"dau_tree_ensemble_d5"</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="n">shape</span><span class="p">,</span> <span class="n">memory_backed</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">feature_field</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">shape</span><span class="o">.</span><span class="n">margin_bits</span><span class="p">,</span> <span class="n">shape</span><span class="o">.</span><span class="n">image_entries</span><span class="p">,</span> <span class="n">generator</span><span class="o">.</span><span class="n">latency</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="mi">24</span> <span class="mi">3151</span> <span class="mi">22</span>
+</pre></div>
+</div>
+<p>That is a 24-bit margin, a LOAD image of 3151 entries, and a margin complete
+22 stages after a row enters.</p>
+</section>
+<section id="add-the-entry">
+<h3>2. Add the entry<a class="headerlink" href="#add-the-entry" title="Link to this heading">¶</a></h3>
+<p>Copy the <code class="docutils literal notranslate"><span class="pre">tree-ensemble-d4</span></code> entry in <code class="docutils literal notranslate"><span class="pre">dau_ml/config/dau-ml/cores.yaml</span></code> (or
+<code class="docutils literal notranslate"><span class="pre">tree-ensemble-baked-d4</span></code> for a baked core), give it a new <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">module</span></code>
+and <code class="docutils literal notranslate"><span class="pre">source</span></code>, and set the generator’s <code class="docutils literal notranslate"><span class="pre">module</span></code> and <code class="docutils literal notranslate"><span class="pre">shape</span></code> to the ones you
+checked. Remove the copied <code class="docutils literal notranslate"><span class="pre">measured_from</span></code> and <code class="docutils literal notranslate"><span class="pre">resources</span></code>, which describe the
+other shape. Keep <code class="docutils literal notranslate"><span class="pre">load_image:</span> <span class="pre">tree-ensemble</span></code> on a memory-backed core and
+leave it off a baked one.</p>
+</section>
+<section id="render-and-test-it">
+<h3>3. Render and test it<a class="headerlink" href="#render-and-test-it" title="Link to this heading">¶</a></h3>
+<p>The generated source is written to <code class="docutils literal notranslate"><span class="pre">dau_ml/hdl/generated/</span></code>, which git
+ignores. The test session renders every generated core of the group at
+start, in <code class="docutils literal notranslate"><span class="pre">dau_ml/tests/conftest.py</span></code>. To render one by hand:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from dau_core.config import load_config; load_config(['+dau-ml=cores']); from dau_core.registry import core; print(core('tree-ensemble-d4').render())"</span>
+</pre></div>
+</div>
+<p>Add the new name to the parametrized lists of
+<code class="docutils literal notranslate"><span class="pre">test_the_registered_points</span></code> and <code class="docutils literal notranslate"><span class="pre">test_a_registered_core_renders_into_this_package</span></code>
+in <code class="docutils literal notranslate"><span class="pre">dau_ml/tests/test_tree_ensemble_core.py</span></code>, then run that file:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>dau_ml/tests/test_tree_ensemble_core.py<span class="w"> </span>-q
+</pre></div>
+</div>
+<p>Its cocotb test renders small shapes of both variants and checks them
+against the golden. The generator does not change with a new shape, so that
+test covers it.</p>
+</section>
+</section>
+<section id="measure-the-resources">
+<h2>Measure the resources<a class="headerlink" href="#measure-the-resources" title="Link to this heading">¶</a></h2>
+<p>Resource points come from dau-build’s <code class="docutils literal notranslate"><span class="pre">synthesize-cores</span></code> task on a host with
+Vivado, as described in dau-core’s
+<a class="reference external" href="https://github.com/dau-dev/dau-core/blob/main/docs/src/how-to/measure-a-resource-envelope.md">guide to measuring a resource envelope</a>.
+Until a checked-in core has them, it remains in <code class="docutils literal notranslate"><span class="pre">UNMEASURED</span></code> in
+<code class="docutils literal notranslate"><span class="pre">test_registry.py</span></code>, which asserts that it declares no <code class="docutils literal notranslate"><span class="pre">resources</span></code> and no
+<code class="docutils literal notranslate"><span class="pre">measured_from</span></code>.</p>
+</section>
+</section>
+
+
+      </div>
+<nav class="fd-pagination" aria-label="Pagination">
+  <a class="fd-pagination-card fd-pagination-prev" href="../tutorial/follow-a-core-end-to-end.html" title="Previous: Tutorial: follow a core end to end">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m15 18-6-6 6-6"/></svg>
+    <span class="fd-pagination-text">
+      <span class="fd-pagination-label">Previous</span>
+      <span class="fd-pagination-title">Tutorial: follow a core end to end</span>
+    </span>
+  </a>
+  <a class="fd-pagination-card fd-pagination-next" href="test-a-core.html" title="Next: How to test a core in simulation">
+    <span class="fd-pagination-text">
+      <span class="fd-pagination-label">Next</span>
+      <span class="fd-pagination-title">How to test a core in simulation</span>
+    </span>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m9 18 6-6-6-6"/></svg>
+  </a>
+</nav>
+<footer id="fd-footer">
+  <p class="fd-footer-meta"><span>&#169; the dau-ml authors</span><span>Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.2.3.</span>
+  </p>
+</footer>
+    </article>
+  </main>
+<nav id="fd-toc" aria-label="On this page">
+  <div class="fd-toc-header">
+    <p class="fd-toc-title"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>On this page</p>
+    <button type="button" class="fd-icon-button fd-toc-collapse" aria-label="Collapse page navigation" title="Collapse page navigation" aria-controls="fd-toc" aria-expanded="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg></button>
+  </div>
+  <div class="fd-toc-body"><svg class="fd-toc-rail" aria-hidden="true" preserveAspectRatio="none">
+      <path class="fd-toc-track" fill="none" />
+      <path class="fd-toc-thumb" fill="none" />
+    </svg><ul class="fd-toc-list">
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#add-a-checked-in-core">Add a checked-in core</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#write-the-golden">1. Write the golden</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test-the-golden">2. Test the golden</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#write-the-hdl">3. Write the HDL</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#write-the-bench">4. Write the bench</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#add-the-registry-entry">5. Add the registry entry</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#add-a-tile">6. Add a tile</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#add-a-tree-ensemble-core-at-another-shape">Add a tree-ensemble core at another shape</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#check-the-shape">1. Check the shape</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#add-the-entry">2. Add the entry</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#render-and-test-it">3. Render and test it</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#measure-the-resources">Measure the resources</a>
+  </li>
+</ul>
+
+  </div>
+  <div class="fd-toc-actions">
+    <a class="fd-toc-action" href="https://github.com/dau-dev/dau-ml/edit/HEAD/docs/src/how-to/add-a-core.md" target="_blank" rel="noopener" title="Edit this page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg><span>Edit this page</span></a>
+    <a class="fd-toc-action" href="../../../_sources/docs/src/how-to/add-a-core.md.txt" rel="nofollow" title="View source"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg><span>View source</span></a>
+  </div>
+</nav>
+<button type="button" id="fd-toc-restore" class="fd-icon-button" aria-label="Expand page navigation" title="Expand page navigation" aria-controls="fd-toc" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg></button>
+</div>
+<dialog id="fd-search-dialog" aria-label="Search">
+  <form class="fd-search-panel" method="dialog" role="search">
+    <div class="fd-search-field">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="fd-search-input" autocomplete="off" spellcheck="false" placeholder="Search documentation..." aria-label="Search" />
+      <kbd class="fd-kbd">Esc</kbd>
+    </div>
+    <div id="fd-search-results" role="listbox" aria-label="Search results"></div>
+    <p id="fd-search-empty" class="fd-search-empty" hidden>No results found.</p>
+  </form>
+</dialog>
+  </body>
+</html>
