@@ -92,3 +92,13 @@ def test_rows_and_destinations_outside_the_quad_row_are_refused() -> None:
     for row in ((0, 0, 0), (0, 0, 0, INT32_MAX + 1)):
         with pytest.raises(ValueError, match="a row is 4 int32 fields"):
             model.margin(row)
+
+
+def test_a_padded_model_scores_the_same_margin_at_a_larger_shape() -> None:
+    model = RowTreeEnsembleModel.random(RowTreeEnsembleShape(trees=3, depth=2), seed=4)
+    larger = model.padded(RowTreeEnsembleShape(trees=5, depth=4))
+    rows = np.random.default_rng(4).integers(INT32_MIN, INT32_MAX, (300, 4), endpoint=True).tolist()
+    assert [larger.margin(row) for row in rows] == [model.margin(row) for row in rows]
+    assert larger.padded(larger.shape) == larger
+    with pytest.raises(ValueError, match="does not pad"):
+        larger.padded(model.shape)

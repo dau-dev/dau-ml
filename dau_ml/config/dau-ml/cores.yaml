@@ -557,3 +557,24 @@ linear-model:
       output: {name: score, ports: [cfg_dst_field]}
       # the model decides: SCORE for one vector, ARGMAX for several
       config: {cfg_load: load_phase, cfg_op: [SCORE, ARGMAX]}
+
+row-score:
+  _target_: dau_core.tiles.TileDefinition
+  name: row-score
+  kind: map
+  description: Scores each row with a tree ensemble over up to four of its integer columns, exactly on integers
+    (dau_ml.scorer.RowScorer). The result is the integer margin, the exact sum of the leaves the row reaches, written into
+    one field, so a probability threshold is one compare on it by a filter behind the core.
+  arguments: [model]
+  expressions:
+    - expression: pl.struct(pl.col("features")).map_batches(model)
+  cores:
+    - core: row-tree-ensemble
+      inputs:
+        # the image names the field each node reads, so the columns arrive
+        # through it wherever they are staged
+        features: {source: load-image}
+        model: {source: load-image}
+      output: {name: margin, ports: [cfg_dst_field]}
+      config: {cfg_load: load_phase}
+      params: {TREES: the model's tree count or more, DEPTH: the model's depth}
