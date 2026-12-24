@@ -13,9 +13,6 @@ from dau_core.composition import LOAD_PHASE_BINDING
 from dau_ml import dot_product, linear, row_tree_ensemble
 
 CORES = {"linear-score": linear, "dot-product": dot_product, "row-tree-ensemble": row_tree_ensemble}
-# cores with no synthesis point yet: they price no design until measured, and
-# this set only shrinks
-UNMEASURED = frozenset(CORES)
 TILES = ("linear-1", "linear-2", "linear-3", "linear-4", "linear-model", "row-score")
 
 
@@ -30,8 +27,7 @@ def test_the_cores_compose_under_this_packages_group(name: str) -> None:
     golden = definition.golden_callable()
     assert golden is getattr(CORES[name], golden.__name__)
     assert definition.bench is not None and find_spec(definition.bench) is not None
-    if name in UNMEASURED:
-        assert definition.resources is None and definition.measured_from is None
+    assert definition.resources and definition.measured_from is not None
 
 
 def _input_ports(name: str) -> set[str]:
