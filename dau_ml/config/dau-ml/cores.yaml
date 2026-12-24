@@ -139,6 +139,51 @@ tree-ensemble-d4:
       feature_bits: 16
       leaf_bits: 18
 
+tree-ensemble-t512:
+  _target_: dau_core.cores.CoreDefinition
+  name: tree-ensemble-t512
+  kind: operator
+  module: dau_tree_ensemble_t512
+  source: dau_tree_ensemble_t512.sv
+  source_package: dau_ml.hdl
+  description: 'Tree-ensemble scorer over one 512-bit row a beat, one row a cycle: 512 full trees of depth 6 over 28 unsigned
+    16-bit features in fields 2 to 15, behind the row''s key and value, 18-bit signed leaves. It hands on slot 0 with the
+    exact leaf sum (the margin) in a configured field and the other slots padded, so the wide cores behind it see one
+    quad row a beat; a row whose margin is below the threshold becomes a pad beat, so a calibrated probability
+    threshold is one integer compare. MEMORY-BACKED: per-level node memories (feature select and threshold), per-tree
+    leaf memories and the margin threshold are written by a LOAD batch, so a retrained model of this shape or smaller,
+    or a new threshold, is a reload, not a rebuild. Generated from the shape; the golden is the exact integer sum of dau_ml.tree_ensemble.'
+  golden: dau_ml.tree_ensemble:tree_ensemble_margins
+  bench: dau_ml.tests.dau_tree_ensemble_tb
+  # The tree-ensemble core at production model sizes: a model of more than 100
+  # trees scores here, and the card's rate does not change with the tree count.
+  # Not measured yet, so it prices no design until synthesize-cores stamps it.
+  contract_kind: wide-row-stream
+  record_words: 8
+  output_record_words: 2
+  ingest:
+    rows: 1
+    per_cycles: 1
+  parameters:
+    SLOTS:
+      # rendered for one beat; a wide lane passes its own SLOTS
+      default: 4
+      choices: [4]
+  load_image: tree-ensemble
+  generator:
+    _target_: dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator
+    module: dau_tree_ensemble_t512
+    memory_backed: true
+    slots: 4
+    feature_field: 2
+    shape:
+      _target_: dau_ml.tree_ensemble.TreeEnsembleShape
+      trees: 512
+      depth: 6
+      features: 28
+      feature_bits: 16
+      leaf_bits: 18
+
 tree-ensemble-baked:
   _target_: dau_core.cores.CoreDefinition
   name: tree-ensemble-baked
