@@ -16,7 +16,7 @@ dau-ml holds the integer reference for scoring rows with a gradient-boosted tree
 - `Calibrator` maps the margin to a calibrated probability with isotonic regression. The map is monotone, so the filter `probability > p` is one integer comparison on the margin.
 - `from_xgboost(booster, calibrator)` returns a `Scorer`: `scorer.predict("f0", "f1", ...) > 0.9` inside a polars `filter` scores the rows on the CPU, and dau-polars reads the same object to load the model on the card and turn the bound into a compare on the margin.
 - The `tree-ensemble`, `tree-ensemble-d4`, `tree-ensemble-baked` and `tree-ensemble-baked-d4` cores and the `score` tile are declared in `dau_ml/config/dau-ml/cores.yaml`. `dau_ml.tree_ensemble` is their golden and LOAD image, and `dau_ml.tree_ensemble_generator` renders their HDL from the shape into `dau_ml/hdl/generated`. Select the group with `+dau-ml=cores` to compose them next to dau-core's palette.
-- `linear-score` is a row stage: it writes `bias + w0*x0 + ... + w3*x3` over up to four int32 fields of a quad row into a field, exactly, and forwards every row, so a score can follow other row stages and feed a filter, a top-k or a grouped aggregation in one lane. A score outside int32 is an error, never a wrapped value. `dau_ml.linear.linear_score` is its golden, and the `linear-4` tile puts it behind `pl.col("a") * wa + pl.col("b") * wb + pl.col("c") * wc + pl.col("d") * wd + bias` over integer columns.
+- `linear-score` is a row stage: it writes `bias + w0*x0 + ... + w3*x3` over up to four int32 fields of a quad row into a field, exactly, and forwards every row, so a score can follow other row stages and feed a filter, a top-k or a grouped aggregation in one lane. A score outside int32 is an error, never a wrapped value. `dau_ml.linear.linear_score` is its golden, and the `linear-1` to `linear-4` tiles put it behind `pl.col("a") * wa + bias` up to `pl.col("a") * wa + pl.col("b") * wb + pl.col("c") * wc + pl.col("d") * wd + bias` over integer columns.
 - `dot-product` scores one wide row a cycle against up to 16 loaded weight vectors over 28 unsigned 16-bit features and writes vector 0's score or the index of the best vector, dropping rows below a loaded threshold. `dau_ml.dot_product` is its golden and LOAD image. `dau_ml.linear_model.LinearScorer` is the exact host form: a linear or logistic model quantized from scikit-learn (a probability bound becomes one integer threshold), a multiclass model, nearest-centroid assignment for k-means, and a similarity for a top-k over embeddings. The `linear-model` tile puts the core behind `pl.struct(...).map_batches(scorer)`, as the `score` tile puts a tree ensemble.
 - `row-tree-ensemble` is a row stage that scores each quad row with a loaded tree ensemble over its four int32 fields and writes the margin into a field, forwarding every row, so a tree score can follow row stages that derive its features. `dau_ml.row_tree_ensemble` is its model, golden and LOAD image. It has no tile yet.
 - `dau_ml.baselines` scores the same rows with XGBoost, a TL2cgen-compiled library and ONNX Runtime, alone or fused with a filter, a group-by and an aggregation, and runs the same query in polars (`pip install dau-ml[bench]`).
@@ -50,6 +50,38 @@ threshold = calibrator.margin_threshold(0.9)
 margin = golden.margin(Q[test_rows])
 assert np.array_equal(calibrator(margin) > 0.9, margin >= threshold)
 print(f"max probability error {error:.1e}, rows above 0.9: {(margin >= threshold).sum()}")
+```
+
+## Documentation
+
+The full documentation is at
+[dau-dev.github.io/dau-ml](https://dau-dev.github.io/dau-ml/).
+
+- **Tutorial**: [Follow a core end to end](docs/src/tutorial/follow-a-core-end-to-end.md)
+  takes `linear-score` from its registry entry through its golden and polars
+  shape to its simulation.
+- **How-to guides**: [Add a core](docs/src/how-to/add-a-core.md), checked in
+  or generated · [Test a core in simulation](docs/src/how-to/test-a-core.md) ·
+  [Develop and contribute](docs/src/how-to/develop.md).
+- **Reference**: [Cores and tiles](docs/src/reference/cores-and-tiles.md) the
+  group declares, with their parameters and polars shapes.
+- **Explanation**: [Why the cores are an opt-in group](docs/src/explanation/why-the-cores-are-an-opt-in-group.md) ·
+  [Why the tree ensembles come baked and memory-backed](docs/src/explanation/why-tree-ensembles-come-baked-and-memory-backed.md).
+
+## Installation
+
+Requires Python 3.12 or newer.
+
+```bash
+pip install dau-ml
+```
+
+For development:
+
+```bash
+git clone https://github.com/dau-dev/dau-ml.git
+cd dau-ml
+pip install -e ".[develop]"
 ```
 
 > [!NOTE]
