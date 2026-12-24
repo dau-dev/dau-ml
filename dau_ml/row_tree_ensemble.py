@@ -97,6 +97,24 @@ class RowTreeEnsembleModel(CheckedModel):
             leaf=tuple(tuple(rng.randrange(-top, top) for _ in range(shape.leaves)) for _ in range(shape.trees)),
         )
 
+    def padded(self, shape: RowTreeEnsembleShape) -> RowTreeEnsembleModel:
+        """This model at a shape at least as large in both dimensions, with
+        the same margin on every row: deeper levels compare field 0 against 0
+        and repeat each leaf below it, and extra trees have zero leaves."""
+        s = self.shape
+        if shape.trees < s.trees or shape.depth < s.depth:
+            raise ValueError(f"a {s} model does not pad to {shape}")
+        repeat = 1 << (shape.depth - s.depth)
+        extra_nodes = (0,) * (shape.nodes - s.nodes)
+        empty = (0,) * shape.nodes
+        spare = shape.trees - s.trees
+        return RowTreeEnsembleModel(
+            shape=shape,
+            feature=tuple(tree + extra_nodes for tree in self.feature) + (empty,) * spare,
+            threshold=tuple(tree + extra_nodes for tree in self.threshold) + (empty,) * spare,
+            leaf=tuple(tuple(v for v in tree for _ in range(repeat)) for tree in self.leaf) + ((0,) * shape.leaves,) * spare,
+        )
+
     def margin(self, row: Sequence[int]) -> int:
         """The exact sum of the leaves ``row`` reaches."""
         if len(row) != FIELDS or not all(_int32(v) for v in row):

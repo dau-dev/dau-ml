@@ -1,6 +1,6 @@
 # Cores and tiles
 
-The `dau-ml` config group declares eight cores and six tiles in
+The `dau-ml` config group declares eight cores and seven tiles in
 `dau_ml/config/dau-ml/cores.yaml`. The package's `hydra.lernaplugins` entry
 point puts the group on the Hydra search path. Selecting it, with the
 override `+dau-ml=cores` or from a defaults list, composes each core into the
@@ -241,6 +241,18 @@ Scores each row with a tree ensemble trained on encoded columns, and keeps the r
 | Kind      | `map`           |
 | Cores     | `tree-ensemble` |
 | Arguments | `model`         |
+
+- `pl.struct(pl.col("features")).map_batches(model)`
+
+### `row-score`
+
+Scores each row with a tree ensemble over up to four of its integer columns, exactly on integers (`dau_ml.scorer.RowScorer`), and writes the margin, the exact sum of the leaves the row reaches, into one field. A probability threshold is one compare on that field by a filter behind the core. The core is built with the model's depth and the fewest trees at or past the model's whose LOAD image is a whole number of DMA transfers.
+
+| Field     | Value               |
+| --------- | ------------------- |
+| Kind      | `map`               |
+| Cores     | `row-tree-ensemble` |
+| Arguments | `model`             |
 
 - `pl.struct(pl.col("features")).map_batches(model)`
 

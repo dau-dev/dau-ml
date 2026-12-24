@@ -16,7 +16,7 @@ CORES = {"linear-score": linear, "dot-product": dot_product, "row-tree-ensemble"
 # cores with no synthesis point yet: they price no design until measured, and
 # this set only shrinks
 UNMEASURED = frozenset(CORES)
-TILES = ("linear-1", "linear-2", "linear-3", "linear-4", "linear-model")
+TILES = ("linear-1", "linear-2", "linear-3", "linear-4", "linear-model", "row-score")
 
 
 @pytest.mark.parametrize("name", sorted(CORES))
@@ -101,3 +101,21 @@ def test_the_linear_model_tile_loads_its_model_and_lets_it_choose_the_operation(
     (used,) = declared.cores
     assert used.taken("model").source is InputSource.LOAD_IMAGE and used.taken("features").source is InputSource.ROW_FEATURES
     assert declared.config_for(declared.expressions[0])[used.label]["cfg_op"] == tuple(op.name for op in dot_product.DotOp)
+
+
+def test_the_row_score_tile_loads_its_model_and_sizes_the_core_to_it() -> None:
+    """The model arrives in the LOAD image with the field each node reads,
+    the tile sets every config port of the core, and the core's shape is
+    the model's."""
+    from dau_core.registry import contributed_tiles
+    from dau_core.tiles import InputSource
+
+    declared = contributed_tiles()["row-score"]
+    (used,) = declared.cores
+    assert used.taken("model").source is used.taken("features").source is InputSource.LOAD_IMAGE
+    (expression,) = declared.expressions
+    fixed = declared.config_for(expression)[used.label]
+    stream = {"clk", "rst", "input_valid", "input_data", "input_last", "output_ready", "status_ready"}
+    assert set(used.wired_ports()) | set(fixed) == _input_ports("row-tree-ensemble") - stream
+    assert fixed == {"cfg_load": LOAD_PHASE_BINDING}
+    assert set(used.parameters()) == {"TREES", "DEPTH"}

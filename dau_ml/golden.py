@@ -103,6 +103,35 @@ class IntegerEnsemble:
         on both children, so neither comparison can change the walk."""
         from dau_ml.tree_ensemble import TreeEnsembleModel, TreeEnsembleShape
 
+        depth, feature, threshold, leaf = self._full_trees(features, 0, 1 << feature_bits)
+        leaf_bits = max(2, int(max(leaf.max(), -leaf.min() - 1)).bit_length() + 1)
+        shape = TreeEnsembleShape(trees=self.trees, depth=depth, features=features, feature_bits=feature_bits, leaf_bits=leaf_bits)
+        return TreeEnsembleModel(shape=shape, feature=feature.tolist(), threshold=threshold.tolist(), leaf=leaf.tolist())
+
+    def row_tree_ensemble(self, features: int):
+        """The same model as a ``dau_ml.row_tree_ensemble.RowTreeEnsembleModel``
+        over the four int32 fields of a quad row: full trees of this ensemble's
+        depth, feature ``i`` read from field ``i``, the base folded into tree 0's
+        leaves, so its margin equals :meth:`margin` on every row of ``features``
+        signed 32-bit integers (at most four). Shallow leaves and one-sided
+        splits are laid out as in :meth:`tree_ensemble`, with the int32 range
+        bounding the values. A model whose margin can leave int32 is refused:
+        the core would close its batch out with a range error."""
+        from dau_ml.row_tree_ensemble import FIELDS, INT32_MAX, INT32_MIN, RowTreeEnsembleModel, RowTreeEnsembleShape
+
+        if features > FIELDS:
+            raise ValueError(f"a quad row holds {FIELDS} fields, and the ensemble reads {features} features")
+        depth, feature, threshold, leaf = self._full_trees(features, INT32_MIN, INT32_MAX + 1)
+        low, high = int(leaf.min(axis=1).sum()), int(leaf.max(axis=1).sum())
+        if low < INT32_MIN or high > INT32_MAX:
+            raise ValueError(f"the margin spans [{low}, {high}], outside int32: score with fewer frac_bits")
+        shape = RowTreeEnsembleShape(trees=self.trees, depth=depth)
+        return RowTreeEnsembleModel(shape=shape, feature=feature.tolist(), threshold=threshold.tolist(), leaf=leaf.tolist())
+
+    def _full_trees(self, features: int, lowest: int, past: int) -> tuple[int, np.ndarray, np.ndarray, np.ndarray]:
+        """``(depth, feature, threshold, leaf)`` of this ensemble as full trees
+        over ``features`` features whose values lie in ``[lowest, past)``, the
+        base folded into tree 0's leaves."""
         depth = max(self.depth, 1)
         nodes = (1 << depth) - 1
         used = self.feature[self.left != np.arange(self.feature.shape[1])]
@@ -121,17 +150,15 @@ class IntegerEnsemble:
                 left, right, cut = int(self.left[t, n]), int(self.right[t, n]), int(self.threshold[t, n])
                 if left == n:
                     left = right = n
-                elif cut <= 0:
+                elif cut <= lowest:
                     left = right
-                elif cut >= 1 << feature_bits:
+                elif cut >= past:
                     right = left
                 else:
                     feature[t, full], threshold[t, full] = self.feature[t, n], cut
                 stack += [(2 * full + 1, level + 1, left), (2 * full + 2, level + 1, right)]
         leaf[0] += self.base
-        leaf_bits = max(2, int(max(leaf.max(), -leaf.min() - 1)).bit_length() + 1)
-        shape = TreeEnsembleShape(trees=self.trees, depth=depth, features=features, feature_bits=feature_bits, leaf_bits=leaf_bits)
-        return TreeEnsembleModel(shape=shape, feature=feature.tolist(), threshold=threshold.tolist(), leaf=leaf.tolist())
+        return depth, feature, threshold, leaf
 
     def probability(self, margin: np.ndarray) -> np.ndarray:
         return 1.0 / (1.0 + np.exp(-np.asarray(margin, dtype=np.float64) / 2**self.frac_bits))
