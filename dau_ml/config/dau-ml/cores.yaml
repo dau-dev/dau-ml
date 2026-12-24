@@ -364,6 +364,42 @@ linear-score:
     and the rest of the batch are not forwarded).'
   golden: dau_ml.linear:linear_score
   bench: dau_ml.tests.dau_linear_score_tb
+  # Measured 2026-12-24 via dau-build task=tasks/build/synthesize-cores, out of
+  # context.
+  measured_from: 1:32c70f76459d2c4a5ba49558be968757e2fc81a5e2128810b4ad9497a3f43aa5
+  resources:
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      lut: 1007
+      ff: 597
+      bram36: 0.0
+      dsp: 16
+      timing: met
+      wns_ns: 3.155
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      lut: 1007
+      ff: 597
+      bram36: 0.0
+      dsp: 16
+      timing: met
+      wns_ns: 2.559
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      lut: 1007
+      ff: 597
+      bram36: 0.0
+      dsp: 16
+      timing: met
+      wns_ns: 3.892
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      lut: 934
+      ff: 597
+      bram36: 0.0
+      dsp: 16
+      timing: met
+      wns_ns: 5.77
   contract_kind: row-stream
   record_words: 2
   # the bench's rate probe sustains one row per two cycles (a row is two
@@ -392,6 +428,37 @@ dot-product:
     the batch is dropped); an image of the wrong length ERR_LOAD.'
   golden: dau_ml.dot_product:dot_product_outputs
   bench: dau_ml.tests.dau_dot_product_tb
+  # Measured 2026-12-24 via dau-build task=tasks/build/synthesize-cores, out of
+  # context.
+  measured_from: 1:265d982143361eda1d40a685c8dd252b7b415816f89d8da2e2d83c78fd7a2d47
+  resources:
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {LANES: 8, SLOTS: 4}
+      lut: 1354
+      ff: 1185
+      bram36: 3.5
+      dsp: 256
+      timing: met
+      wns_ns: 2.453
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {LANES: 8, SLOTS: 4}
+      lut: 1354
+      ff: 1185
+      bram36: 3.5
+      dsp: 256
+      timing: met
+      wns_ns: 3.786
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {LANES: 8, SLOTS: 4}
+      lut: 1421
+      ff: 1310
+      bram36: 0.0
+      dsp: 256
+      timing: met
+      wns_ns: 5.68
   config_operators:
     cfg_op: dau_ml.dot_product:DotOp
   contract_kind: wide-row-stream
@@ -432,6 +499,64 @@ row-tree-ensemble:
     ERR_RANGE (that row and the rest of the batch are not forwarded).'
   golden: dau_ml.row_tree_ensemble:row_tree_ensemble_rows
   bench: dau_ml.tests.dau_row_tree_ensemble_tb
+  # Measured 2026-12-24 via dau-build task=tasks/build/synthesize-cores, out of
+  # context.
+  measured_from: 1:9b9a60670d692473f3881c01c7e65a1495f193a8c5be3e8423902b17b065b7e7
+  resources:
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {TREES: 32, DEPTH: 4}
+      lut: 11089
+      ff: 9469
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.368
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {TREES: 104, DEPTH: 4}
+      lut: 35016
+      ff: 27996
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.144
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {TREES: 32, DEPTH: 4}
+      lut: 11118
+      ff: 9469
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.16
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {TREES: 32, DEPTH: 4}
+      lut: 11118
+      ff: 9469
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.493
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {TREES: 104, DEPTH: 4}
+      lut: 35041
+      ff: 27992
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.539
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {TREES: 32, DEPTH: 4}
+      lut: 10517
+      ff: 9460
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.445
   contract_kind: row-stream
   record_words: 2
   # the bench's rate probe sustains one row per two cycles (a row is two

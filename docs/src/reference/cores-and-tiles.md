@@ -156,34 +156,34 @@ The same as `tree-ensemble-baked`, with trees of depth 4.
 
 Row stage. Writes `bias + w0*x0 + w1*x1 + w2*x2 + w3*x3` into field `cfg_dst_field`, where `x_i` is the int32 field selected by `cfg_field_i`, and `w_i` (`cfg_weight_i`) and the bias (`cfg_bias`) are int32 config values. The sum is exact. A score outside int32 is `ERR_RANGE`, and a row torn by `input_last` is `ERR_STREAM`.
 
-| Field                   | Value                              |
-| ----------------------- | ---------------------------------- |
-| Module                  | `dau_linear_score`                 |
-| Golden                  | `dau_ml.linear:linear_score`       |
-| Bench                   | `dau_ml.tests.dau_linear_score_tb` |
-| Contract                | `row-stream`                       |
-| Words per input record  | 2                                  |
-| Words per output record | same as input                      |
-| Declared ingest         | 1 row per 2 cycles                 |
-| Closes out on success   | no                                 |
-| Resource points         | none yet                           |
+| Field                   | Value                                                         |
+| ----------------------- | ------------------------------------------------------------- |
+| Module                  | `dau_linear_score`                                            |
+| Golden                  | `dau_ml.linear:linear_score`                                  |
+| Bench                   | `dau_ml.tests.dau_linear_score_tb`                            |
+| Contract                | `row-stream`                                                  |
+| Words per input record  | 2                                                             |
+| Words per output record | same as input                                                 |
+| Declared ingest         | 1 row per 2 cycles                                            |
+| Closes out on success   | no                                                            |
+| Resource points         | `xc7a200tfbg484-2`, `xc7k325tffg900-2`, `xcvu9p-flgb2104-2-i` |
 
 ### `dot-product`
 
 Scores one 512-bit row a cycle against up to `LANES` loaded weight vectors of 28 signed 18-bit weights and a signed 46-bit bias, over the row's 28 unsigned 16-bit features in fields 2 to 15. `cfg_op` selects whether vector 0's score or the index of the best vector, the lowest on ties, is written into field `cfg_dst_field` of slot 0. A row whose score is below the loaded threshold becomes a pad beat. A written score outside int32 is `ERR_RANGE`, and an image of the wrong length is `ERR_LOAD`.
 
-| Field                   | Value                                    |
-| ----------------------- | ---------------------------------------- |
-| Module                  | `dau_dot_product`                        |
-| Golden                  | `dau_ml.dot_product:dot_product_outputs` |
-| Bench                   | `dau_ml.tests.dau_dot_product_tb`        |
-| Contract                | `wide-row-stream`                        |
-| Words per input record  | 8                                        |
-| Words per output record | 2                                        |
-| Declared ingest         | 1 row per cycle                          |
-| Closes out on success   | no                                       |
-| Config operators        | `cfg_op`: `dau_ml.dot_product:DotOp`     |
-| Resource points         | none yet                                 |
+| Field                   | Value                                     |
+| ----------------------- | ----------------------------------------- |
+| Module                  | `dau_dot_product`                         |
+| Golden                  | `dau_ml.dot_product:dot_product_outputs`  |
+| Bench                   | `dau_ml.tests.dau_dot_product_tb`         |
+| Contract                | `wide-row-stream`                         |
+| Words per input record  | 8                                         |
+| Words per output record | 2                                         |
+| Declared ingest         | 1 row per cycle                           |
+| Closes out on success   | no                                        |
+| Config operators        | `cfg_op`: `dau_ml.dot_product:DotOp`      |
+| Resource points         | `xc7k325tffg900-2`, `xcvu9p-flgb2104-2-i` |
 
 | Parameter | Default | Allowed |
 | --------- | ------- | ------- |
@@ -194,18 +194,18 @@ Scores one 512-bit row a cycle against up to `LANES` loaded weight vectors of 28
 
 Row stage. Scores each quad row with a loaded ensemble of `TREES` full trees of depth `DEPTH` over its four int32 fields, and writes the margin into field `cfg_dst_field`. Nodes compare a signed field with a signed 32-bit threshold, and leaves are signed 32-bit. A margin outside int32 is `ERR_RANGE`, an image of the wrong length is `ERR_LOAD`, and a row torn by `input_last` is `ERR_STREAM`.
 
-| Field                   | Value                                             |
-| ----------------------- | ------------------------------------------------- |
-| Module                  | `dau_row_tree_ensemble`                           |
-| Golden                  | `dau_ml.row_tree_ensemble:row_tree_ensemble_rows` |
-| Bench                   | `dau_ml.tests.dau_row_tree_ensemble_tb`           |
-| Contract                | `row-stream`                                      |
-| Words per input record  | 2                                                 |
-| Words per output record | same as input                                     |
-| Declared ingest         | 1 row per 2 cycles                                |
-| Closes out on success   | no                                                |
-| LOAD image              | `tree-ensemble`                                   |
-| Resource points         | none yet                                          |
+| Field                   | Value                                                         |
+| ----------------------- | ------------------------------------------------------------- |
+| Module                  | `dau_row_tree_ensemble`                                       |
+| Golden                  | `dau_ml.row_tree_ensemble:row_tree_ensemble_rows`             |
+| Bench                   | `dau_ml.tests.dau_row_tree_ensemble_tb`                       |
+| Contract                | `row-stream`                                                  |
+| Words per input record  | 2                                                             |
+| Words per output record | same as input                                                 |
+| Declared ingest         | 1 row per 2 cycles                                            |
+| Closes out on success   | no                                                            |
+| LOAD image              | `tree-ensemble`                                               |
+| Resource points         | `xc7a200tfbg484-2`, `xc7k325tffg900-2`, `xcvu9p-flgb2104-2-i` |
 
 | Parameter | Default | Allowed  |
 | --------- | ------- | -------- |
