@@ -55,6 +55,16 @@ tree-ensemble:
       dsp: 0
       timing: met
       wns_ns: 6.528
+    # Measured 2026-12-24 at 200 MHz via dau-build task=tasks/build/synthesize-cores.
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {SLOTS: 4}
+      lut: 99517
+      ff: 43860
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.528
   contract_kind: wide-row-stream
   record_words: 8
   output_record_words: 2
@@ -134,6 +144,16 @@ tree-ensemble-d4:
       dsp: 0
       timing: met
       wns_ns: 6.529
+    # Measured 2026-12-24 at 200 MHz via dau-build task=tasks/build/synthesize-cores.
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {SLOTS: 4}
+      lut: 65673
+      ff: 31239
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.529
   contract_kind: wide-row-stream
   record_words: 8
   output_record_words: 2
@@ -258,6 +278,16 @@ tree-ensemble-baked:
       dsp: 0
       timing: met
       wns_ns: 3.943
+    # Measured 2026-12-24 at 200 MHz via dau-build task=tasks/build/synthesize-cores.
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {SLOTS: 4}
+      lut: 18276
+      ff: 6513
+      bram36: 50.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.819
   contract_kind: wide-row-stream
   record_words: 8
   output_record_words: 2
@@ -321,6 +351,16 @@ tree-ensemble-baked-d4:
       dsp: 0
       timing: met
       wns_ns: 5.270
+    # Measured 2026-12-24 at 200 MHz via dau-build task=tasks/build/synthesize-cores.
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {SLOTS: 4}
+      lut: 7592
+      ff: 6912
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.529
   contract_kind: wide-row-stream
   record_words: 8
   output_record_words: 2
@@ -400,6 +440,15 @@ linear-score:
       dsp: 16
       timing: met
       wns_ns: 5.77
+    # Measured 2026-12-24 at 200 MHz via dau-build task=tasks/build/synthesize-cores.
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      lut: 934
+      ff: 597
+      bram36: 0.0
+      dsp: 16
+      timing: met
+      wns_ns: 2.77
   contract_kind: row-stream
   record_words: 2
   # the bench's rate probe sustains one row per two cycles (a row is two
@@ -459,6 +508,16 @@ dot-product:
       dsp: 256
       timing: met
       wns_ns: 5.68
+    # Measured 2026-12-24 at 200 MHz via dau-build task=tasks/build/synthesize-cores.
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {LANES: 8, SLOTS: 4}
+      lut: 1421
+      ff: 1310
+      bram36: 0.0
+      dsp: 256
+      timing: met
+      wns_ns: 2.68
   config_operators:
     cfg_op: dau_ml.dot_product:DotOp
   contract_kind: wide-row-stream
@@ -557,6 +616,16 @@ row-tree-ensemble:
       dsp: 0
       timing: met
       wns_ns: 6.445
+    # Measured 2026-12-24 at 200 MHz via dau-build task=tasks/build/synthesize-cores.
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {TREES: 32, DEPTH: 4}
+      lut: 10517
+      ff: 9460
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.445
   contract_kind: row-stream
   record_words: 2
   # the bench's rate probe sustains one row per two cycles (a row is two
