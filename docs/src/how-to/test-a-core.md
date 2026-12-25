@@ -11,7 +11,7 @@ pip install -e ".[develop]"
 ```
 
 The checked-in cores' benches find a `verilator` or a `verilator-cli`
-executable through dau-sim. The generated tree-ensemble bench looks for
+executable through dau-sim. The baked tree-ensemble bench looks for
 `verilator` by name. When the simulator is missing, the bench tests skip
 instead of failing.
 
@@ -29,8 +29,8 @@ LOAD images.
 
 ## Run one core's bench
 
-The checked-in cores, `linear-score`, `dot-product` and `row-tree-ensemble`,
-each have a runner in `dau_ml/tests/test_benches.py`, named after the core
+The checked-in cores, `tree-ensemble`, `linear-score`, `dot-product` and
+`row-tree-ensemble`, each have a runner in `dau_ml/tests/test_benches.py`, named after the core
 with underscores. Select it with `-k`:
 
 ```bash
@@ -40,7 +40,8 @@ python -m pytest dau_ml/tests/test_benches.py -q -k dot_product
 A runner looks the core up in the registry, compiles its `source_path()` with
 Verilator, and runs the cocotb module named by its `bench` field. A runner
 parametrized over a module parameter runs once per value, so `dot_product`
-runs at 1, 3 and 8 lanes.
+runs at 1, 3 and 8 lanes and `tree_ensemble` at six shapes, among them 512
+trees of depth 6 and 16 trees of depth 3 over 8 features.
 
 To see why a test skipped, add `-rs`:
 
@@ -48,18 +49,18 @@ To see why a test skipped, add `-rs`:
 python -m pytest dau_ml/tests/test_benches.py -q -rs -k linear_score
 ```
 
-## Run the tree-ensemble bench
+## Run the baked tree-ensemble bench
 
-The tree-ensemble cores are generated, so their bench renders its own small
-shapes, memory-backed and baked, and checks each against
-`tree_ensemble_margins`:
+The baked tree-ensemble cores are generated, so their bench renders its own
+small shapes and checks each against `tree_ensemble_margins`:
 
 ```bash
 python -m pytest dau_ml/tests/test_tree_ensemble_core.py -q -k cocotb
 ```
 
 Without `-k cocotb`, the same file also tests the model, its LOAD image, the
-generator's refusals and the four registered shapes.
+baked generator's refusals, the registered cores and the parameters of
+`tree-ensemble`.
 
 ## Run every bench
 

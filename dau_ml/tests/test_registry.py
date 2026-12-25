@@ -1,4 +1,4 @@
-"""The multiply-accumulate and row tree-ensemble cores and the tiles on them
+"""The checked-in cores and the tiles on them
 compose into dau-core's registry as the ``dau-ml`` group, and every port,
 parameter and operator a tile sets is one its core declares."""
 
@@ -10,9 +10,9 @@ from importlib.util import find_spec
 import pytest
 from dau_core.composition import LOAD_PHASE_BINDING
 
-from dau_ml import dot_product, linear, row_tree_ensemble
+from dau_ml import dot_product, linear, row_tree_ensemble, tree_ensemble
 
-CORES = {"linear-score": linear, "dot-product": dot_product, "row-tree-ensemble": row_tree_ensemble}
+CORES = {"linear-score": linear, "dot-product": dot_product, "row-tree-ensemble": row_tree_ensemble, "tree-ensemble": tree_ensemble}
 TILES = ("linear-1", "linear-2", "linear-3", "linear-4", "linear-model", "row-score")
 
 
@@ -39,7 +39,7 @@ def _input_ports(name: str) -> set[str]:
 def test_the_cores_declare_the_parameters_and_operators_of_their_hdl() -> None:
     from dau_core.registry import core
 
-    for name in ("dot-product", "row-tree-ensemble"):
+    for name in ("dot-product", "row-tree-ensemble", "tree-ensemble"):
         source = core(name).source_path().read_text()
         assert set(re.findall(r"parameter\s+int\s+(\w+)", source)) == set(core(name).parameters)
     assert core("dot-product").config_operator("cfg_op") is dot_product.DotOp

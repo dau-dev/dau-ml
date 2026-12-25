@@ -17,8 +17,8 @@ pip install "dau-ml[lightgbm]"
 
 Encode the float columns with `FeatureEncoding`, train on the encoded
 integers, and pass the fitted model to `from_lightgbm` or `from_sklearn`.
-Keep the depth at 6 or less and the tree count at 512 or less if the model
-is to run on a card. `feature_bits` must match the encoding.
+Keep the depth at 8 or less and the tree count at 1024 or less, the bounds
+of the `tree-ensemble` core's parameters, if the model is to run on a card. `feature_bits` must match the encoding.
 
 ```python
 import lightgbm as lgb

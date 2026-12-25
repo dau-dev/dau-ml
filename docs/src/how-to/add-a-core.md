@@ -3,7 +3,9 @@
 This guide adds a new core to the `dau-ml` group. The first part covers a
 core whose SystemVerilog is checked in, such as `linear-score`: a golden, the
 HDL, a cocotb bench, a registry entry and optionally a tile. The second part
-covers a tree-ensemble core rendered at a new shape, whose HDL is generated.
+covers the tree-ensemble core at a new shape, which needs only its
+parameters, and a baked tree-ensemble core at a new shape, whose HDL is
+generated.
 
 dau-core's
 [guide to adding an operator core](https://github.com/dau-dev/dau-core/blob/main/docs/src/how-to/add-an-operator-core.md)
@@ -145,24 +147,22 @@ Add the tile's name to `TILES` in `test_registry.py`. The parametrized
 checks that every port the tile sets is an input of the HDL and every
 operator it names is a member of the port's `IntEnum`.
 
-## Add a tree-ensemble core at another shape
+## Build the tree-ensemble core at another shape
 
-The tree-ensemble cores are rendered by
-`dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator` from a
-`TreeEnsembleShape`. A new shape needs no new HDL, only a new entry.
+`tree-ensemble` is one module, `dau_ml/hdl/dau_tree_ensemble.sv`, sized by
+its parameters. A new shape needs no new HDL and no new entry: a design sets
+`TREES`, `DEPTH`, `FEATURES`, `FEATURE_BITS` and `LEAF_BITS`.
 
 ### 1. Check the shape
 
-Build the generator in Python first. It refuses a shape whose margin does not
-fit 32 bits, or whose features do not fit the beat:
+`TreeEnsembleShape` rejects a shape whose margin does not fit 32 bits and
+gives the length of its LOAD image:
 
 ```python
 from dau_ml.tree_ensemble import TreeEnsembleShape
-from dau_ml.tree_ensemble_generator import TreeEnsembleCoreGenerator
 
 shape = TreeEnsembleShape(trees=50, depth=5, features=28, feature_bits=16, leaf_bits=18)
-generator = TreeEnsembleCoreGenerator(module="dau_tree_ensemble_d5", shape=shape, memory_backed=True, slots=4, feature_field=2)
-print(shape.margin_bits, shape.image_entries, generator.latency)
+print(shape.margin_bits, shape.image_entries, 3 * shape.depth + 1 + (shape.trees - 1).bit_length())
 ```
 
 ```
@@ -170,38 +170,62 @@ print(shape.margin_bits, shape.image_entries, generator.latency)
 ```
 
 That is a 24-bit margin, a LOAD image of 3151 entries, and a margin complete
-22 stages after a row enters.
+22 stages after a row enters. The module also rejects features that do not
+fit the row after its key and value: `FEATURES * FEATURE_BITS` must be at
+most 448.
 
-### 2. Add the entry
+### 2. Run the bench at that shape
 
-Copy the `tree-ensemble-d4` entry in `dau_ml/config/dau-ml/cores.yaml` (or
-`tree-ensemble-baked-d4` for a baked core), give it a new `name`, `module`
-and `source`, and set the generator's `module` and `shape` to the ones you
-checked. Remove the copied `measured_from` and `resources`, which describe the
-other shape. Keep `load_image: tree-ensemble` on a memory-backed core and
-leave it off a baked one.
+Add the shape to the parametrized list of `test_tree_ensemble` in
+`dau_ml/tests/test_benches.py` and run it:
 
-### 3. Render and test it
+```bash
+python -m pytest dau_ml/tests/test_benches.py -q -k "tree_ensemble and not row"
+```
+
+### 3. Measure it
+
+A shape with no resource point cannot be priced. Measure it as described
+below and add the point to the core's `resources`, with all six parameters
+in its `params`.
+
+## Add a baked tree-ensemble core at another shape
+
+The baked cores are rendered by
+`dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator` from a
+`TreeEnsembleShape` and a model. A new shape needs no new HDL, only a new
+entry.
+
+### 1. Add the entry
+
+Copy the `tree-ensemble-baked-d4` entry in `dau_ml/config/dau-ml/cores.yaml`,
+give it a new `name`, `module` and `source`, and set the generator's
+`module` and `shape`. The generator rejects a shape whose features do not fit
+the beat. Remove the copied `measured_from` and `resources`, which describe
+the other shape.
+
+### 2. Render and test it
 
 The generated source is written to `dau_ml/hdl/generated/`, which git
 ignores. The test session renders every generated core of the group at
 start, in `dau_ml/tests/conftest.py`. To render one by hand:
 
 ```bash
-python -c "from dau_core.config import load_config; load_config(['+dau-ml=cores']); from dau_core.registry import core; print(core('tree-ensemble-d4').render())"
+python -c "from dau_core.config import load_config; load_config(['+dau-ml=cores']); from dau_core.registry import core; print(core('tree-ensemble-baked-d4').render())"
 ```
 
 Add the new name to the parametrized lists of
-`test_the_registered_points` and `test_a_registered_core_renders_into_this_package`
-in `dau_ml/tests/test_tree_ensemble_core.py`, then run that file:
+`test_the_registered_baked_points` and
+`test_a_registered_core_renders_into_this_package` in
+`dau_ml/tests/test_tree_ensemble_core.py`, then run that file:
 
 ```bash
 python -m pytest dau_ml/tests/test_tree_ensemble_core.py -q
 ```
 
-Its cocotb test renders small shapes of both variants and checks them
-against the golden. The generator does not change with a new shape, so that
-test covers it.
+Its cocotb test renders small baked shapes and checks them against the
+golden. The generator does not change with a new shape, so that test covers
+it.
 
 ## Measure the resources
 
