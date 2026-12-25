@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from sklearn.ensemble import GradientBoostingClassifier, HistGradientBoostingClassifier
+from sklearn.ensemble import GradientBoostingClassifier, HistGradientBoostingClassifier, IsolationForest, RandomForestClassifier
 
 from dau_ml.calibration import Calibrator
 from dau_ml.scorer import from_lightgbm, from_sklearn, from_xgboost, row_scorer_from_sklearn
@@ -46,3 +46,19 @@ def test_dau_polars_captures_a_scikit_learn_row_scorer(data):
     plan = capture.capture_plan(frame.lazy().filter(scorer.predict("a", "b", "c") > 0.7).select(pl.len()))
     (score,) = plan.scores
     assert score.model == scorer.row_tree_ensemble and score.columns == ("a", "b", "c")
+
+
+@pytest.mark.parametrize("forest", ["random-forest", "isolation-forest"])
+def test_dau_polars_captures_a_forest_scorer(encoded, forest):
+    _, Q, y, (tr, _, te), _ = encoded
+    if forest == "random-forest":
+        model = RandomForestClassifier(n_estimators=20, max_depth=5, random_state=0).fit(Q[tr], y[tr])
+        scorer, compare = from_sklearn(model, feature_bits=12), lambda score: score > 0.6
+    else:
+        model = IsolationForest(n_estimators=20, max_samples=64, random_state=0).fit(Q[tr])
+        scorer, compare = from_sklearn(model, feature_bits=12, frac_bits=12), lambda score: score < model.offset_
+    columns = [f"f{index}" for index in range(Q.shape[1])]
+    frame = pl.DataFrame(Q[te], schema=columns).cast(pl.UInt16)
+    plan = capture.capture_plan(frame.lazy().filter(compare(scorer.predict(*columns))).select(pl.len()))
+    (score,) = plan.scores
+    assert score.model == scorer.tree_ensemble and score.columns == tuple(columns)

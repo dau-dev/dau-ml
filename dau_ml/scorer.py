@@ -167,18 +167,20 @@ def row_scorer_from_lightgbm(model: "lgb.Booster | Any", calibrator: Calibrator 
 
 
 def from_sklearn(estimator: Any, calibrator: Calibrator | None = None, feature_bits: int = 16, frac_bits: int = 16) -> Scorer:
-    """A scorer for a fitted scikit-learn gradient-boosting model trained on
+    """A scorer for a fitted scikit-learn tree ensemble trained on
     ``feature_bits``-bit encoded integers, with leaves at ``frac_bits``
     fractional bits (see :meth:`IntegerEnsemble.from_sklearn` for what it
-    takes). Without a calibrator a classifier's probability is the sigmoid of
-    the margin, and a regressor's prediction is the margin."""
+    takes). Without a calibrator a boosted classifier's probability is the
+    sigmoid of the margin, a regressor's prediction is the margin, a random
+    forest's probability is the mean of its leaves and an isolation forest's
+    output is its anomaly score, ``score_samples``. An isolation forest's
+    leaves need ``frac_bits`` of 12 or less to fit a core's 18 bits."""
     ensemble = IntegerEnsemble.from_sklearn(estimator, frac_bits=frac_bits)
     return Scorer(ensemble, ensemble.tree_ensemble(estimator.n_features_in_, feature_bits), calibrator)
 
 
 def row_scorer_from_sklearn(estimator: Any, calibrator: Calibrator | None = None, frac_bits: int = 16) -> RowScorer:
-    """A row scorer for a fitted scikit-learn gradient-boosting model trained
-    on at most four integer columns, with leaves at ``frac_bits`` fractional
-    bits."""
+    """A row scorer for a fitted scikit-learn tree ensemble trained on at
+    most four integer columns, with leaves at ``frac_bits`` fractional bits."""
     ensemble = IntegerEnsemble.from_sklearn(estimator, frac_bits=frac_bits)
     return RowScorer(ensemble, ensemble.row_tree_ensemble(estimator.n_features_in_), calibrator)
