@@ -46,6 +46,9 @@ bench = [
     "tl2cgen",
     "treelite>=4,<5",
 ]
+lightgbm = [
+    "lightgbm",
+]
 develop = [
     "build",
     "bump-my-version",
@@ -54,6 +57,7 @@ develop = [
     "codespell",
     "dau-sim",
     "hatchling",
+    "lightgbm",
     "mdformat",
     "mdformat-myst",
     "mdformat-tables>=1",
@@ -178,8 +182,10 @@ pages = [
     "docs/src/tutorial/follow-a-core-end-to-end.md",
     "docs/src/how-to/add-a-core.md",
     "docs/src/how-to/test-a-core.md",
+    "docs/src/how-to/score-a-lightgbm-or-scikit-learn-model.md",
     "docs/src/how-to/develop.md",
     "docs/src/reference/cores-and-tiles.md",
+    "docs/src/reference/model-sources.md",
     "docs/src/explanation/why-the-cores-are-an-opt-in-group.md",
     "docs/src/explanation/why-tree-ensembles-come-baked-and-memory-backed.md",
 ]

@@ -1,24 +1,62 @@
 import json
 import math
 from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import xgboost as xgb
 
 from dau_ml.encoding import FeatureEncoding
 
+if TYPE_CHECKING:
+    import lightgbm as lgb
+
 __all__ = ("IntegerEnsemble",)
+
+#: The deepest trees a tree-ensemble core can be built for.
+_MAX_DEPTH = 8
+#: LightGBM objectives whose prediction is the margin itself.
+_LIGHTGBM_IDENTITY = ("regression", "regression_l1", "huber", "fair", "quantile")
+#: scikit-learn regression losses whose prediction is the margin itself.
+_SKLEARN_IDENTITY = ("squared_error", "absolute_error", "huber", "quantile")
+
+
+def _lightgbm_nodes(root: dict, scale: float) -> tuple[np.ndarray, ...]:
+    """A LightGBM tree's nodes in preorder as ``(feature, threshold, left, right,
+    value)`` arrays, ``left`` -1 at a leaf, a split ``x <= t`` as ``q < floor(t) + 1``
+    and the leaves times ``scale``."""
+    nodes: list[tuple[int, int, int, int, float]] = []
+
+    def visit(node: dict) -> int:
+        n = len(nodes)
+        if "leaf_value" in node:
+            if "leaf_coeff" in node:
+                raise ValueError("linear trees are not supported")
+            nodes.append((0, 0, -1, -1, node["leaf_value"] * scale))
+            return n
+        if node["decision_type"] != "<=":
+            raise ValueError("categorical splits are not supported")
+        if node["missing_type"] == "Zero" and node["default_left"] != (node["threshold"] >= 0):
+            raise ValueError("a zero_as_missing split sends zero the other way from its threshold")
+        nodes.append((node["split_feature"], math.floor(node["threshold"]) + 1, 0, 0, 0.0))
+        left, right = visit(node["left_child"]), visit(node["right_child"])
+        nodes[n] = (*nodes[n][:2], left, right, 0.0)
+        return n
+
+    visit(root)
+    return tuple(np.array(column) for column in zip(*nodes, strict=True))
 
 
 @dataclass(frozen=True)
 class IntegerEnsemble:
-    """A binary-logistic XGBoost ensemble evaluated on encoded integer features.
+    """A gradient-boosted tree ensemble evaluated on encoded integer features.
 
     Every comparison is ``q[feature] < threshold`` on integers and every leaf is an integer
     in fixed point with ``frac_bits`` fractional bits, so the margin is an exact integer sum:
     the reference a hardware scorer must match bit for bit. Node arrays are ``(trees, nodes)``
-    in XGBoost's node numbering; a leaf points to itself, so ``depth`` steps from the root
-    reach every leaf.
+    in the source library's node numbering; a leaf points to itself, so ``depth`` steps from
+    the root reach every leaf. ``link`` maps the margin to the model's output: ``"logistic"``
+    for a binary classifier's probability, ``"identity"`` for a regressor's prediction.
     """
 
     feature: np.ndarray
@@ -29,6 +67,7 @@ class IntegerEnsemble:
     base: int
     frac_bits: int
     depth: int
+    link: str = "logistic"
 
     @classmethod
     def from_xgboost(cls, booster: xgb.Booster, encoding: FeatureEncoding | None = None, frac_bits: int = 16) -> "IntegerEnsemble":
@@ -69,6 +108,116 @@ class IntegerEnsemble:
                 node_depth[lc] = node_depth[rc] = node_depth[n] + 1
         base = round(math.log(base_score / (1 - base_score)) * 2**frac_bits)
         return cls(feature, threshold, left, right, leaf, base, frac_bits, depth)
+
+    @classmethod
+    def from_lightgbm(cls, model: "lgb.Booster | Any", frac_bits: int = 16) -> "IntegerEnsemble":
+        """Build from a LightGBM booster, or a fitted ``LGBMClassifier`` or ``LGBMRegressor``,
+        trained on the encoded integers themselves.
+
+        A split ``x <= t`` maps to ``q < floor(t) + 1``, which is exact on integers. The
+        binary objective's sigmoid factor is folded into the leaves. Multiclass models,
+        ``boosting="rf"``, linear trees, categorical splits and a ``zero_as_missing`` split
+        that sends zero the other way from its threshold raise ``ValueError``.
+        """
+        dump = getattr(model, "booster_", model).dump_model()
+        objective, *params = dump["objective"].split()
+        scale = 1.0
+        if objective == "binary":
+            link = "logistic"
+            scale = float(dict(param.split(":") for param in params).get("sigmoid", 1.0))
+        elif objective == "cross_entropy":
+            link = "logistic"
+        elif objective in _LIGHTGBM_IDENTITY:
+            link = "identity"
+        else:
+            raise ValueError(f"only binary, cross_entropy and {', '.join(_LIGHTGBM_IDENTITY)} objectives are supported, got {objective}")
+        if dump["average_output"]:
+            raise ValueError("boosting='rf' averages its trees; only boosted trees, which add, are supported")
+        trees = [_lightgbm_nodes(info["tree_structure"], scale) for info in dump["tree_info"]]
+        return cls._from_nodes(trees, 0.0, frac_bits, link, "max_depth (or num_leaves)")
+
+    @classmethod
+    def from_sklearn(cls, estimator: Any, frac_bits: int = 16) -> "IntegerEnsemble":
+        """Build from a fitted scikit-learn ``GradientBoostingClassifier``,
+        ``GradientBoostingRegressor``, ``HistGradientBoostingClassifier`` or
+        ``HistGradientBoostingRegressor`` trained on the encoded integers themselves.
+
+        A split ``x <= t`` maps to ``q < floor(t) + 1``, which is exact on integers. A
+        classifier must be binary with the log loss; a regressor's loss must have the identity
+        link. Categorical splits and an ``init`` estimator other than a constant raise ``ValueError``.
+        """
+        from sklearn.dummy import DummyClassifier, DummyRegressor
+        from sklearn.ensemble import (
+            GradientBoostingClassifier,
+            GradientBoostingRegressor,
+            HistGradientBoostingClassifier,
+            HistGradientBoostingRegressor,
+        )
+
+        boosted = (GradientBoostingClassifier, GradientBoostingRegressor)
+        histogram = (HistGradientBoostingClassifier, HistGradientBoostingRegressor)
+        if not isinstance(estimator, boosted + histogram):
+            raise TypeError(f"{type(estimator).__name__} is not a supported model")
+        classifier = isinstance(estimator, GradientBoostingClassifier | HistGradientBoostingClassifier)
+        if classifier and len(estimator.classes_) != 2:
+            raise ValueError(f"only binary classifiers are supported, got {len(estimator.classes_)} classes")
+        if classifier and estimator.loss != "log_loss":
+            raise ValueError(f"only the log_loss loss is supported for a classifier, got {estimator.loss}")
+        if not classifier and estimator.loss not in _SKLEARN_IDENTITY:
+            raise ValueError(f"only the {', '.join(_SKLEARN_IDENTITY)} losses are supported for a regressor, got {estimator.loss}")
+        trees = []
+        if isinstance(estimator, boosted):
+            zeros = np.zeros((1, estimator.n_features_in_))
+            if isinstance(estimator.init_, DummyClassifier):
+                p = float(np.clip(estimator.init_.predict_proba(zeros)[0, 1], np.finfo(np.float64).eps, 1 - np.finfo(np.float64).eps))
+                base = math.log(p / (1 - p))
+            elif isinstance(estimator.init_, DummyRegressor):
+                base = float(estimator.init_.predict(zeros)[0])
+            elif estimator.init_ == "zero":
+                base = 0.0
+            else:
+                raise ValueError(f"only a constant init estimator is supported, got {type(estimator.init_).__name__}")
+            for tree in (stage.tree_ for stage in estimator.estimators_[:, 0]):
+                value = tree.value[:, 0, 0] * estimator.learning_rate
+                trees.append((tree.feature, np.floor(tree.threshold).astype(np.int64) + 1, tree.children_left, tree.children_right, value))
+        else:
+            # the fitted trees and the baseline are private: scikit-learn has no public view of them
+            base = float(estimator._baseline_prediction[0, 0])
+            for (predictor,) in estimator._predictors:
+                nodes = predictor.nodes
+                if nodes["is_categorical"].any():
+                    raise ValueError("categorical splits are not supported")
+                left = np.where(nodes["is_leaf"], -1, nodes["left"].astype(np.int64))
+                trees.append((nodes["feature_idx"], np.floor(nodes["num_threshold"]).astype(np.int64) + 1, left, nodes["right"], nodes["value"]))
+        return cls._from_nodes(trees, base, frac_bits, "logistic" if classifier else "identity", "max_depth")
+
+    @classmethod
+    def _from_nodes(cls, trees: list, base: float, frac_bits: int, link: str, knob: str) -> "IntegerEnsemble":
+        """Build from trees of node arrays ``(feature, threshold, left, right, value)``, a
+        node's children numbered after it and ``left`` negative at a leaf. ``threshold`` is
+        already the integer a feature must be below to go left. ``knob`` names the training
+        parameter that bounds the depth, for the error on trees too deep for a core."""
+        nodes = max(len(tree[0]) for tree in trees)
+        shape = (len(trees), nodes)
+        feature = np.zeros(shape, np.int32)
+        threshold = np.zeros(shape, np.int64)
+        left = np.tile(np.arange(nodes, dtype=np.int32), (len(trees), 1))
+        right = left.copy()
+        leaf = np.zeros(shape, np.int64)
+        depth = 0
+        for i, (f, t, lc, rc, value) in enumerate(trees):
+            split = np.asarray(lc) >= 0
+            index, leaves = np.flatnonzero(split), np.flatnonzero(~split)
+            node_depth = np.zeros(len(split), np.int64)
+            for n in index:
+                node_depth[lc[n]] = node_depth[rc[n]] = node_depth[n] + 1
+            depth = max(depth, int(node_depth.max()))
+            feature[i, index], threshold[i, index] = np.asarray(f)[index], np.asarray(t)[index]
+            left[i, index], right[i, index] = np.asarray(lc)[index], np.asarray(rc)[index]
+            leaf[i, leaves] = np.round(np.asarray(value, np.float64)[leaves] * 2**frac_bits)
+        if depth > _MAX_DEPTH:
+            raise ValueError(f"the trees are {depth} deep, and a tree-ensemble core's are at most {_MAX_DEPTH}: train with a smaller {knob}")
+        return cls(feature, threshold, left, right, leaf, round(base * 2**frac_bits), frac_bits, depth, link)
 
     @property
     def trees(self) -> int:
@@ -161,6 +310,9 @@ class IntegerEnsemble:
         return depth, feature, threshold, leaf
 
     def probability(self, margin: np.ndarray) -> np.ndarray:
+        """The model's output for ``margin``: a classifier's probability, a regressor's prediction."""
+        if self.link == "identity":
+            return np.asarray(margin, dtype=np.float64) / 2**self.frac_bits
         return 1.0 / (1.0 + np.exp(-np.asarray(margin, dtype=np.float64) / 2**self.frac_bits))
 
     def margin_error_bound(self) -> float:
