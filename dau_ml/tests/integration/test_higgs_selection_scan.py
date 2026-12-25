@@ -1,5 +1,5 @@
 """The Higgs selection compiled for the VU9P board and run through the design the planner emits for
-it in verilator: a booster of more than 100 trees scores on the 512-tree core, and the design's
+it in verilator: a booster of more than 100 trees scores on the tree-ensemble core, and the design's
 histogram equals polars'."""
 
 from shutil import which
@@ -23,7 +23,7 @@ pytest.importorskip("dau_sim.integrations.cocotb", reason="dau-sim cocotb integr
 
 
 @pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
-def test_the_selection_answers_from_its_own_design_on_the_512_tree_core(tmp_path) -> None:
+def test_the_selection_answers_from_its_own_design_on_the_tree_ensemble_core(tmp_path) -> None:
     rng = np.random.default_rng(3)
     X = rng.gamma(2.0, 0.6, size=(2400, 28))
     y = (X[:, M_BB] + X[:, 0] + rng.normal(scale=0.5, size=2400) > 2.6).astype(np.int64)
@@ -34,7 +34,7 @@ def test_the_selection_answers_from_its_own_design_on_the_512_tree_core(tmp_path
     scan_encoding = inference.infer_encoding(frame, query).encoding
     assert scan_encoding is not None
     compiled = compiler.compile_scan(capture.capture_plan(query), scan_encoding).compiled
-    assert compiled is not None and compiled.score is not None and compiled.score.core == "tree-ensemble-t512"
+    assert compiled is not None and compiled.score is not None and compiled.score.core == "tree-ensemble"
 
     raw = simulated.simulate_scan(query, frame, scan_encoding, platform=config.resolve_platform("platforms/dau/dpv3"), build_dir=tmp_path)
 
