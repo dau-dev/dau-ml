@@ -1,6 +1,6 @@
 # Cores and tiles
 
-The `dau-ml` config group declares eight cores and seven tiles in
+The `dau-ml` config group declares six cores and seven tiles in
 `dau_ml/config/dau-ml/cores.yaml`. The package's `hydra.lernaplugins` entry
 point puts the group on the Hydra search path. Selecting it, with the
 override `+dau-ml=cores` or from a defaults list, composes each core into the
@@ -16,99 +16,64 @@ and [tile catalog](https://github.com/dau-dev/dau-core/blob/main/docs/src/refere
 
 ## Cores
 
-| Core                     | What it computes                                                                  |
-| ------------------------ | --------------------------------------------------------------------------------- |
-| `tree-ensemble`          | Margin of a loaded tree ensemble, 100 trees of depth 6, one wide row a cycle      |
-| `tree-ensemble-d4`       | The same, depth 4                                                                 |
-| `tree-ensemble-t512`     | The same, 512 trees of depth 6                                                    |
-| `tree-ensemble-baked`    | Margin of a tree ensemble rendered into the HDL, 100 trees of depth 6             |
-| `tree-ensemble-baked-d4` | The same, depth 4                                                                 |
-| `linear-score`           | Writes an exact weighted sum of up to four fields, plus a bias, into a field      |
-| `dot-product`            | Scores a wide row against up to 16 loaded weight vectors                          |
-| `row-tree-ensemble`      | Writes the margin of a loaded tree ensemble over a quad row's fields into a field |
+| Core                     | What it computes                                                                         |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| `tree-ensemble`          | Margin of a loaded tree ensemble of `TREES` trees of depth `DEPTH`, one wide row a cycle |
+| `tree-ensemble-baked`    | Margin of a tree ensemble rendered into the HDL, 100 trees of depth 6                    |
+| `tree-ensemble-baked-d4` | The same, depth 4                                                                        |
+| `linear-score`           | Writes an exact weighted sum of up to four fields, plus a bias, into a field             |
+| `dot-product`            | Scores a wide row against up to 16 loaded weight vectors                                 |
+| `row-tree-ensemble`      | Writes the margin of a loaded tree ensemble over a quad row's fields into a field        |
 
-The five tree-ensemble cores are generated: their HDL is rendered by
+The two baked tree-ensemble cores are generated: their HDL is rendered by
 `dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator` into
 `dau_ml/hdl/generated/` and is not checked in. Their `source_path()` raises
-`UnrenderedCoreError` until `render()` has written it. They share the golden
-`tree_ensemble_margins` and the bench `dau_tree_ensemble_tb`.
+`UnrenderedCoreError` until `render()` has written it. `tree-ensemble` is
+checked in. The three share the golden `tree_ensemble_margins` and the bench
+`dau_tree_ensemble_tb`.
 
 The row stages, `linear-score` and `row-tree-ensemble`, work on quad rows:
 four int32 fields in two 64-bit words, `w0 = {field1, field0}` and
 `w1 = {field3, field2}`. Every row in is a row out, with one field
 written. The wide cores, the tree ensembles and `dot-product`, take one
-512-bit row a beat, a key and a value followed by 28 unsigned 16-bit
-features in fields 2 to 15, and hand on a quad row in slot 0. Config ports
+512-bit row a beat, a key and a value followed by unsigned features from
+field 2 on (28 of 16 bits in fields 2 to 15, except where `tree-ensemble`'s
+parameters say otherwise), and hand on a quad row in slot 0. Config ports
 latch on a batch's first row. A memory-backed core, `tree-ensemble`,
-`tree-ensemble-d4`, `tree-ensemble-t512`, `dot-product` or
-`row-tree-ensemble`, takes its model in
-a batch with `cfg_load` set.
+`dot-product` or `row-tree-ensemble`, takes its model in a batch with
+`cfg_load` set.
 
 ### `tree-ensemble`
 
-Memory-backed tree-ensemble scorer over one 512-bit row a beat, one row a cycle: 100 full trees of depth 6 over 28 unsigned 16-bit features in fields 2 to 15, behind the row's key and value, with 18-bit signed leaves. It writes the margin, the exact sum of the leaves reached, into field `cfg_dst_field` of slot 0 and pads the other slots. A row whose margin is below the loaded threshold becomes a pad beat. The node and leaf memories and the threshold are written by a LOAD batch, so a retrained model of this shape or smaller, or a new threshold, is a reload.
+Memory-backed tree-ensemble scorer over one 512-bit row a beat, one row a cycle: `TREES` full trees of depth `DEPTH` over `FEATURES` unsigned `FEATURE_BITS`-bit features from field 2 on, behind the row's key and value, with `LEAF_BITS`-bit signed leaves. It writes the margin, the exact sum of the leaves reached, into field `cfg_dst_field` of slot 0 and pads the other slots. A row whose margin is below the loaded threshold becomes a pad beat. The node and leaf memories and the threshold are written by a LOAD batch, so a retrained model of this shape or smaller, or a new threshold, is a reload; an image of the wrong length is `ERR_LOAD`. The margin is complete `3*DEPTH + 1 + $clog2(TREES)` stages after a row enters, and the LOAD image is `1 + TREES * (2**(DEPTH+1) - 1)` entries, 16 a beat.
 
-| Field                   | Value                                                                           |
-| ----------------------- | ------------------------------------------------------------------------------- |
-| Module                  | `dau_tree_ensemble`                                                             |
-| Golden                  | `dau_ml.tree_ensemble:tree_ensemble_margins`                                    |
-| Bench                   | `dau_ml.tests.dau_tree_ensemble_tb`                                             |
-| Contract                | `wide-row-stream`                                                               |
-| Words per input record  | 8                                                                               |
-| Words per output record | 2                                                                               |
-| Declared ingest         | 1 row per cycle                                                                 |
-| Closes out on success   | no                                                                              |
-| LOAD image              | `tree-ensemble`                                                                 |
-| Generated               | yes, memory-backed: 100 trees of depth 6, 28 features of 16 bits, 18-bit leaves |
-| Resource points         | `xc7k325tffg900-2`, `xcvu9p-flgb2104-2-i`                                       |
+| Field                   | Value                                        |
+| ----------------------- | -------------------------------------------- |
+| Module                  | `dau_tree_ensemble`                          |
+| Golden                  | `dau_ml.tree_ensemble:tree_ensemble_margins` |
+| Bench                   | `dau_ml.tests.dau_tree_ensemble_tb`          |
+| Contract                | `wide-row-stream`                            |
+| Words per input record  | 8                                            |
+| Words per output record | 2                                            |
+| Declared ingest         | 1 row per cycle                              |
+| Closes out on success   | no                                           |
+| LOAD image              | `tree-ensemble`                              |
+| Resource points         | `xc7k325tffg900-2`, `xcvu9p-flgb2104-2-i`    |
 
-| Parameter | Default | Allowed |
-| --------- | ------- | ------- |
-| `SLOTS`   | 4       | 4       |
+| Parameter      | Default | Allowed   |
+| -------------- | ------- | --------- |
+| `TREES`        | 100     | 1 to 1024 |
+| `DEPTH`        | 6       | 1 to 8    |
+| `FEATURES`     | 28      | 1 to 448  |
+| `FEATURE_BITS` | 16      | 1 to 16   |
+| `LEAF_BITS`    | 18      | 2 to 32   |
+| `SLOTS`        | 4       | 4         |
 
-### `tree-ensemble-d4`
-
-The same as `tree-ensemble`, with trees of depth 4.
-
-| Field                   | Value                                                                           |
-| ----------------------- | ------------------------------------------------------------------------------- |
-| Module                  | `dau_tree_ensemble_d4`                                                          |
-| Golden                  | `dau_ml.tree_ensemble:tree_ensemble_margins`                                    |
-| Bench                   | `dau_ml.tests.dau_tree_ensemble_tb`                                             |
-| Contract                | `wide-row-stream`                                                               |
-| Words per input record  | 8                                                                               |
-| Words per output record | 2                                                                               |
-| Declared ingest         | 1 row per cycle                                                                 |
-| Closes out on success   | no                                                                              |
-| LOAD image              | `tree-ensemble`                                                                 |
-| Generated               | yes, memory-backed: 100 trees of depth 4, 28 features of 16 bits, 18-bit leaves |
-| Resource points         | `xc7k325tffg900-2`, `xcvu9p-flgb2104-2-i`                                       |
-
-| Parameter | Default | Allowed |
-| --------- | ------- | ------- |
-| `SLOTS`   | 4       | 4       |
-
-### `tree-ensemble-t512`
-
-The same as `tree-ensemble`, with 512 trees, for a model of more than 100 trees.
-
-| Field                   | Value                                                                           |
-| ----------------------- | ------------------------------------------------------------------------------- |
-| Module                  | `dau_tree_ensemble_t512`                                                        |
-| Golden                  | `dau_ml.tree_ensemble:tree_ensemble_margins`                                    |
-| Bench                   | `dau_ml.tests.dau_tree_ensemble_tb`                                             |
-| Contract                | `wide-row-stream`                                                               |
-| Words per input record  | 8                                                                               |
-| Words per output record | 2                                                                               |
-| Declared ingest         | 1 row per cycle                                                                 |
-| Closes out on success   | no                                                                              |
-| LOAD image              | `tree-ensemble`                                                                 |
-| Generated               | yes, memory-backed: 512 trees of depth 6, 28 features of 16 bits, 18-bit leaves |
-| Resource points         | `xcvu9p-flgb2104-2-i`                                                           |
-
-| Parameter | Default | Allowed |
-| --------- | ------- | ------- |
-| `SLOTS`   | 4       | 4       |
+The module also rejects a margin wider than its field,
+`LEAF_BITS + $clog2(TREES)` more than 32, and features past the row,
+`FEATURES * FEATURE_BITS` more than 448. The resource points cover 100 trees
+of depth 6 and of depth 4 and 512 trees of depth 6, all over 28 16-bit
+features with 18-bit leaves.
 
 ### `tree-ensemble-baked`
 
@@ -221,8 +186,8 @@ The values of each enum are the wire encoding of the port it describes.
 | `dau_ml.dot_product.DotOp`        | `dot-product` `cfg_op`             | `SCORE` 0, `ARGMAX` 1         |
 | `dau_ml.linear.RowStageErrorCode` | `linear-score` `status_error_code` | `OK` 0, `STREAM` 2, `RANGE` 4 |
 
-`dot-product` and `row-tree-ensemble` report a LOAD image of the wrong length
-as error code 3, and a result outside int32 as 4. `row-tree-ensemble` reports
+`tree-ensemble`, `dot-product` and `row-tree-ensemble` report a LOAD image of
+the wrong length as error code 3, and a result outside int32 as 4. `row-tree-ensemble` reports
 a torn row as 2.
 
 ## Tiles
@@ -234,7 +199,7 @@ literal in the query.
 
 ### `score`
 
-Scores each row with a tree ensemble trained on encoded columns, and keeps the rows whose margin reaches a threshold loaded with the model. The result is the integer margin, so a calibrated probability threshold is one compare on it.
+Scores each row with a tree ensemble trained on encoded columns, and keeps the rows whose margin reaches a threshold loaded with the model. The result is the integer margin, so a calibrated probability threshold is one compare on it. The core is built with the model's tree count, depth, feature count, feature width and leaf width or more.
 
 | Field     | Value           |
 | --------- | --------------- |

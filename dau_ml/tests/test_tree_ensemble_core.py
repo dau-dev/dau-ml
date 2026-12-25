@@ -1,5 +1,6 @@
-"""The tree-ensemble model, its golden, its LOAD image, the generator's
-refusals, the registered cores and their HDL against the golden."""
+"""The tree-ensemble model, its golden, its LOAD image, the baked generator's
+refusals, the registered cores and the baked HDL against the golden. The
+memory-backed core's bench runs at several shapes in test_benches."""
 
 from __future__ import annotations
 
@@ -10,7 +11,7 @@ import pytest
 from dau_core.cores import LoadImageKind
 from dau_core.registry import core, core_group, tile
 
-from dau_ml.tree_ensemble import NO_THRESHOLD, TreeEnsembleModel, TreeEnsembleShape, tree_ensemble_margins
+from dau_ml.tree_ensemble import FEATURE_FIELD, NO_THRESHOLD, TreeEnsembleModel, TreeEnsembleShape, tree_ensemble_margins
 from dau_ml.tree_ensemble_generator import TreeEnsembleCoreGenerator
 
 HDL = Path(__file__).parent.parent / "hdl"
@@ -111,53 +112,67 @@ def test_the_generator_refuses_rows_wider_than_a_beat_and_misplaced_models() -> 
         TreeEnsembleCoreGenerator(shape=TreeEnsembleShape(features=28, feature_bits=16), slots=2)
     with pytest.raises(ValueError, match="from field 3 do not fit"):
         TreeEnsembleCoreGenerator(shape=TreeEnsembleShape(features=28, feature_bits=16), slots=4, feature_field=3)
-    with pytest.raises(ValueError, match="baked core of its own shape"):
-        TreeEnsembleCoreGenerator(shape=SMALL, slots=1, model=_small_model())
-    with pytest.raises(ValueError, match="baked core of its own shape"):
-        TreeEnsembleCoreGenerator(shape=SMALL.replace(trees=3), slots=1, memory_backed=False, model=_small_model())
+    with pytest.raises(ValueError, match="core of its own shape"):
+        TreeEnsembleCoreGenerator(shape=SMALL.replace(trees=3), slots=1, model=_small_model())
 
 
-def test_a_baked_core_renders_its_model_and_a_memory_core_a_load_port() -> None:
-    baked = TreeEnsembleCoreGenerator(shape=SMALL, slots=1, memory_backed=False, model=_small_model()).render().text
+def test_a_baked_core_renders_its_model_and_takes_its_threshold_on_a_port() -> None:
+    baked = TreeEnsembleCoreGenerator(shape=SMALL, slots=1, model=_small_model()).render().text
     assert "cfg_load" not in baked and "cfg_threshold" in baked
     assert "THR_1 [TREES][2] = '{'{3, 9}, '{8, 8}}" in baked.replace("4'h", "")
-    memory = TreeEnsembleCoreGenerator(shape=SMALL, slots=1).render().text
-    # the margin threshold arrives in the image, so the port is gone
-    assert "cfg_load" in memory and "THR_" not in memory and "cfg_threshold" not in memory
 
 
-def test_a_baked_level_is_one_stage_and_a_memory_level_three() -> None:
-    baked = TreeEnsembleCoreGenerator(shape=SMALL, slots=1, memory_backed=False)
-    memory = TreeEnsembleCoreGenerator(shape=SMALL, slots=1)
+def test_a_baked_level_is_one_stage() -> None:
     # the leaves, then one stage per adder level (two trees: one)
-    assert baked.latency == SMALL.depth + 2
-    assert memory.latency == 3 * SMALL.depth + 2
+    assert TreeEnsembleCoreGenerator(shape=SMALL, slots=1).latency == SMALL.depth + 2
 
 
-@pytest.mark.parametrize(
-    ("name", "trees", "depth", "memory_backed"),
-    [
-        ("tree-ensemble", 100, 6, True),
-        ("tree-ensemble-d4", 100, 4, True),
-        ("tree-ensemble-t512", 512, 6, True),
-        ("tree-ensemble-baked", 100, 6, False),
-        ("tree-ensemble-baked-d4", 100, 4, False),
-    ],
-)
-def test_the_registered_points(name: str, trees: int, depth: int, memory_backed: bool) -> None:
+def test_the_memory_backed_core_is_one_module_sized_by_its_parameters() -> None:
+    """Checked in, not generated; its parameters are the shape, defaulting to
+    100 trees of depth 6 over 28 16-bit features with 18-bit leaves, and the
+    declared bounds are the module's own."""
+    definition = core("tree-ensemble")
+    assert definition.generator is None
+    assert definition.source_path() == HDL / "dau_tree_ensemble.sv"
+    assert definition.load_image is LoadImageKind.TREE_ENSEMBLE
+    assert definition.record_words == 8 and definition.output_record_words == 2
+    declared = definition.parameters
+    assert {name: spec.default for name, spec in declared.items()} == {
+        "TREES": 100,
+        "DEPTH": 6,
+        "FEATURES": 28,
+        "FEATURE_BITS": 16,
+        "LEAF_BITS": 18,
+        "SLOTS": 4,
+    }
+    assert (
+        TreeEnsembleShape(**{name.lower(): declared[name].default for name in ("TREES", "DEPTH", "FEATURES", "FEATURE_BITS", "LEAF_BITS")})
+        == TreeEnsembleShape()
+    )
+    bounds = {name: (spec.minimum, spec.maximum) for name, spec in declared.items() if name != "SLOTS"}
+    assert bounds == {"TREES": (1, 1024), "DEPTH": (1, 8), "FEATURES": (1, 448), "FEATURE_BITS": (1, 16), "LEAF_BITS": (2, 32)}
+    assert declared["SLOTS"].choices == (4,)
+    # each measured point gives all six parameters
+    assert definition.resources is not None
+    assert {(p.params["TREES"], p.params["DEPTH"]) for p in definition.resources} == {(100, 6), (100, 4), (512, 6)}
+    # the module reads its features from the field hosts pack them at
+    assert f"localparam int FOFF = {32 * FEATURE_FIELD};" in definition.source_path().read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(("name", "depth"), [("tree-ensemble-baked", 6), ("tree-ensemble-baked-d4", 4)])
+def test_the_registered_baked_points(name: str, depth: int) -> None:
     definition = core(name)
     generator = definition.generator
     assert isinstance(generator, TreeEnsembleCoreGenerator)
-    assert generator.shape == TreeEnsembleShape(trees=trees, depth=depth, features=28, feature_bits=16, leaf_bits=18)
-    assert generator.memory_backed is memory_backed
+    assert generator.shape == TreeEnsembleShape(trees=100, depth=depth, features=28, feature_bits=16, leaf_bits=18)
     assert generator.feature_field == 2
     assert generator.module == definition.module
-    assert definition.load_image is (LoadImageKind.TREE_ENSEMBLE if memory_backed else None)
+    assert definition.load_image is None
     assert definition.record_words == 2 * generator.slots
     assert definition.output_record_words == 2
 
 
-@pytest.mark.parametrize("name", ["tree-ensemble", "tree-ensemble-d4", "tree-ensemble-t512", "tree-ensemble-baked", "tree-ensemble-baked-d4"])
+@pytest.mark.parametrize("name", ["tree-ensemble-baked", "tree-ensemble-baked-d4"])
 def test_a_registered_core_renders_into_this_package(name: str) -> None:
     definition = core(name)
     assert core_group(name) == "dau-ml"
@@ -167,21 +182,22 @@ def test_a_registered_core_renders_into_this_package(name: str) -> None:
     assert definition.source_path().read_text(encoding="utf-8") == definition.generator.render().text
 
 
-def test_the_score_tile_runs_on_the_memory_backed_core() -> None:
+def test_the_score_tile_runs_on_the_memory_backed_core_sized_to_the_model() -> None:
     declared = tile("score")
     assert [used.core for used in declared.cores] == ["tree-ensemble"]
+    (used,) = declared.cores
+    assert set(used.parameters()) == set(core("tree-ensemble").parameters) - {"SLOTS"}
 
 
 @pytest.mark.skipif(which("verilator") is None, reason="verilator not found")
-@pytest.mark.parametrize("memory_backed", [True, False])
 @pytest.mark.parametrize(
     ("trees", "depth", "features", "feature_bits", "slots", "feature_field"),
     [(5, 3, 6, 8, 1, 1), (4, 2, 28, 16, 4, 2)],
 )
-def test_tree_ensemble_runs_real_cocotb_against_systemverilog(
-    tmp_path: Path, monkeypatch, memory_backed: bool, trees: int, depth: int, features: int, feature_bits: int, slots: int, feature_field: int
+def test_baked_tree_ensemble_runs_real_cocotb_against_systemverilog(
+    tmp_path: Path, monkeypatch, trees: int, depth: int, features: int, feature_bits: int, slots: int, feature_field: int
 ) -> None:
-    """Small shapes of both variants against the golden: an odd tree count
+    """Small baked shapes against the golden: an odd tree count
     (the adder tree's carried operand) on a 128-bit beat, its features inside
     the quad row, and the 28 16-bit features behind a key and a value that
     fill a 512-bit row."""
@@ -189,7 +205,7 @@ def test_tree_ensemble_runs_real_cocotb_against_systemverilog(
     from dau_core.tests.test_hdl_cocotb import VERILATOR_BUILD_ARGS
 
     shape = TreeEnsembleShape(trees=trees, depth=depth, features=features, feature_bits=feature_bits, leaf_bits=10)
-    generator = TreeEnsembleCoreGenerator(shape=shape, memory_backed=memory_backed, slots=slots, feature_field=feature_field, seed=depth)
+    generator = TreeEnsembleCoreGenerator(shape=shape, slots=slots, feature_field=feature_field, seed=depth)
     monkeypatch.setenv("DAU_TREE_ENSEMBLE_GENERATOR", generator.model_dump_json())
     source = generator.render().write(tmp_path / "rendered")
     cocotb.run_cocotb_testbench(

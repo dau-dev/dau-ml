@@ -28,6 +28,7 @@ from collections.abc import Sequence
 from dau_core.models import CheckedModel
 
 __all__ = (
+    "FEATURE_FIELD",
     "LOAD_ENTRY_BITS",
     "NO_THRESHOLD",
     "TreeEnsembleModel",
@@ -41,6 +42,9 @@ LOAD_ENTRY_BITS = 32
 #: The smallest margin threshold: every margin fits 32 signed bits, so a
 #: core loaded with it keeps every row.
 NO_THRESHOLD = -(1 << (LOAD_ENTRY_BITS - 1))
+#: The 32-bit field of a beat the tree-ensemble core reads its first feature
+#: from, behind the row's key and value (``FOFF`` in dau_tree_ensemble.sv).
+FEATURE_FIELD = 2
 
 
 class TreeEnsembleShape(CheckedModel):

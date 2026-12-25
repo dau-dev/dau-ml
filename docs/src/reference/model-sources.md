@@ -77,17 +77,19 @@ deeper than 8 levels (the message names `max_depth`, `num_leaves` for
 LightGBM, or `max_samples` for an isolation forest), more than 1024 trees,
 or a margin of more than 32 bits. A random forest's trees have no depth
 limit unless `max_depth` is set. An isolation forest's trees are
-`ceil(log2(max_samples))` deep, so `max_samples` of 64 or less fits the
-depth-6 cores and the default of 256 does not.
+`ceil(log2(max_samples))` deep, so the default `max_samples` of 256 gives
+trees of depth 8.
 
-The declared cores are smaller than that. `tree-ensemble` takes up to 100
-trees of depth 6, `tree-ensemble-d4` up to 100 of depth 4 and
-`tree-ensemble-t512` up to 512 of depth 6, all over 28 features with 18-bit
-leaves. A model larger than all of them in any of those dimensions still
-scores on the CPU, and dau-polars reports which dimension kept it off the
-card. A regressor with a target of large magnitude needs a smaller
-`frac_bits` for its leaves to fit 18 bits, and so does an isolation forest,
-whose path lengths fit at `frac_bits=12`. A random forest's leaves are at
+The `tree-ensemble` core is built at a model's shape within the same limits:
+its `TREES`, `DEPTH`, `FEATURES`, `FEATURE_BITS` and `LEAF_BITS` parameters
+take 1 to 1024 trees of depth 1 to 8 over features that fit the row after
+its key and value (`FEATURES * FEATURE_BITS` at most 448), with leaves of
+`LEAF_BITS` bits and the margin in 32. Its defaults are 100 trees of depth 6
+over 28 16-bit features with 18-bit leaves. Whether a core of a given shape
+fits a device is a question for its resource points. A regressor with a
+target of large magnitude needs a smaller `frac_bits` for its leaves to fit
+the default 18 bits, and so does an isolation forest, whose path lengths fit
+at `frac_bits=12`. A random forest's leaves are at
 most 1 and fit at the default of 16.
 
 ## Quantization bound

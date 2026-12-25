@@ -1,5 +1,5 @@
-"""The cocotb benches of the multiply-accumulate cores and the row tree
-ensemble against their goldens, on Verilator."""
+"""The cocotb benches of the multiply-accumulate cores and the tree
+ensembles against their goldens, on Verilator."""
 
 from __future__ import annotations
 
@@ -8,6 +8,8 @@ from pathlib import Path
 import pytest
 from dau_core.registry import core
 from dau_sim.integrations.verilator import find_verilator
+
+from dau_ml.tree_ensemble import TreeEnsembleShape
 
 pytestmark = pytest.mark.skipif(find_verilator() is None, reason="verilator not found")
 
@@ -47,3 +49,19 @@ def test_row_tree_ensemble(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tree
     monkeypatch.setenv("DAU_ROW_TREE_TREES", str(trees))
     monkeypatch.setenv("DAU_ROW_TREE_DEPTH", str(depth))
     _core(tmp_path, "row-tree-ensemble", {"TREES": trees, "DEPTH": depth})
+
+
+@pytest.mark.parametrize(
+    ("trees", "depth", "features", "feature_bits", "leaf_bits"),
+    [(100, 6, 28, 16, 18), (100, 4, 28, 16, 18), (16, 3, 8, 16, 18), (200, 5, 28, 16, 18), (3, 2, 5, 7, 10)],
+)
+def test_tree_ensemble(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, trees: int, depth: int, features: int, feature_bits: int, leaf_bits: int
+) -> None:
+    """Two shapes with measured resources, two without (16 trees of depth 3
+    over 8 features, 200 of depth 5) and an odd tree count over narrow
+    features and leaves. Each run also loads a model smaller than the core
+    in every dimension."""
+    shape = TreeEnsembleShape(trees=trees, depth=depth, features=features, feature_bits=feature_bits, leaf_bits=leaf_bits)
+    monkeypatch.setenv("DAU_TREE_ENSEMBLE_SHAPE", shape.model_dump_json())
+    _core(tmp_path, "tree-ensemble", {"TREES": trees, "DEPTH": depth, "FEATURES": features, "FEATURE_BITS": feature_bits, "LEAF_BITS": leaf_bits})
