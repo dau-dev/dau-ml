@@ -40,8 +40,8 @@ python -m pytest dau_ml/tests/test_benches.py -q -k dot_product
 A runner looks the core up in the registry, compiles its `source_path()` with
 Verilator, and runs the cocotb module named by its `bench` field. A runner
 parametrized over a module parameter runs once per value, so `dot_product`
-runs at 1, 3 and 8 lanes and `tree_ensemble` at six shapes, among them 512
-trees of depth 6 and 16 trees of depth 3 over 8 features.
+runs at 1, 3 and 8 lanes and `tree_ensemble` at five shapes, among them 200
+trees of depth 5 and 16 trees of depth 3 over 8 features.
 
 To see why a test skipped, add `-rs`:
 
