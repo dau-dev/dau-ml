@@ -460,8 +460,8 @@ converter accepts and the shapes the cores take.</p>
 <h2>Train on encoded columns and convert<a class="headerlink" href="#train-on-encoded-columns-and-convert" title="Link to this heading">¶</a></h2>
 <p>Encode the float columns with <code class="docutils literal notranslate"><span class="pre">FeatureEncoding</span></code>, train on the encoded
 integers, and pass the fitted model to <code class="docutils literal notranslate"><span class="pre">from_lightgbm</span></code> or <code class="docutils literal notranslate"><span class="pre">from_sklearn</span></code>.
-Keep the depth at 6 or less and the tree count at 512 or less if the model
-is to run on a card. <code class="docutils literal notranslate"><span class="pre">feature_bits</span></code> must match the encoding.</p>
+Keep the depth at 8 or less and the tree count at 1024 or less, the bounds
+of the <code class="docutils literal notranslate"><span class="pre">tree-ensemble</span></code> core’s parameters, if the model is to run on a card. <code class="docutils literal notranslate"><span class="pre">feature_bits</span></code> must match the encoding.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">lightgbm</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">lgb</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>

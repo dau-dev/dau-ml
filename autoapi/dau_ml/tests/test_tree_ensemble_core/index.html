@@ -468,22 +468,25 @@
     <a href="#dau_ml.tests.test_tree_ensemble_core.test_the_generator_refuses_rows_wider_than_a_beat_and_misplaced_models">test_the_generator_refuses_rows_wider_than_a_beat_and_misplaced_models()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_ml.tests.test_tree_ensemble_core.test_a_baked_core_renders_its_model_and_a_memory_core_a_load_port">test_a_baked_core_renders_its_model_and_a_memory_core_a_load_port()</a>
+    <a href="#dau_ml.tests.test_tree_ensemble_core.test_a_baked_core_renders_its_model_and_takes_its_threshold_on_a_port">test_a_baked_core_renders_its_model_and_takes_its_threshold_on_a_port()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_ml.tests.test_tree_ensemble_core.test_a_baked_level_is_one_stage_and_a_memory_level_three">test_a_baked_level_is_one_stage_and_a_memory_level_three()</a>
+    <a href="#dau_ml.tests.test_tree_ensemble_core.test_a_baked_level_is_one_stage">test_a_baked_level_is_one_stage()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_ml.tests.test_tree_ensemble_core.test_the_registered_points">test_the_registered_points()</a>
+    <a href="#dau_ml.tests.test_tree_ensemble_core.test_the_memory_backed_core_is_one_module_sized_by_its_parameters">test_the_memory_backed_core_is_one_module_sized_by_its_parameters()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.tests.test_tree_ensemble_core.test_the_registered_baked_points">test_the_registered_baked_points()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.tests.test_tree_ensemble_core.test_a_registered_core_renders_into_this_package">test_a_registered_core_renders_into_this_package()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_ml.tests.test_tree_ensemble_core.test_the_score_tile_runs_on_the_memory_backed_core">test_the_score_tile_runs_on_the_memory_backed_core()</a>
+    <a href="#dau_ml.tests.test_tree_ensemble_core.test_the_score_tile_runs_on_the_memory_backed_core_sized_to_the_model">test_the_score_tile_runs_on_the_memory_backed_core_sized_to_the_model()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_ml.tests.test_tree_ensemble_core.test_tree_ensemble_runs_real_cocotb_against_systemverilog">test_tree_ensemble_runs_real_cocotb_against_systemverilog()</a>
+    <a href="#dau_ml.tests.test_tree_ensemble_core.test_baked_tree_ensemble_runs_real_cocotb_against_systemverilog">test_baked_tree_ensemble_runs_real_cocotb_against_systemverilog()</a>
   </li>
 </ul>
 </div>
@@ -511,8 +514,9 @@
       <div class="fd-prose">
   <section id="module-dau_ml.tests.test_tree_ensemble_core">
 <span id="dau-ml-tests-test-tree-ensemble-core"></span><h1>dau_ml.tests.test_tree_ensemble_core<a class="headerlink" href="#module-dau_ml.tests.test_tree_ensemble_core" title="Link to this heading">¶</a></h1>
-<p>The tree-ensemble model, its golden, its LOAD image, the generator’s
-refusals, the registered cores and their HDL against the golden.</p>
+<p>The tree-ensemble model, its golden, its LOAD image, the baked generator’s
+refusals, the registered cores and the baked HDL against the golden. The
+memory-backed core’s bench runs at several shapes in test_benches.</p>
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
@@ -560,23 +564,26 @@ refusals, the registered cores and their HDL against the golden.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.tests.test_tree_ensemble_core.test_the_generator_refuses_rows_wider_than_a_beat_and_misplaced_models" title="dau_ml.tests.test_tree_ensemble_core.test_the_generator_refuses_rows_wider_than_a_beat_and_misplaced_models"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_generator_refuses_rows_wider_than_a_beat_and_misplaced_models</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.tests.test_tree_ensemble_core.test_a_baked_core_renders_its_model_and_a_memory_core_a_load_port" title="dau_ml.tests.test_tree_ensemble_core.test_a_baked_core_renders_its_model_and_a_memory_core_a_load_port"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_baked_core_renders_its_model_and_a_memory_core_a_load_port</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.tests.test_tree_ensemble_core.test_a_baked_core_renders_its_model_and_takes_its_threshold_on_a_port" title="dau_ml.tests.test_tree_ensemble_core.test_a_baked_core_renders_its_model_and_takes_its_threshold_on_a_port"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_baked_core_renders_its_model_and_takes_its_threshold_on_a_port</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.tests.test_tree_ensemble_core.test_a_baked_level_is_one_stage_and_a_memory_level_three" title="dau_ml.tests.test_tree_ensemble_core.test_a_baked_level_is_one_stage_and_a_memory_level_three"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_baked_level_is_one_stage_and_a_memory_level_three</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.tests.test_tree_ensemble_core.test_a_baked_level_is_one_stage" title="dau_ml.tests.test_tree_ensemble_core.test_a_baked_level_is_one_stage"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_baked_level_is_one_stage</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.tests.test_tree_ensemble_core.test_the_registered_points" title="dau_ml.tests.test_tree_ensemble_core.test_the_registered_points"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_registered_points</span></code></a>(name, trees, depth, ...) → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.tests.test_tree_ensemble_core.test_the_memory_backed_core_is_one_module_sized_by_its_parameters" title="dau_ml.tests.test_tree_ensemble_core.test_the_memory_backed_core_is_one_module_sized_by_its_parameters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_memory_backed_core_is_one_module_sized_by_its_parameters</span></code></a>() → None</p></td>
+<td><p>Checked in, not generated; its parameters are the shape, defaulting to</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.tests.test_tree_ensemble_core.test_the_registered_baked_points" title="dau_ml.tests.test_tree_ensemble_core.test_the_registered_baked_points"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_registered_baked_points</span></code></a>(name, depth) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.tests.test_tree_ensemble_core.test_a_registered_core_renders_into_this_package" title="dau_ml.tests.test_tree_ensemble_core.test_a_registered_core_renders_into_this_package"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_registered_core_renders_into_this_package</span></code></a>(name) → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.tests.test_tree_ensemble_core.test_a_registered_core_renders_into_this_package" title="dau_ml.tests.test_tree_ensemble_core.test_a_registered_core_renders_into_this_package"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_registered_core_renders_into_this_package</span></code></a>(name) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.tests.test_tree_ensemble_core.test_the_score_tile_runs_on_the_memory_backed_core" title="dau_ml.tests.test_tree_ensemble_core.test_the_score_tile_runs_on_the_memory_backed_core"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_score_tile_runs_on_the_memory_backed_core</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.tests.test_tree_ensemble_core.test_the_score_tile_runs_on_the_memory_backed_core_sized_to_the_model" title="dau_ml.tests.test_tree_ensemble_core.test_the_score_tile_runs_on_the_memory_backed_core_sized_to_the_model"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_score_tile_runs_on_the_memory_backed_core_sized_to_the_model</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.tests.test_tree_ensemble_core.test_tree_ensemble_runs_real_cocotb_against_systemverilog" title="dau_ml.tests.test_tree_ensemble_core.test_tree_ensemble_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_tree_ensemble_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
-<td><p>Small shapes of both variants against the golden: an odd tree count</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.tests.test_tree_ensemble_core.test_baked_tree_ensemble_runs_real_cocotb_against_systemverilog" title="dau_ml.tests.test_tree_ensemble_core.test_baked_tree_ensemble_runs_real_cocotb_against_systemverilog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_baked_tree_ensemble_runs_real_cocotb_against_systemverilog</span></code></a>(...) → None</p></td>
+<td><p>Small baked shapes against the golden: an odd tree count</p></td>
 </tr>
 </tbody>
 </table>
@@ -644,18 +651,26 @@ refusals, the registered cores and their HDL against the golden.</p>
 <dd></dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="dau_ml.tests.test_tree_ensemble_core.test_a_baked_core_renders_its_model_and_a_memory_core_a_load_port">
-<span class="sig-prename descclassname"><span class="pre">dau_ml.tests.test_tree_ensemble_core.</span></span><span class="sig-name descname"><span class="pre">test_a_baked_core_renders_its_model_and_a_memory_core_a_load_port</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_ml.tests.test_tree_ensemble_core.test_a_baked_core_renders_its_model_and_a_memory_core_a_load_port" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="dau_ml.tests.test_tree_ensemble_core.test_a_baked_core_renders_its_model_and_takes_its_threshold_on_a_port">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.tests.test_tree_ensemble_core.</span></span><span class="sig-name descname"><span class="pre">test_a_baked_core_renders_its_model_and_takes_its_threshold_on_a_port</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_ml.tests.test_tree_ensemble_core.test_a_baked_core_renders_its_model_and_takes_its_threshold_on_a_port" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="dau_ml.tests.test_tree_ensemble_core.test_a_baked_level_is_one_stage_and_a_memory_level_three">
-<span class="sig-prename descclassname"><span class="pre">dau_ml.tests.test_tree_ensemble_core.</span></span><span class="sig-name descname"><span class="pre">test_a_baked_level_is_one_stage_and_a_memory_level_three</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_ml.tests.test_tree_ensemble_core.test_a_baked_level_is_one_stage_and_a_memory_level_three" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="dau_ml.tests.test_tree_ensemble_core.test_a_baked_level_is_one_stage">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.tests.test_tree_ensemble_core.</span></span><span class="sig-name descname"><span class="pre">test_a_baked_level_is_one_stage</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_ml.tests.test_tree_ensemble_core.test_a_baked_level_is_one_stage" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="dau_ml.tests.test_tree_ensemble_core.test_the_registered_points">
-<span class="sig-prename descclassname"><span class="pre">dau_ml.tests.test_tree_ensemble_core.</span></span><span class="sig-name descname"><span class="pre">test_the_registered_points</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trees</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">memory_backed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_ml.tests.test_tree_ensemble_core.test_the_registered_points" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="dau_ml.tests.test_tree_ensemble_core.test_the_memory_backed_core_is_one_module_sized_by_its_parameters">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.tests.test_tree_ensemble_core.</span></span><span class="sig-name descname"><span class="pre">test_the_memory_backed_core_is_one_module_sized_by_its_parameters</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_ml.tests.test_tree_ensemble_core.test_the_memory_backed_core_is_one_module_sized_by_its_parameters" title="Link to this definition">¶</a></dt>
+<dd><p>Checked in, not generated; its parameters are the shape, defaulting to
+100 trees of depth 6 over 28 16-bit features with 18-bit leaves, and the
+declared bounds are the module’s own.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_ml.tests.test_tree_ensemble_core.test_the_registered_baked_points">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.tests.test_tree_ensemble_core.</span></span><span class="sig-name descname"><span class="pre">test_the_registered_baked_points</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_ml.tests.test_tree_ensemble_core.test_the_registered_baked_points" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
@@ -664,14 +679,14 @@ refusals, the registered cores and their HDL against the golden.</p>
 <dd></dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="dau_ml.tests.test_tree_ensemble_core.test_the_score_tile_runs_on_the_memory_backed_core">
-<span class="sig-prename descclassname"><span class="pre">dau_ml.tests.test_tree_ensemble_core.</span></span><span class="sig-name descname"><span class="pre">test_the_score_tile_runs_on_the_memory_backed_core</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_ml.tests.test_tree_ensemble_core.test_the_score_tile_runs_on_the_memory_backed_core" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="dau_ml.tests.test_tree_ensemble_core.test_the_score_tile_runs_on_the_memory_backed_core_sized_to_the_model">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.tests.test_tree_ensemble_core.</span></span><span class="sig-name descname"><span class="pre">test_the_score_tile_runs_on_the_memory_backed_core_sized_to_the_model</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_ml.tests.test_tree_ensemble_core.test_the_score_tile_runs_on_the_memory_backed_core_sized_to_the_model" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="dau_ml.tests.test_tree_ensemble_core.test_tree_ensemble_runs_real_cocotb_against_systemverilog">
-<span class="sig-prename descclassname"><span class="pre">dau_ml.tests.test_tree_ensemble_core.</span></span><span class="sig-name descname"><span class="pre">test_tree_ensemble_runs_real_cocotb_against_systemverilog</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">monkeypatch</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">memory_backed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trees</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">features</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">feature_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">slots</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">feature_field</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_ml.tests.test_tree_ensemble_core.test_tree_ensemble_runs_real_cocotb_against_systemverilog" title="Link to this definition">¶</a></dt>
-<dd><p>Small shapes of both variants against the golden: an odd tree count
+<dt class="sig sig-object py" id="dau_ml.tests.test_tree_ensemble_core.test_baked_tree_ensemble_runs_real_cocotb_against_systemverilog">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.tests.test_tree_ensemble_core.</span></span><span class="sig-name descname"><span class="pre">test_baked_tree_ensemble_runs_real_cocotb_against_systemverilog</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">monkeypatch</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trees</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">features</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">feature_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">slots</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">feature_field</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_ml.tests.test_tree_ensemble_core.test_baked_tree_ensemble_runs_real_cocotb_against_systemverilog" title="Link to this definition">¶</a></dt>
+<dd><p>Small baked shapes against the golden: an odd tree count
 (the adder tree’s carried operand) on a 128-bit beat, its features inside
 the quad row, and the 28 16-bit features behind a key and a value that
 fill a 512-bit row.</p>
@@ -759,22 +774,25 @@ fill a 512-bit row.</p>
     <a href="#dau_ml.tests.test_tree_ensemble_core.test_the_generator_refuses_rows_wider_than_a_beat_and_misplaced_models">test_the_generator_refuses_rows_wider_than_a_beat_and_misplaced_models()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_ml.tests.test_tree_ensemble_core.test_a_baked_core_renders_its_model_and_a_memory_core_a_load_port">test_a_baked_core_renders_its_model_and_a_memory_core_a_load_port()</a>
+    <a href="#dau_ml.tests.test_tree_ensemble_core.test_a_baked_core_renders_its_model_and_takes_its_threshold_on_a_port">test_a_baked_core_renders_its_model_and_takes_its_threshold_on_a_port()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_ml.tests.test_tree_ensemble_core.test_a_baked_level_is_one_stage_and_a_memory_level_three">test_a_baked_level_is_one_stage_and_a_memory_level_three()</a>
+    <a href="#dau_ml.tests.test_tree_ensemble_core.test_a_baked_level_is_one_stage">test_a_baked_level_is_one_stage()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_ml.tests.test_tree_ensemble_core.test_the_registered_points">test_the_registered_points()</a>
+    <a href="#dau_ml.tests.test_tree_ensemble_core.test_the_memory_backed_core_is_one_module_sized_by_its_parameters">test_the_memory_backed_core_is_one_module_sized_by_its_parameters()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.tests.test_tree_ensemble_core.test_the_registered_baked_points">test_the_registered_baked_points()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.tests.test_tree_ensemble_core.test_a_registered_core_renders_into_this_package">test_a_registered_core_renders_into_this_package()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_ml.tests.test_tree_ensemble_core.test_the_score_tile_runs_on_the_memory_backed_core">test_the_score_tile_runs_on_the_memory_backed_core()</a>
+    <a href="#dau_ml.tests.test_tree_ensemble_core.test_the_score_tile_runs_on_the_memory_backed_core_sized_to_the_model">test_the_score_tile_runs_on_the_memory_backed_core_sized_to_the_model()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_ml.tests.test_tree_ensemble_core.test_tree_ensemble_runs_real_cocotb_against_systemverilog">test_tree_ensemble_runs_real_cocotb_against_systemverilog()</a>
+    <a href="#dau_ml.tests.test_tree_ensemble_core.test_baked_tree_ensemble_runs_real_cocotb_against_systemverilog">test_baked_tree_ensemble_runs_real_cocotb_against_systemverilog()</a>
   </li>
 </ul>
 

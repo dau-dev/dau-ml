@@ -491,7 +491,7 @@ the registry refuses a name declared by more than one composed group with a
 generator interface and its benches. CI installs dau-core from its <code class="docutils literal notranslate"><span class="pre">main</span></code>
 branch for pull requests, so a change in dau-core that breaks a core here
 shows up in this repository’s CI instead of at release.</p></li>
-<li><p><strong>A render step.</strong> The generated cores have no source until it is rendered
+<li><p><strong>A render step.</strong> The baked tree-ensemble cores have no source until it is rendered
 into <code class="docutils literal notranslate"><span class="pre">dau_ml/hdl/generated/</span></code>. Reading a source before then raises
 <code class="docutils literal notranslate"><span class="pre">UnrenderedCoreError</span></code>, which is the intended behavior, so the test session
 renders them once at start.</p></li>

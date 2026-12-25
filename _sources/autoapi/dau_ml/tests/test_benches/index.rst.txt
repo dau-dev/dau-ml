@@ -5,8 +5,8 @@ dau_ml.tests.test_benches
 
 .. autoapi-nested-parse::
 
-   The cocotb benches of the multiply-accumulate cores and the row tree
-   ensemble against their goldens, on Verilator.
+   The cocotb benches of the multiply-accumulate cores and the tree
+   ensembles against their goldens, on Verilator.
 
 
 
@@ -27,6 +27,7 @@ Functions
    dau_ml.tests.test_benches.test_linear_score
    dau_ml.tests.test_benches.test_dot_product
    dau_ml.tests.test_benches.test_row_tree_ensemble
+   dau_ml.tests.test_benches.test_tree_ensemble
 
 
 Module Contents
@@ -47,5 +48,13 @@ Module Contents
 
    One root and no adder tree, an odd tree count with a padded adder
    slot, and a power of two.
+
+
+.. py:function:: test_tree_ensemble(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, trees: int, depth: int, features: int, feature_bits: int, leaf_bits: int) -> None
+
+   Two shapes with measured resources, two without (16 trees of depth 3
+   over 8 features, 200 of depth 5) and an odd tree count over narrow
+   features and leaves. Each run also loads a model smaller than the core
+   in every dimension.
 
 

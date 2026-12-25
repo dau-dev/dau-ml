@@ -5,8 +5,9 @@ dau_ml.tests.test_tree_ensemble_core
 
 .. autoapi-nested-parse::
 
-   The tree-ensemble model, its golden, its LOAD image, the generator's
-   refusals, the registered cores and their HDL against the golden.
+   The tree-ensemble model, its golden, its LOAD image, the baked generator's
+   refusals, the registered cores and the baked HDL against the golden. The
+   memory-backed core's bench runs at several shapes in test_benches.
 
 
 
@@ -34,12 +35,13 @@ Functions
    dau_ml.tests.test_tree_ensemble_core.test_a_random_model_is_a_function_of_its_seed
    dau_ml.tests.test_tree_ensemble_core.test_a_padded_model_scores_every_row_the_same
    dau_ml.tests.test_tree_ensemble_core.test_the_generator_refuses_rows_wider_than_a_beat_and_misplaced_models
-   dau_ml.tests.test_tree_ensemble_core.test_a_baked_core_renders_its_model_and_a_memory_core_a_load_port
-   dau_ml.tests.test_tree_ensemble_core.test_a_baked_level_is_one_stage_and_a_memory_level_three
-   dau_ml.tests.test_tree_ensemble_core.test_the_registered_points
+   dau_ml.tests.test_tree_ensemble_core.test_a_baked_core_renders_its_model_and_takes_its_threshold_on_a_port
+   dau_ml.tests.test_tree_ensemble_core.test_a_baked_level_is_one_stage
+   dau_ml.tests.test_tree_ensemble_core.test_the_memory_backed_core_is_one_module_sized_by_its_parameters
+   dau_ml.tests.test_tree_ensemble_core.test_the_registered_baked_points
    dau_ml.tests.test_tree_ensemble_core.test_a_registered_core_renders_into_this_package
-   dau_ml.tests.test_tree_ensemble_core.test_the_score_tile_runs_on_the_memory_backed_core
-   dau_ml.tests.test_tree_ensemble_core.test_tree_ensemble_runs_real_cocotb_against_systemverilog
+   dau_ml.tests.test_tree_ensemble_core.test_the_score_tile_runs_on_the_memory_backed_core_sized_to_the_model
+   dau_ml.tests.test_tree_ensemble_core.test_baked_tree_ensemble_runs_real_cocotb_against_systemverilog
 
 
 Module Contents
@@ -69,19 +71,26 @@ Module Contents
 
 .. py:function:: test_the_generator_refuses_rows_wider_than_a_beat_and_misplaced_models() -> None
 
-.. py:function:: test_a_baked_core_renders_its_model_and_a_memory_core_a_load_port() -> None
+.. py:function:: test_a_baked_core_renders_its_model_and_takes_its_threshold_on_a_port() -> None
 
-.. py:function:: test_a_baked_level_is_one_stage_and_a_memory_level_three() -> None
+.. py:function:: test_a_baked_level_is_one_stage() -> None
 
-.. py:function:: test_the_registered_points(name: str, trees: int, depth: int, memory_backed: bool) -> None
+.. py:function:: test_the_memory_backed_core_is_one_module_sized_by_its_parameters() -> None
+
+   Checked in, not generated; its parameters are the shape, defaulting to
+   100 trees of depth 6 over 28 16-bit features with 18-bit leaves, and the
+   declared bounds are the module's own.
+
+
+.. py:function:: test_the_registered_baked_points(name: str, depth: int) -> None
 
 .. py:function:: test_a_registered_core_renders_into_this_package(name: str) -> None
 
-.. py:function:: test_the_score_tile_runs_on_the_memory_backed_core() -> None
+.. py:function:: test_the_score_tile_runs_on_the_memory_backed_core_sized_to_the_model() -> None
 
-.. py:function:: test_tree_ensemble_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path, monkeypatch, memory_backed: bool, trees: int, depth: int, features: int, feature_bits: int, slots: int, feature_field: int) -> None
+.. py:function:: test_baked_tree_ensemble_runs_real_cocotb_against_systemverilog(tmp_path: pathlib.Path, monkeypatch, trees: int, depth: int, features: int, feature_bits: int, slots: int, feature_field: int) -> None
 
-   Small shapes of both variants against the golden: an odd tree count
+   Small baked shapes against the golden: an odd tree count
    (the adder tree's carried operand) on a 128-bit beat, its features inside
    the quad row, and the 28 16-bit features behind a key and a value that
    fill a 512-bit row.

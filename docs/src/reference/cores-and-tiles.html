@@ -429,12 +429,6 @@
     <a href="#tree-ensemble">tree-ensemble</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#tree-ensemble-d4">tree-ensemble-d4</a>
-  </li>
-  <li class="fd-toc-item" data-depth="2">
-    <a href="#tree-ensemble-t512">tree-ensemble-t512</a>
-  </li>
-  <li class="fd-toc-item" data-depth="2">
     <a href="#tree-ensemble-baked">tree-ensemble-baked</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -485,7 +479,7 @@
       <div class="fd-prose">
   <section class="tex2jax_ignore mathjax_ignore" id="cores-and-tiles">
 <h1>Cores and tiles<a class="headerlink" href="#cores-and-tiles" title="Link to this heading">¶</a></h1>
-<p>The <code class="docutils literal notranslate"><span class="pre">dau-ml</span></code> config group declares eight cores and seven tiles in
+<p>The <code class="docutils literal notranslate"><span class="pre">dau-ml</span></code> config group declares six cores and seven tiles in
 <code class="docutils literal notranslate"><span class="pre">dau_ml/config/dau-ml/cores.yaml</span></code>. The package’s <code class="docutils literal notranslate"><span class="pre">hydra.lernaplugins</span></code> entry
 point puts the group on the Hydra search path. Selecting it, with the
 override <code class="docutils literal notranslate"><span class="pre">+dau-ml=cores</span></code> or from a defaults list, composes each core into the
@@ -507,13 +501,7 @@ and <a class="reference external" href="https://github.com/dau-dev/dau-core/blob
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tree-ensemble</span></code></p></td>
-<td><p>Margin of a loaded tree ensemble, 100 trees of depth 6, one wide row a cycle</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tree-ensemble-d4</span></code></p></td>
-<td><p>The same, depth 4</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tree-ensemble-t512</span></code></p></td>
-<td><p>The same, 512 trees of depth 6</p></td>
+<td><p>Margin of a loaded tree ensemble of <code class="docutils literal notranslate"><span class="pre">TREES</span></code> trees of depth <code class="docutils literal notranslate"><span class="pre">DEPTH</span></code>, one wide row a cycle</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tree-ensemble-baked</span></code></p></td>
 <td><p>Margin of a tree ensemble rendered into the HDL, 100 trees of depth 6</p></td>
@@ -532,24 +520,25 @@ and <a class="reference external" href="https://github.com/dau-dev/dau-core/blob
 </tr>
 </tbody>
 </table>
-<p>The five tree-ensemble cores are generated: their HDL is rendered by
+<p>The two baked tree-ensemble cores are generated: their HDL is rendered by
 <code class="docutils literal notranslate"><span class="pre">dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator</span></code> into
 <code class="docutils literal notranslate"><span class="pre">dau_ml/hdl/generated/</span></code> and is not checked in. Their <code class="docutils literal notranslate"><span class="pre">source_path()</span></code> raises
-<code class="docutils literal notranslate"><span class="pre">UnrenderedCoreError</span></code> until <code class="docutils literal notranslate"><span class="pre">render()</span></code> has written it. They share the golden
-<code class="docutils literal notranslate"><span class="pre">tree_ensemble_margins</span></code> and the bench <code class="docutils literal notranslate"><span class="pre">dau_tree_ensemble_tb</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">UnrenderedCoreError</span></code> until <code class="docutils literal notranslate"><span class="pre">render()</span></code> has written it. <code class="docutils literal notranslate"><span class="pre">tree-ensemble</span></code> is
+checked in. The three share the golden <code class="docutils literal notranslate"><span class="pre">tree_ensemble_margins</span></code> and the bench
+<code class="docutils literal notranslate"><span class="pre">dau_tree_ensemble_tb</span></code>.</p>
 <p>The row stages, <code class="docutils literal notranslate"><span class="pre">linear-score</span></code> and <code class="docutils literal notranslate"><span class="pre">row-tree-ensemble</span></code>, work on quad rows:
 four int32 fields in two 64-bit words, <code class="docutils literal notranslate"><span class="pre">w0</span> <span class="pre">=</span> <span class="pre">{field1,</span> <span class="pre">field0}</span></code> and
 <code class="docutils literal notranslate"><span class="pre">w1</span> <span class="pre">=</span> <span class="pre">{field3,</span> <span class="pre">field2}</span></code>. Every row in is a row out, with one field
 written. The wide cores, the tree ensembles and <code class="docutils literal notranslate"><span class="pre">dot-product</span></code>, take one
-512-bit row a beat, a key and a value followed by 28 unsigned 16-bit
-features in fields 2 to 15, and hand on a quad row in slot 0. Config ports
+512-bit row a beat, a key and a value followed by unsigned features from
+field 2 on (28 of 16 bits in fields 2 to 15, except where <code class="docutils literal notranslate"><span class="pre">tree-ensemble</span></code>’s
+parameters say otherwise), and hand on a quad row in slot 0. Config ports
 latch on a batch’s first row. A memory-backed core, <code class="docutils literal notranslate"><span class="pre">tree-ensemble</span></code>,
-<code class="docutils literal notranslate"><span class="pre">tree-ensemble-d4</span></code>, <code class="docutils literal notranslate"><span class="pre">tree-ensemble-t512</span></code>, <code class="docutils literal notranslate"><span class="pre">dot-product</span></code> or
-<code class="docutils literal notranslate"><span class="pre">row-tree-ensemble</span></code>, takes its model in
-a batch with <code class="docutils literal notranslate"><span class="pre">cfg_load</span></code> set.</p>
+<code class="docutils literal notranslate"><span class="pre">dot-product</span></code> or <code class="docutils literal notranslate"><span class="pre">row-tree-ensemble</span></code>, takes its model in a batch with
+<code class="docutils literal notranslate"><span class="pre">cfg_load</span></code> set.</p>
 <section id="tree-ensemble">
 <h3><code class="docutils literal notranslate"><span class="pre">tree-ensemble</span></code><a class="headerlink" href="#tree-ensemble" title="Link to this heading">¶</a></h3>
-<p>Memory-backed tree-ensemble scorer over one 512-bit row a beat, one row a cycle: 100 full trees of depth 6 over 28 unsigned 16-bit features in fields 2 to 15, behind the row’s key and value, with 18-bit signed leaves. It writes the margin, the exact sum of the leaves reached, into field <code class="docutils literal notranslate"><span class="pre">cfg_dst_field</span></code> of slot 0 and pads the other slots. A row whose margin is below the loaded threshold becomes a pad beat. The node and leaf memories and the threshold are written by a LOAD batch, so a retrained model of this shape or smaller, or a new threshold, is a reload.</p>
+<p>Memory-backed tree-ensemble scorer over one 512-bit row a beat, one row a cycle: <code class="docutils literal notranslate"><span class="pre">TREES</span></code> full trees of depth <code class="docutils literal notranslate"><span class="pre">DEPTH</span></code> over <code class="docutils literal notranslate"><span class="pre">FEATURES</span></code> unsigned <code class="docutils literal notranslate"><span class="pre">FEATURE_BITS</span></code>-bit features from field 2 on, behind the row’s key and value, with <code class="docutils literal notranslate"><span class="pre">LEAF_BITS</span></code>-bit signed leaves. It writes the margin, the exact sum of the leaves reached, into field <code class="docutils literal notranslate"><span class="pre">cfg_dst_field</span></code> of slot 0 and pads the other slots. A row whose margin is below the loaded threshold becomes a pad beat. The node and leaf memories and the threshold are written by a LOAD batch, so a retrained model of this shape or smaller, or a new threshold, is a reload; an image of the wrong length is <code class="docutils literal notranslate"><span class="pre">ERR_LOAD</span></code>. The margin is complete <code class="docutils literal notranslate"><span class="pre">3*DEPTH</span> <span class="pre">+</span> <span class="pre">1</span> <span class="pre">+</span> <span class="pre">$clog2(TREES)</span></code> stages after a row enters, and the LOAD image is <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">+</span> <span class="pre">TREES</span> <span class="pre">*</span> <span class="pre">(2**(DEPTH+1)</span> <span class="pre">-</span> <span class="pre">1)</span></code> entries, 16 a beat.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Field</p></th>
@@ -584,10 +573,7 @@ a batch with <code class="docutils literal notranslate"><span class="pre">cfg_lo
 <tr class="row-even"><td><p>LOAD image</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">tree-ensemble</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Generated</p></td>
-<td><p>yes, memory-backed: 100 trees of depth 6, 28 features of 16 bits, 18-bit leaves</p></td>
-</tr>
-<tr class="row-even"><td><p>Resource points</p></td>
+<tr class="row-odd"><td><p>Resource points</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code>, <code class="docutils literal notranslate"><span class="pre">xcvu9p-flgb2104-2-i</span></code></p></td>
 </tr>
 </tbody>
@@ -600,132 +586,37 @@ a batch with <code class="docutils literal notranslate"><span class="pre">cfg_lo
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SLOTS</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TREES</span></code></p></td>
+<td><p>100</p></td>
+<td><p>1 to 1024</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DEPTH</span></code></p></td>
+<td><p>6</p></td>
+<td><p>1 to 8</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FEATURES</span></code></p></td>
+<td><p>28</p></td>
+<td><p>1 to 448</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FEATURE_BITS</span></code></p></td>
+<td><p>16</p></td>
+<td><p>1 to 16</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">LEAF_BITS</span></code></p></td>
+<td><p>18</p></td>
+<td><p>2 to 32</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SLOTS</span></code></p></td>
 <td><p>4</p></td>
 <td><p>4</p></td>
 </tr>
 </tbody>
 </table>
-</section>
-<section id="tree-ensemble-d4">
-<h3><code class="docutils literal notranslate"><span class="pre">tree-ensemble-d4</span></code><a class="headerlink" href="#tree-ensemble-d4" title="Link to this heading">¶</a></h3>
-<p>The same as <code class="docutils literal notranslate"><span class="pre">tree-ensemble</span></code>, with trees of depth 4.</p>
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Field</p></th>
-<th class="head"><p>Value</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>Module</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dau_tree_ensemble_d4</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>Golden</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dau_ml.tree_ensemble:tree_ensemble_margins</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p>Bench</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dau_ml.tests.dau_tree_ensemble_tb</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>Contract</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">wide-row-stream</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p>Words per input record</p></td>
-<td><p>8</p></td>
-</tr>
-<tr class="row-odd"><td><p>Words per output record</p></td>
-<td><p>2</p></td>
-</tr>
-<tr class="row-even"><td><p>Declared ingest</p></td>
-<td><p>1 row per cycle</p></td>
-</tr>
-<tr class="row-odd"><td><p>Closes out on success</p></td>
-<td><p>no</p></td>
-</tr>
-<tr class="row-even"><td><p>LOAD image</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">tree-ensemble</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>Generated</p></td>
-<td><p>yes, memory-backed: 100 trees of depth 4, 28 features of 16 bits, 18-bit leaves</p></td>
-</tr>
-<tr class="row-even"><td><p>Resource points</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code>, <code class="docutils literal notranslate"><span class="pre">xcvu9p-flgb2104-2-i</span></code></p></td>
-</tr>
-</tbody>
-</table>
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Parameter</p></th>
-<th class="head"><p>Default</p></th>
-<th class="head"><p>Allowed</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SLOTS</span></code></p></td>
-<td><p>4</p></td>
-<td><p>4</p></td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="tree-ensemble-t512">
-<h3><code class="docutils literal notranslate"><span class="pre">tree-ensemble-t512</span></code><a class="headerlink" href="#tree-ensemble-t512" title="Link to this heading">¶</a></h3>
-<p>The same as <code class="docutils literal notranslate"><span class="pre">tree-ensemble</span></code>, with 512 trees, for a model of more than 100 trees.</p>
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Field</p></th>
-<th class="head"><p>Value</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>Module</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dau_tree_ensemble_t512</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>Golden</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dau_ml.tree_ensemble:tree_ensemble_margins</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p>Bench</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">dau_ml.tests.dau_tree_ensemble_tb</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>Contract</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">wide-row-stream</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p>Words per input record</p></td>
-<td><p>8</p></td>
-</tr>
-<tr class="row-odd"><td><p>Words per output record</p></td>
-<td><p>2</p></td>
-</tr>
-<tr class="row-even"><td><p>Declared ingest</p></td>
-<td><p>1 row per cycle</p></td>
-</tr>
-<tr class="row-odd"><td><p>Closes out on success</p></td>
-<td><p>no</p></td>
-</tr>
-<tr class="row-even"><td><p>LOAD image</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">tree-ensemble</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p>Generated</p></td>
-<td><p>yes, memory-backed: 512 trees of depth 6, 28 features of 16 bits, 18-bit leaves</p></td>
-</tr>
-<tr class="row-even"><td><p>Resource points</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">xcvu9p-flgb2104-2-i</span></code></p></td>
-</tr>
-</tbody>
-</table>
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Parameter</p></th>
-<th class="head"><p>Default</p></th>
-<th class="head"><p>Allowed</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SLOTS</span></code></p></td>
-<td><p>4</p></td>
-<td><p>4</p></td>
-</tr>
-</tbody>
-</table>
+<p>The module also rejects a margin wider than its field,
+<code class="docutils literal notranslate"><span class="pre">LEAF_BITS</span> <span class="pre">+</span> <span class="pre">$clog2(TREES)</span></code> more than 32, and features past the row,
+<code class="docutils literal notranslate"><span class="pre">FEATURES</span> <span class="pre">*</span> <span class="pre">FEATURE_BITS</span></code> more than 448. The resource points cover 100 trees
+of depth 6 and of depth 4 and 512 trees of depth 6, all over 28 16-bit
+features with 18-bit leaves.</p>
 </section>
 <section id="tree-ensemble-baked">
 <h3><code class="docutils literal notranslate"><span class="pre">tree-ensemble-baked</span></code><a class="headerlink" href="#tree-ensemble-baked" title="Link to this heading">¶</a></h3>
@@ -1025,8 +916,8 @@ a batch with <code class="docutils literal notranslate"><span class="pre">cfg_lo
 </tr>
 </tbody>
 </table>
-<p><code class="docutils literal notranslate"><span class="pre">dot-product</span></code> and <code class="docutils literal notranslate"><span class="pre">row-tree-ensemble</span></code> report a LOAD image of the wrong length
-as error code 3, and a result outside int32 as 4. <code class="docutils literal notranslate"><span class="pre">row-tree-ensemble</span></code> reports
+<p><code class="docutils literal notranslate"><span class="pre">tree-ensemble</span></code>, <code class="docutils literal notranslate"><span class="pre">dot-product</span></code> and <code class="docutils literal notranslate"><span class="pre">row-tree-ensemble</span></code> report a LOAD image of
+the wrong length as error code 3, and a result outside int32 as 4. <code class="docutils literal notranslate"><span class="pre">row-tree-ensemble</span></code> reports
 a torn row as 2.</p>
 </section>
 <section id="tiles">
@@ -1037,7 +928,7 @@ polars takes one, and a literal is a placeholder column that matches a
 literal in the query.</p>
 <section id="score">
 <h3><code class="docutils literal notranslate"><span class="pre">score</span></code><a class="headerlink" href="#score" title="Link to this heading">¶</a></h3>
-<p>Scores each row with a tree ensemble trained on encoded columns, and keeps the rows whose margin reaches a threshold loaded with the model. The result is the integer margin, so a calibrated probability threshold is one compare on it.</p>
+<p>Scores each row with a tree ensemble trained on encoded columns, and keeps the rows whose margin reaches a threshold loaded with the model. The result is the integer margin, so a calibrated probability threshold is one compare on it. The core is built with the model’s tree count, depth, feature count, feature width and leaf width or more.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Field</p></th>
@@ -1251,12 +1142,6 @@ literal in the query.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#tree-ensemble">tree-ensemble</a>
-  </li>
-  <li class="fd-toc-item" data-depth="2">
-    <a href="#tree-ensemble-d4">tree-ensemble-d4</a>
-  </li>
-  <li class="fd-toc-item" data-depth="2">
-    <a href="#tree-ensemble-t512">tree-ensemble-t512</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#tree-ensemble-baked">tree-ensemble-baked</a>

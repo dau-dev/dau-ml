@@ -6,7 +6,7 @@ test_higgs_selection_scan
 .. autoapi-nested-parse::
 
    The Higgs selection compiled for the VU9P board and run through the design the planner emits for
-   it in verilator: a booster of more than 100 trees scores on the 512-tree core, and the design's
+   it in verilator: a booster of more than 100 trees scores on the tree-ensemble core, and the design's
    histogram equals polars'.
 
 
@@ -29,7 +29,7 @@ Functions
 
 .. autoapisummary::
 
-   test_higgs_selection_scan.test_the_selection_answers_from_its_own_design_on_the_512_tree_core
+   test_higgs_selection_scan.test_the_selection_answers_from_its_own_design_on_the_tree_ensemble_core
 
 
 Module Contents
@@ -47,5 +47,5 @@ Module Contents
 
 .. py:data:: simulated
 
-.. py:function:: test_the_selection_answers_from_its_own_design_on_the_512_tree_core(tmp_path) -> None
+.. py:function:: test_the_selection_answers_from_its_own_design_on_the_tree_ensemble_core(tmp_path) -> None
 

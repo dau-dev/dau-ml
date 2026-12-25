@@ -35,6 +35,7 @@ Attributes
 
    dau_ml.tree_ensemble.LOAD_ENTRY_BITS
    dau_ml.tree_ensemble.NO_THRESHOLD
+   dau_ml.tree_ensemble.FEATURE_FIELD
 
 
 Classes
@@ -63,6 +64,10 @@ Module Contents
 
 .. py:data:: NO_THRESHOLD
    :value: -2147483648
+
+
+.. py:data:: FEATURE_FIELD
+   :value: 2
 
 
 .. py:class:: TreeEnsembleShape(/, **data: Any)

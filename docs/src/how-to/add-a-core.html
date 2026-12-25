@@ -444,16 +444,25 @@
     <a href="#add-a-tile">6. Add a tile</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
-    <a href="#add-a-tree-ensemble-core-at-another-shape">Add a tree-ensemble core at another shape</a>
+    <a href="#build-the-tree-ensemble-core-at-another-shape">Build the tree-ensemble core at another shape</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#check-the-shape">1. Check the shape</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#add-the-entry">2. Add the entry</a>
+    <a href="#run-the-bench-at-that-shape">2. Run the bench at that shape</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#render-and-test-it">3. Render and test it</a>
+    <a href="#measure-it">3. Measure it</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#add-a-baked-tree-ensemble-core-at-another-shape">Add a baked tree-ensemble core at another shape</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#add-the-entry">1. Add the entry</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#render-and-test-it">2. Render and test it</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#measure-the-resources">Measure the resources</a>
@@ -470,7 +479,9 @@
 <p>This guide adds a new core to the <code class="docutils literal notranslate"><span class="pre">dau-ml</span></code> group. The first part covers a
 core whose SystemVerilog is checked in, such as <code class="docutils literal notranslate"><span class="pre">linear-score</span></code>: a golden, the
 HDL, a cocotb bench, a registry entry and optionally a tile. The second part
-covers a tree-ensemble core rendered at a new shape, whose HDL is generated.</p>
+covers the tree-ensemble core at a new shape, which needs only its
+parameters, and a baked tree-ensemble core at a new shape, whose HDL is
+generated.</p>
 <p>dau-core’s
 <a class="reference external" href="https://github.com/dau-dev/dau-core/blob/main/docs/src/how-to/add-an-operator-core.md">guide to adding an operator core</a>
 covers the conventions shared by every core (stream ports, close-out,
@@ -598,55 +609,76 @@ checks that every port the tile sets is an input of the HDL and every
 operator it names is a member of the port’s <code class="docutils literal notranslate"><span class="pre">IntEnum</span></code>.</p>
 </section>
 </section>
-<section id="add-a-tree-ensemble-core-at-another-shape">
-<h2>Add a tree-ensemble core at another shape<a class="headerlink" href="#add-a-tree-ensemble-core-at-another-shape" title="Link to this heading">¶</a></h2>
-<p>The tree-ensemble cores are rendered by
-<code class="docutils literal notranslate"><span class="pre">dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator</span></code> from a
-<code class="docutils literal notranslate"><span class="pre">TreeEnsembleShape</span></code>. A new shape needs no new HDL, only a new entry.</p>
+<section id="build-the-tree-ensemble-core-at-another-shape">
+<h2>Build the tree-ensemble core at another shape<a class="headerlink" href="#build-the-tree-ensemble-core-at-another-shape" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">tree-ensemble</span></code> is one module, <code class="docutils literal notranslate"><span class="pre">dau_ml/hdl/dau_tree_ensemble.sv</span></code>, sized by
+its parameters. A new shape needs no new HDL and no new entry: a design sets
+<code class="docutils literal notranslate"><span class="pre">TREES</span></code>, <code class="docutils literal notranslate"><span class="pre">DEPTH</span></code>, <code class="docutils literal notranslate"><span class="pre">FEATURES</span></code>, <code class="docutils literal notranslate"><span class="pre">FEATURE_BITS</span></code> and <code class="docutils literal notranslate"><span class="pre">LEAF_BITS</span></code>.</p>
 <section id="check-the-shape">
 <h3>1. Check the shape<a class="headerlink" href="#check-the-shape" title="Link to this heading">¶</a></h3>
-<p>Build the generator in Python first. It refuses a shape whose margin does not
-fit 32 bits, or whose features do not fit the beat:</p>
+<p><code class="docutils literal notranslate"><span class="pre">TreeEnsembleShape</span></code> rejects a shape whose margin does not fit 32 bits and
+gives the length of its LOAD image:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">dau_ml.tree_ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">TreeEnsembleShape</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">dau_ml.tree_ensemble_generator</span><span class="w"> </span><span class="kn">import</span> <span class="n">TreeEnsembleCoreGenerator</span>
 
 <span class="n">shape</span> <span class="o">=</span> <span class="n">TreeEnsembleShape</span><span class="p">(</span><span class="n">trees</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="mi">28</span><span class="p">,</span> <span class="n">feature_bits</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">leaf_bits</span><span class="o">=</span><span class="mi">18</span><span class="p">)</span>
-<span class="n">generator</span> <span class="o">=</span> <span class="n">TreeEnsembleCoreGenerator</span><span class="p">(</span><span class="n">module</span><span class="o">=</span><span class="s2">"dau_tree_ensemble_d5"</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="n">shape</span><span class="p">,</span> <span class="n">memory_backed</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">slots</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">feature_field</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">shape</span><span class="o">.</span><span class="n">margin_bits</span><span class="p">,</span> <span class="n">shape</span><span class="o">.</span><span class="n">image_entries</span><span class="p">,</span> <span class="n">generator</span><span class="o">.</span><span class="n">latency</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">shape</span><span class="o">.</span><span class="n">margin_bits</span><span class="p">,</span> <span class="n">shape</span><span class="o">.</span><span class="n">image_entries</span><span class="p">,</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">shape</span><span class="o">.</span><span class="n">depth</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">+</span> <span class="p">(</span><span class="n">shape</span><span class="o">.</span><span class="n">trees</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">bit_length</span><span class="p">())</span>
 </pre></div>
 </div>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="mi">24</span> <span class="mi">3151</span> <span class="mi">22</span>
 </pre></div>
 </div>
 <p>That is a 24-bit margin, a LOAD image of 3151 entries, and a margin complete
-22 stages after a row enters.</p>
+22 stages after a row enters. The module also rejects features that do not
+fit the row after its key and value: <code class="docutils literal notranslate"><span class="pre">FEATURES</span> <span class="pre">*</span> <span class="pre">FEATURE_BITS</span></code> must be at
+most 448.</p>
 </section>
+<section id="run-the-bench-at-that-shape">
+<h3>2. Run the bench at that shape<a class="headerlink" href="#run-the-bench-at-that-shape" title="Link to this heading">¶</a></h3>
+<p>Add the shape to the parametrized list of <code class="docutils literal notranslate"><span class="pre">test_tree_ensemble</span></code> in
+<code class="docutils literal notranslate"><span class="pre">dau_ml/tests/test_benches.py</span></code> and run it:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>dau_ml/tests/test_benches.py<span class="w"> </span>-q<span class="w"> </span>-k<span class="w"> </span><span class="s2">"tree_ensemble and not row"</span>
+</pre></div>
+</div>
+</section>
+<section id="measure-it">
+<h3>3. Measure it<a class="headerlink" href="#measure-it" title="Link to this heading">¶</a></h3>
+<p>A shape with no resource point cannot be priced. Measure it as described
+below and add the point to the core’s <code class="docutils literal notranslate"><span class="pre">resources</span></code>, with all six parameters
+in its <code class="docutils literal notranslate"><span class="pre">params</span></code>.</p>
+</section>
+</section>
+<section id="add-a-baked-tree-ensemble-core-at-another-shape">
+<h2>Add a baked tree-ensemble core at another shape<a class="headerlink" href="#add-a-baked-tree-ensemble-core-at-another-shape" title="Link to this heading">¶</a></h2>
+<p>The baked cores are rendered by
+<code class="docutils literal notranslate"><span class="pre">dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator</span></code> from a
+<code class="docutils literal notranslate"><span class="pre">TreeEnsembleShape</span></code> and a model. A new shape needs no new HDL, only a new
+entry.</p>
 <section id="add-the-entry">
-<h3>2. Add the entry<a class="headerlink" href="#add-the-entry" title="Link to this heading">¶</a></h3>
-<p>Copy the <code class="docutils literal notranslate"><span class="pre">tree-ensemble-d4</span></code> entry in <code class="docutils literal notranslate"><span class="pre">dau_ml/config/dau-ml/cores.yaml</span></code> (or
-<code class="docutils literal notranslate"><span class="pre">tree-ensemble-baked-d4</span></code> for a baked core), give it a new <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">module</span></code>
-and <code class="docutils literal notranslate"><span class="pre">source</span></code>, and set the generator’s <code class="docutils literal notranslate"><span class="pre">module</span></code> and <code class="docutils literal notranslate"><span class="pre">shape</span></code> to the ones you
-checked. Remove the copied <code class="docutils literal notranslate"><span class="pre">measured_from</span></code> and <code class="docutils literal notranslate"><span class="pre">resources</span></code>, which describe the
-other shape. Keep <code class="docutils literal notranslate"><span class="pre">load_image:</span> <span class="pre">tree-ensemble</span></code> on a memory-backed core and
-leave it off a baked one.</p>
+<h3>1. Add the entry<a class="headerlink" href="#add-the-entry" title="Link to this heading">¶</a></h3>
+<p>Copy the <code class="docutils literal notranslate"><span class="pre">tree-ensemble-baked-d4</span></code> entry in <code class="docutils literal notranslate"><span class="pre">dau_ml/config/dau-ml/cores.yaml</span></code>,
+give it a new <code class="docutils literal notranslate"><span class="pre">name</span></code>, <code class="docutils literal notranslate"><span class="pre">module</span></code> and <code class="docutils literal notranslate"><span class="pre">source</span></code>, and set the generator’s
+<code class="docutils literal notranslate"><span class="pre">module</span></code> and <code class="docutils literal notranslate"><span class="pre">shape</span></code>. The generator rejects a shape whose features do not fit
+the beat. Remove the copied <code class="docutils literal notranslate"><span class="pre">measured_from</span></code> and <code class="docutils literal notranslate"><span class="pre">resources</span></code>, which describe
+the other shape.</p>
 </section>
 <section id="render-and-test-it">
-<h3>3. Render and test it<a class="headerlink" href="#render-and-test-it" title="Link to this heading">¶</a></h3>
+<h3>2. Render and test it<a class="headerlink" href="#render-and-test-it" title="Link to this heading">¶</a></h3>
 <p>The generated source is written to <code class="docutils literal notranslate"><span class="pre">dau_ml/hdl/generated/</span></code>, which git
 ignores. The test session renders every generated core of the group at
 start, in <code class="docutils literal notranslate"><span class="pre">dau_ml/tests/conftest.py</span></code>. To render one by hand:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from dau_core.config import load_config; load_config(['+dau-ml=cores']); from dau_core.registry import core; print(core('tree-ensemble-d4').render())"</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from dau_core.config import load_config; load_config(['+dau-ml=cores']); from dau_core.registry import core; print(core('tree-ensemble-baked-d4').render())"</span>
 </pre></div>
 </div>
 <p>Add the new name to the parametrized lists of
-<code class="docutils literal notranslate"><span class="pre">test_the_registered_points</span></code> and <code class="docutils literal notranslate"><span class="pre">test_a_registered_core_renders_into_this_package</span></code>
-in <code class="docutils literal notranslate"><span class="pre">dau_ml/tests/test_tree_ensemble_core.py</span></code>, then run that file:</p>
+<code class="docutils literal notranslate"><span class="pre">test_the_registered_baked_points</span></code> and
+<code class="docutils literal notranslate"><span class="pre">test_a_registered_core_renders_into_this_package</span></code> in
+<code class="docutils literal notranslate"><span class="pre">dau_ml/tests/test_tree_ensemble_core.py</span></code>, then run that file:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>dau_ml/tests/test_tree_ensemble_core.py<span class="w"> </span>-q
 </pre></div>
 </div>
-<p>Its cocotb test renders small shapes of both variants and checks them
-against the golden. The generator does not change with a new shape, so that
-test covers it.</p>
+<p>Its cocotb test renders small baked shapes and checks them against the
+golden. The generator does not change with a new shape, so that test covers
+it.</p>
 </section>
 </section>
 <section id="measure-the-resources">
@@ -715,16 +747,25 @@ Until a checked-in core has them, it remains in <code class="docutils literal no
     <a href="#add-a-tile">6. Add a tile</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
-    <a href="#add-a-tree-ensemble-core-at-another-shape">Add a tree-ensemble core at another shape</a>
+    <a href="#build-the-tree-ensemble-core-at-another-shape">Build the tree-ensemble core at another shape</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#check-the-shape">1. Check the shape</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#add-the-entry">2. Add the entry</a>
+    <a href="#run-the-bench-at-that-shape">2. Run the bench at that shape</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#render-and-test-it">3. Render and test it</a>
+    <a href="#measure-it">3. Measure it</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#add-a-baked-tree-ensemble-core-at-another-shape">Add a baked tree-ensemble core at another shape</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#add-the-entry">1. Add the entry</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#render-and-test-it">2. Render and test it</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#measure-the-resources">Measure the resources</a>

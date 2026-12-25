@@ -429,7 +429,10 @@
     <a href="#what-the-memories-cost">What the memories cost</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
-    <a href="#why-generate-them">Why generate them</a>
+    <a href="#why-the-memory-backed-core-has-parameters">Why the memory-backed core has parameters</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#why-generate-the-baked-cores">Why generate the baked cores</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#see-also">See also</a>
@@ -443,12 +446,11 @@
       <div class="fd-prose">
   <section class="tex2jax_ignore mathjax_ignore" id="why-the-tree-ensembles-come-baked-and-memory-backed">
 <h1>Why the tree ensembles come baked and memory-backed<a class="headerlink" href="#why-the-tree-ensembles-come-baked-and-memory-backed" title="Link to this heading">¶</a></h1>
-<p>The group registers five tree-ensemble cores: <code class="docutils literal notranslate"><span class="pre">tree-ensemble</span></code>,
-<code class="docutils literal notranslate"><span class="pre">tree-ensemble-d4</span></code> and <code class="docutils literal notranslate"><span class="pre">tree-ensemble-t512</span></code>, which are memory-backed, and
-<code class="docutils literal notranslate"><span class="pre">tree-ensemble-baked</span></code> and <code class="docutils literal notranslate"><span class="pre">tree-ensemble-baked-d4</span></code>, which are baked. All five
-evaluate the same model
-format with the same golden, <code class="docutils literal notranslate"><span class="pre">tree_ensemble_margins</span></code>, and come from the same
-generator. This page explains why there are two variants, and why the
+<p>The group registers three tree-ensemble cores: <code class="docutils literal notranslate"><span class="pre">tree-ensemble</span></code>, which is
+memory-backed, and <code class="docutils literal notranslate"><span class="pre">tree-ensemble-baked</span></code> and <code class="docutils literal notranslate"><span class="pre">tree-ensemble-baked-d4</span></code>, which
+are baked. All three evaluate the same model format with the same golden,
+<code class="docutils literal notranslate"><span class="pre">tree_ensemble_margins</span></code>. This page explains why there are two variants, why
+the memory-backed core is one module with parameters, and why the baked
 cores are generated instead of written by hand.</p>
 <section id="what-changes-more-often-than-the-hardware">
 <h2>What changes more often than the hardware<a class="headerlink" href="#what-changes-more-often-than-the-hardware" title="Link to this heading">¶</a></h2>
@@ -478,22 +480,35 @@ disappears.</p>
 <p>The registered resource points show how much this matters. At depth 6 the
 baked core uses about a fifth of the memory-backed core’s LUTs, and at depth
 4 about a ninth. Depth matters as well: each level costs the same multiplexer
-per tree at any depth, so the memory-backed depth-4 core is about two thirds
-the size of the depth-6 one.</p>
+per tree at any depth, so the memory-backed core at depth 4 is about two
+thirds the size of the one at depth 6.</p>
 <p>The choice between the variants is therefore a choice between rebuilding when
 the model changes and paying for that flexibility in logic. A model retrained
 on a schedule suits the memory-backed core, and a model fixed for the life
 of a design can be baked.</p>
 </section>
-<section id="why-generate-them">
-<h2>Why generate them<a class="headerlink" href="#why-generate-them" title="Link to this heading">¶</a></h2>
-<p>Both variants share the pipeline after the comparisons: the adder tree over
-the leaves, the threshold compare and the output FIFO. For the baked variant
-the constants are the model itself, so its source cannot be written once and
-checked in. Generating both from one <code class="docutils literal notranslate"><span class="pre">TreeEnsembleCoreGenerator</span></code> keeps the
-shared parts identical, lets a new shape be added with a yaml entry, and lets
-the bench render small shapes of both variants and check them against the
-same golden.</p>
+<section id="why-the-memory-backed-core-has-parameters">
+<h2>Why the memory-backed core has parameters<a class="headerlink" href="#why-the-memory-backed-core-has-parameters" title="Link to this heading">¶</a></h2>
+<p>A memory-backed core depends only on the shape of its model:
+the number of trees, their depth, the number and width of the features and
+the width of the leaves. Those are the module parameters <code class="docutils literal notranslate"><span class="pre">TREES</span></code>, <code class="docutils literal notranslate"><span class="pre">DEPTH</span></code>,
+<code class="docutils literal notranslate"><span class="pre">FEATURES</span></code>, <code class="docutils literal notranslate"><span class="pre">FEATURE_BITS</span></code> and <code class="docutils literal notranslate"><span class="pre">LEAF_BITS</span></code> of the checked-in
+<code class="docutils literal notranslate"><span class="pre">dau_ml/hdl/dau_tree_ensemble.sv</span></code>, and everything else follows from them in
+the module: the per-level node memories, the stage at which the margin is
+complete (<code class="docutils literal notranslate"><span class="pre">3*DEPTH</span> <span class="pre">+</span> <span class="pre">1</span> <span class="pre">+</span> <span class="pre">$clog2(TREES)</span></code>), the depth of the output FIFO, the
+widths of the adder tree and the length of the LOAD image. A design builds
+the core at the size of its model, so a small model does not pay for a large
+core, and a device with room for a larger one can take a larger model, with no
+new HDL and no new core name. The module’s elaboration guards and the
+declared <code class="docutils literal notranslate"><span class="pre">parameters</span></code> reject a shape the core cannot score.</p>
+</section>
+<section id="why-generate-the-baked-cores">
+<h2>Why generate the baked cores<a class="headerlink" href="#why-generate-the-baked-cores" title="Link to this heading">¶</a></h2>
+<p>For the baked variant the constants are the model itself, so its source
+cannot be written once and checked in. <code class="docutils literal notranslate"><span class="pre">TreeEnsembleCoreGenerator</span></code> renders
+it from the model, with the memory-backed core’s adder tree, threshold
+compare and output FIFO, and the bench renders small shapes and checks them
+against the same golden.</p>
 <p>The cost is that the source does not exist until it is rendered. A
 generated core’s <code class="docutils literal notranslate"><span class="pre">source_path()</span></code> raises <code class="docutils literal notranslate"><span class="pre">UnrenderedCoreError</span></code> until
 <code class="docutils literal notranslate"><span class="pre">render()</span></code> has written it into <code class="docutils literal notranslate"><span class="pre">dau_ml/hdl/generated/</span></code>.</p>
@@ -501,10 +516,10 @@ generated core’s <code class="docutils literal notranslate"><span class="pre">
 <section id="see-also">
 <h2>See also<a class="headerlink" href="#see-also" title="Link to this heading">¶</a></h2>
 <ul class="simple">
-<li><p><a class="reference internal" href="../reference/cores-and-tiles.html"><span class="std std-doc">Cores and tiles</span></a>: the five registered
-shapes and their parameters.</p></li>
+<li><p><a class="reference internal" href="../reference/cores-and-tiles.html"><span class="std std-doc">Cores and tiles</span></a>: the three registered
+cores and their parameters.</p></li>
 <li><p><a class="reference internal" href="../how-to/add-a-core.html"><span class="std std-doc">How to add a core</span></a>: including
-rendering a tree-ensemble core at another shape.</p></li>
+rendering a baked tree-ensemble core at another shape.</p></li>
 </ul>
 </section>
 </section>
@@ -549,7 +564,10 @@ rendering a tree-ensemble core at another shape.</p></li>
     <a href="#what-the-memories-cost">What the memories cost</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
-    <a href="#why-generate-them">Why generate them</a>
+    <a href="#why-the-memory-backed-core-has-parameters">Why the memory-backed core has parameters</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#why-generate-the-baked-cores">Why generate the baked cores</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#see-also">See also</a>

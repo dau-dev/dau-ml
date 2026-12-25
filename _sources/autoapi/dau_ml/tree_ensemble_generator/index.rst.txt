@@ -5,7 +5,7 @@ dau_ml.tree_ensemble_generator
 
 .. autoapi-nested-parse::
 
-   Renders the tree-ensemble core: one row per cycle, every tree walked in parallel.
+   Renders a baked tree-ensemble core: one row per cycle, every tree walked in parallel.
 
    A row is one beat: its own quad row in slot 0, and ``features`` unsigned
    ``feature_bits`` fields from 32-bit field ``feature_field`` on (field 2 puts
@@ -18,24 +18,17 @@ dau_ml.tree_ensemble_generator
    calibrated probability threshold is one integer compare on the margin
    because calibration is monotone.
 
-   Two variants, chosen by ``memory_backed``:
+   The model's features, thresholds and leaves are constants in the rendered
+   source, so the comparisons are against constants and a level is one stage. A
+   new model is a new render and a rebuild; the margin threshold is the
+   ``cfg_threshold`` port. The memory-backed core, whose model is a LOAD image,
+   is the checked-in ``dau_ml/hdl/dau_tree_ensemble.sv``, sized by module
+   parameters, with the same adder tree and output path.
 
-   - memory-backed: every tree level keeps ``(feature, threshold)`` per node in a
-     small memory addressed by the node index and every tree its leaves, all
-     written by a LOAD batch (``cfg_load``), so a retrained model of the same
-     shape or smaller is a reload, not a rebuild. The margin threshold is the
-     image's first entry, so a new probability bound is a reload too. A level
-     costs three stages: read the node, select the feature, compare.
-   - baked: the model's features, thresholds and leaves are constants in the
-     rendered source, so the comparisons are against constants and a level is
-     one stage. A new model is a new render and a rebuild; the margin threshold
-     is the ``cfg_threshold`` port.
-
-   Why generated: the baked variant's constants are the model, and the memory
-   variant shares its pipeline, adder tree and output path. The pipeline runs
-   free (no stall enable across thousands of registers); an output FIFO absorbs
-   backpressure and ``input_ready`` follows the rows in flight, so every row the
-   core accepts has a FIFO slot when it leaves the pipeline.
+   Why generated: the constants are the model. The pipeline runs free (no stall
+   enable across thousands of registers); an output FIFO absorbs backpressure
+   and ``input_ready`` follows the rows in flight, so every row the core accepts
+   has a FIFO slot when it leaves the pipeline.
 
 
 
@@ -55,10 +48,8 @@ Module Contents
    Bases: :py:obj:`dau_core.generators.CoreGenerator`
 
 
-   Renders ``module`` for one shape, memory-backed or baked.
-
-   A baked core renders ``model``, or the random model ``seed`` names when
-   there is none (the registry's characterization points).
+   Renders ``module`` baked for one shape: ``model``, or the random model
+   ``seed`` names when there is none (the registry's characterization points).
 
    Create a new model by parsing and validating input data from keyword arguments.
 
@@ -70,18 +61,12 @@ Module Contents
 
    .. py:attribute:: module
       :type:  str
-      :value: 'dau_tree_ensemble'
+      :value: 'dau_tree_ensemble_baked'
 
 
 
    .. py:attribute:: shape
       :type:  dau_ml.tree_ensemble.TreeEnsembleShape
-
-
-   .. py:attribute:: memory_backed
-      :type:  bool
-      :value: True
-
 
 
    .. py:attribute:: slots
@@ -120,11 +105,6 @@ Module Contents
 
 
 
-   .. py:property:: level_stages
-      :type: int
-
-
-
    .. py:property:: sum_levels
       :type: tuple[int, ...]
 
@@ -155,19 +135,10 @@ Module Contents
    .. py:method:: _no_load() -> str
 
 
-   .. py:method:: _load(s: dau_ml.tree_ensemble.TreeEnsembleShape) -> str
+   .. py:method:: _level(level: int) -> str
 
 
-   .. py:method:: _memory_level(level: int) -> str
-
-
-   .. py:method:: _baked_level(level: int) -> str
-
-
-   .. py:method:: _memory_leaves() -> str
-
-
-   .. py:method:: _baked_leaves() -> str
+   .. py:method:: _leaves() -> str
 
 
    .. py:method:: _adder_tree() -> str

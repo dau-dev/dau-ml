@@ -865,6 +865,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dau_core.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">CheckedModel</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"FEATURE_FIELD"</span><span class="p">,</span>
     <span class="s2">"LOAD_ENTRY_BITS"</span><span class="p">,</span>
     <span class="s2">"NO_THRESHOLD"</span><span class="p">,</span>
     <span class="s2">"TreeEnsembleModel"</span><span class="p">,</span>
@@ -878,6 +879,9 @@ window.runMermaid = runMermaid;</script>
 <span class="c1">#: The smallest margin threshold: every margin fits 32 signed bits, so a</span>
 <span class="c1">#: core loaded with it keeps every row.</span>
 <span class="n">NO_THRESHOLD</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="n">LOAD_ENTRY_BITS</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
+<span class="c1">#: The 32-bit field of a beat the tree-ensemble core reads its first feature</span>
+<span class="c1">#: from, behind the row's key and value (``FOFF`` in dau_tree_ensemble.sv).</span>
+<span class="n">FEATURE_FIELD</span> <span class="o">=</span> <span class="mi">2</span>
 
 
 <div class="viewcode-block" id="TreeEnsembleShape">

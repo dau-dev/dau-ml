@@ -5,7 +5,7 @@ dau_ml.tests.test_registry
 
 .. autoapi-nested-parse::
 
-   The multiply-accumulate and row tree-ensemble cores and the tiles on them
+   The checked-in cores and the tiles on them
    compose into dau-core's registry as the ``dau-ml`` group, and every port,
    parameter and operator a tile sets is one its core declares.
 

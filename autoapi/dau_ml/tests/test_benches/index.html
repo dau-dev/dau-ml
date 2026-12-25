@@ -446,6 +446,9 @@
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.tests.test_benches.test_row_tree_ensemble">test_row_tree_ensemble()</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.tests.test_benches.test_tree_ensemble">test_tree_ensemble()</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -472,8 +475,8 @@
       <div class="fd-prose">
   <section id="module-dau_ml.tests.test_benches">
 <span id="dau-ml-tests-test-benches"></span><h1>dau_ml.tests.test_benches<a class="headerlink" href="#module-dau_ml.tests.test_benches" title="Link to this heading">¶</a></h1>
-<p>The cocotb benches of the multiply-accumulate cores and the row tree
-ensemble against their goldens, on Verilator.</p>
+<p>The cocotb benches of the multiply-accumulate cores and the tree
+ensembles against their goldens, on Verilator.</p>
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
@@ -499,6 +502,9 @@ ensemble against their goldens, on Verilator.</p>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.tests.test_benches.test_row_tree_ensemble" title="dau_ml.tests.test_benches.test_row_tree_ensemble"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_row_tree_ensemble</span></code></a>(tmp_path, monkeypatch, trees, depth) → None</p></td>
 <td><p>One root and no adder tree, an odd tree count with a padded adder</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.tests.test_benches.test_tree_ensemble" title="dau_ml.tests.test_benches.test_tree_ensemble"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_tree_ensemble</span></code></a>(tmp_path, monkeypatch, trees, ...) → None</p></td>
+<td><p>Two shapes with measured resources, two without (16 trees of depth 3</p></td>
 </tr>
 </tbody>
 </table>
@@ -531,6 +537,15 @@ ensemble against their goldens, on Verilator.</p>
 <span class="sig-prename descclassname"><span class="pre">dau_ml.tests.test_benches.</span></span><span class="sig-name descname"><span class="pre">test_row_tree_ensemble</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">monkeypatch</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pytest.MonkeyPatch</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trees</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_ml.tests.test_benches.test_row_tree_ensemble" title="Link to this definition">¶</a></dt>
 <dd><p>One root and no adder tree, an odd tree count with a padded adder
 slot, and a power of two.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_ml.tests.test_benches.test_tree_ensemble">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.tests.test_benches.</span></span><span class="sig-name descname"><span class="pre">test_tree_ensemble</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">monkeypatch</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pytest.MonkeyPatch</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trees</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">features</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">feature_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">leaf_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_ml.tests.test_benches.test_tree_ensemble" title="Link to this definition">¶</a></dt>
+<dd><p>Two shapes with measured resources, two without (16 trees of depth 3
+over 8 features, 200 of depth 5) and an odd tree count over narrow
+features and leaves. Each run also loads a model smaller than the core
+in every dimension.</p>
 </dd></dl>
 
 </section>
@@ -592,6 +607,9 @@ slot, and a power of two.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.tests.test_benches.test_row_tree_ensemble">test_row_tree_ensemble()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.tests.test_benches.test_tree_ensemble">test_tree_ensemble()</a>
   </li>
 </ul>
 

@@ -438,9 +438,6 @@
     <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator.shape">TreeEnsembleCoreGenerator.shape</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator.memory_backed">TreeEnsembleCoreGenerator.memory_backed</a>
-  </li>
-  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator.slots">TreeEnsembleCoreGenerator.slots</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -459,9 +456,6 @@
     <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator.source_name">TreeEnsembleCoreGenerator.source_name</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator.level_stages">TreeEnsembleCoreGenerator.level_stages</a>
-  </li>
-  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator.sum_levels">TreeEnsembleCoreGenerator.sum_levels</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -477,19 +471,10 @@
     <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._no_load">TreeEnsembleCoreGenerator._no_load()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._load">TreeEnsembleCoreGenerator._load()</a>
+    <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._level">TreeEnsembleCoreGenerator._level()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._memory_level">TreeEnsembleCoreGenerator._memory_level()</a>
-  </li>
-  <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._baked_level">TreeEnsembleCoreGenerator._baked_level()</a>
-  </li>
-  <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._memory_leaves">TreeEnsembleCoreGenerator._memory_leaves()</a>
-  </li>
-  <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._baked_leaves">TreeEnsembleCoreGenerator._baked_leaves()</a>
+    <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._leaves">TreeEnsembleCoreGenerator._leaves()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._adder_tree">TreeEnsembleCoreGenerator._adder_tree()</a>
@@ -516,7 +501,7 @@
       <div class="fd-prose">
   <section id="module-dau_ml.tree_ensemble_generator">
 <span id="dau-ml-tree-ensemble-generator"></span><h1>dau_ml.tree_ensemble_generator<a class="headerlink" href="#module-dau_ml.tree_ensemble_generator" title="Link to this heading">¶</a></h1>
-<p>Renders the tree-ensemble core: one row per cycle, every tree walked in parallel.</p>
+<p>Renders a baked tree-ensemble core: one row per cycle, every tree walked in parallel.</p>
 <p>A row is one beat: its own quad row in slot 0, and <code class="docutils literal notranslate"><span class="pre">features</span></code> unsigned
 <code class="docutils literal notranslate"><span class="pre">feature_bits</span></code> fields from 32-bit field <code class="docutils literal notranslate"><span class="pre">feature_field</span></code> on (field 2 puts
 them behind the row’s key and value). The core hands on slot 0 with the
@@ -527,30 +512,22 @@ row a beat. A row whose margin is below the threshold becomes a whole pad
 beat, the wide lane’s drop; the smallest threshold keeps every row. A
 calibrated probability threshold is one integer compare on the margin
 because calibration is monotone.</p>
-<p>Two variants, chosen by <code class="docutils literal notranslate"><span class="pre">memory_backed</span></code>:</p>
-<ul class="simple">
-<li><p>memory-backed: every tree level keeps <code class="docutils literal notranslate"><span class="pre">(feature,</span> <span class="pre">threshold)</span></code> per node in a
-small memory addressed by the node index and every tree its leaves, all
-written by a LOAD batch (<code class="docutils literal notranslate"><span class="pre">cfg_load</span></code>), so a retrained model of the same
-shape or smaller is a reload, not a rebuild. The margin threshold is the
-image’s first entry, so a new probability bound is a reload too. A level
-costs three stages: read the node, select the feature, compare.</p></li>
-<li><p>baked: the model’s features, thresholds and leaves are constants in the
-rendered source, so the comparisons are against constants and a level is
-one stage. A new model is a new render and a rebuild; the margin threshold
-is the <code class="docutils literal notranslate"><span class="pre">cfg_threshold</span></code> port.</p></li>
-</ul>
-<p>Why generated: the baked variant’s constants are the model, and the memory
-variant shares its pipeline, adder tree and output path. The pipeline runs
-free (no stall enable across thousands of registers); an output FIFO absorbs
-backpressure and <code class="docutils literal notranslate"><span class="pre">input_ready</span></code> follows the rows in flight, so every row the
-core accepts has a FIFO slot when it leaves the pipeline.</p>
+<p>The model’s features, thresholds and leaves are constants in the rendered
+source, so the comparisons are against constants and a level is one stage. A
+new model is a new render and a rebuild; the margin threshold is the
+<code class="docutils literal notranslate"><span class="pre">cfg_threshold</span></code> port. The memory-backed core, whose model is a LOAD image,
+is the checked-in <code class="docutils literal notranslate"><span class="pre">dau_ml/hdl/dau_tree_ensemble.sv</span></code>, sized by module
+parameters, with the same adder tree and output path.</p>
+<p>Why generated: the constants are the model. The pipeline runs free (no stall
+enable across thousands of registers); an output FIFO absorbs backpressure
+and <code class="docutils literal notranslate"><span class="pre">input_ready</span></code> follows the rows in flight, so every row the core accepts
+has a FIFO slot when it leaves the pipeline.</p>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator" title="dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TreeEnsembleCoreGenerator</span></code></a></p></td>
-<td><p>Renders <code class="docutils literal notranslate"><span class="pre">module</span></code> for one shape, memory-backed or baked.</p></td>
+<td><p>Renders <code class="docutils literal notranslate"><span class="pre">module</span></code> baked for one shape: <code class="docutils literal notranslate"><span class="pre">model</span></code>, or the random model</p></td>
 </tr>
 </tbody>
 </table>
@@ -561,26 +538,20 @@ core accepts has a FIFO slot when it leaves the pipeline.</p>
 <dt class="sig sig-object py" id="dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_ml.tree_ensemble_generator.</span></span><span class="sig-name descname"><span class="pre">TreeEnsembleCoreGenerator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">/</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">**data:</span> <span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../../_modules/dau_ml/tree_ensemble_generator.html#TreeEnsembleCoreGenerator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">dau_core.generators.CoreGenerator</span></code></p>
-<p>Renders <code class="docutils literal notranslate"><span class="pre">module</span></code> for one shape, memory-backed or baked.</p>
-<p>A baked core renders <code class="docutils literal notranslate"><span class="pre">model</span></code>, or the random model <code class="docutils literal notranslate"><span class="pre">seed</span></code> names when
-there is none (the registry’s characterization points).</p>
+<p>Renders <code class="docutils literal notranslate"><span class="pre">module</span></code> baked for one shape: <code class="docutils literal notranslate"><span class="pre">model</span></code>, or the random model
+<code class="docutils literal notranslate"><span class="pre">seed</span></code> names when there is none (the registry’s characterization points).</p>
 <p>Create a new model by parsing and validating input data from keyword arguments.</p>
 <p>Raises [<cite>ValidationError</cite>][pydantic_core.ValidationError] if the input data cannot be
 validated to form a valid model.</p>
 <p><cite>self</cite> is explicitly positional-only to allow <cite>self</cite> as a field name.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator.module">
-<span class="sig-name descname"><span class="pre">module</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dau_tree_ensemble'</span></em><a class="headerlink" href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator.module" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">module</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'dau_tree_ensemble_baked'</span></em><a class="headerlink" href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator.module" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator.shape">
 <span class="sig-name descname"><span class="pre">shape</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../tree_ensemble/index.html#dau_ml.tree_ensemble.TreeEnsembleShape" title="dau_ml.tree_ensemble.TreeEnsembleShape"><span class="pre">dau_ml.tree_ensemble.TreeEnsembleShape</span></a></em><a class="headerlink" href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator.shape" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator.memory_backed">
-<span class="sig-name descname"><span class="pre">memory_backed</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></em><a class="headerlink" href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator.memory_backed" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -616,11 +587,6 @@ This is useful if you want to do some validation that requires the entire model 
 <dd></dd></dl>
 
 <dl class="py property">
-<dt class="sig sig-object py" id="dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator.level_stages">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">level_stages</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator.level_stages" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="py property">
 <dt class="sig sig-object py" id="dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator.sum_levels">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">sum_levels</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator.sum_levels" title="Link to this definition">¶</a></dt>
 <dd><p>Operand counts down the adder tree, the leaves first.</p>
@@ -652,28 +618,13 @@ Additionally, if kwargs are passed instead of the context, it will use these to 
 <dd></dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._load">
-<span class="sig-name descname"><span class="pre">_load</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../tree_ensemble/index.html#dau_ml.tree_ensemble.TreeEnsembleShape" title="dau_ml.tree_ensemble.TreeEnsembleShape"><span class="pre">dau_ml.tree_ensemble.TreeEnsembleShape</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/tree_ensemble_generator.html#TreeEnsembleCoreGenerator._load"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._load" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._level">
+<span class="sig-name descname"><span class="pre">_level</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/tree_ensemble_generator.html#TreeEnsembleCoreGenerator._level"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._level" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._memory_level">
-<span class="sig-name descname"><span class="pre">_memory_level</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/tree_ensemble_generator.html#TreeEnsembleCoreGenerator._memory_level"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._memory_level" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._baked_level">
-<span class="sig-name descname"><span class="pre">_baked_level</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/tree_ensemble_generator.html#TreeEnsembleCoreGenerator._baked_level"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._baked_level" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._memory_leaves">
-<span class="sig-name descname"><span class="pre">_memory_leaves</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/tree_ensemble_generator.html#TreeEnsembleCoreGenerator._memory_leaves"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._memory_leaves" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._baked_leaves">
-<span class="sig-name descname"><span class="pre">_baked_leaves</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/tree_ensemble_generator.html#TreeEnsembleCoreGenerator._baked_leaves"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._baked_leaves" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._leaves">
+<span class="sig-name descname"><span class="pre">_leaves</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/tree_ensemble_generator.html#TreeEnsembleCoreGenerator._leaves"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._leaves" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py method">
@@ -735,9 +686,6 @@ Additionally, if kwargs are passed instead of the context, it will use these to 
     <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator.shape">TreeEnsembleCoreGenerator.shape</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator.memory_backed">TreeEnsembleCoreGenerator.memory_backed</a>
-  </li>
-  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator.slots">TreeEnsembleCoreGenerator.slots</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -756,9 +704,6 @@ Additionally, if kwargs are passed instead of the context, it will use these to 
     <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator.source_name">TreeEnsembleCoreGenerator.source_name</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator.level_stages">TreeEnsembleCoreGenerator.level_stages</a>
-  </li>
-  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator.sum_levels">TreeEnsembleCoreGenerator.sum_levels</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -774,19 +719,10 @@ Additionally, if kwargs are passed instead of the context, it will use these to 
     <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._no_load">TreeEnsembleCoreGenerator._no_load()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._load">TreeEnsembleCoreGenerator._load()</a>
+    <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._level">TreeEnsembleCoreGenerator._level()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._memory_level">TreeEnsembleCoreGenerator._memory_level()</a>
-  </li>
-  <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._baked_level">TreeEnsembleCoreGenerator._baked_level()</a>
-  </li>
-  <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._memory_leaves">TreeEnsembleCoreGenerator._memory_leaves()</a>
-  </li>
-  <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._baked_leaves">TreeEnsembleCoreGenerator._baked_leaves()</a>
+    <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._leaves">TreeEnsembleCoreGenerator._leaves()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator._adder_tree">TreeEnsembleCoreGenerator._adder_tree()</a>

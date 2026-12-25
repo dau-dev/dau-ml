@@ -5,14 +5,16 @@ dau_ml.tests.dau_tree_ensemble_tb
 
 .. autoapi-nested-parse::
 
-   Tree-ensemble core: every output beat equals the golden's, under backpressure,
-   across batches and, for the memory-backed core, across reloads. A memory-backed
-   core takes its margin threshold from the LOAD image, a baked one from
-   ``cfg_threshold``.
+   Tree-ensemble cores: every output beat equals the golden's, under backpressure,
+   across batches and, for the memory-backed core, across reloads, including a
+   model smaller than the core in every dimension. A memory-backed core takes
+   its margin threshold from the LOAD image, a baked one from ``cfg_threshold``.
 
-   The rendered generator arrives as JSON in ``DAU_TREE_ENSEMBLE_GENERATOR``, so
-   the bench scores with the exact shape (and, for a baked core, the exact model)
-   the source was rendered from.
+   The memory-backed core's shape arrives as JSON in ``DAU_TREE_ENSEMBLE_SHAPE``,
+   the parameters its build was elaborated with; it reads its features from
+   field 2 of a four-slot beat. A baked core's generator arrives as JSON in
+   ``DAU_TREE_ENSEMBLE_GENERATOR``, so the bench scores with the exact shape,
+   beat and model the source was rendered from.
 
 
 
@@ -25,12 +27,20 @@ Attributes
    dau_ml.tests.dau_tree_ensemble_tb.MASK32
 
 
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_ml.tests.dau_tree_ensemble_tb.Core
+
+
 Functions
 ---------
 
 .. autoapisummary::
 
-   dau_ml.tests.dau_tree_ensemble_tb._generator
+   dau_ml.tests.dau_tree_ensemble_tb._core
    dau_ml.tests.dau_tree_ensemble_tb._pad
    dau_ml.tests.dau_tree_ensemble_tb._random_beat
    dau_ml.tests.dau_tree_ensemble_tb._features
@@ -47,6 +57,7 @@ Functions
    dau_ml.tests.dau_tree_ensemble_tb.two_thresholds_on_one_model_drop_the_rows_below_each
    dau_ml.tests.dau_tree_ensemble_tb.batches_reuse_the_core_with_their_own_config
    dau_ml.tests.dau_tree_ensemble_tb.a_reload_between_batches_replaces_the_model
+   dau_ml.tests.dau_tree_ensemble_tb.a_model_smaller_than_the_core_scores_as_itself
    dau_ml.tests.dau_tree_ensemble_tb.an_image_of_the_wrong_length_reports_a_load_error
    dau_ml.tests.dau_tree_ensemble_tb.sustained_ingest_meets_registry_floor
 
@@ -62,18 +73,52 @@ Module Contents
    :value: 4294967295
 
 
-.. py:function:: _generator() -> dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator
+.. py:class:: Core
 
-.. py:function:: _pad(generator: dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator) -> int
+   Bases: :py:obj:`NamedTuple`
 
-.. py:function:: _random_beat(generator: dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator, rng: random.Random) -> int
+
+   What the bench needs to know of the core under test.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:attribute:: shape
+      :type:  dau_ml.tree_ensemble.TreeEnsembleShape
+
+
+   .. py:attribute:: slots
+      :type:  int
+
+
+   .. py:attribute:: feature_field
+      :type:  int
+
+
+   .. py:attribute:: baked
+      :type:  dau_ml.tree_ensemble.TreeEnsembleModel | None
+
+
+   .. py:property:: memory_backed
+      :type: bool
+
+
+
+.. py:function:: _core() -> Core
+
+.. py:function:: _pad(core: Core) -> int
+
+.. py:function:: _random_beat(core: Core, rng: random.Random) -> int
 
    Random bits everywhere: the row's own fields, the features and any payload.
 
 
-.. py:function:: _features(generator: dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator, beat: int) -> list[int]
+.. py:function:: _features(core: Core, beat: int, count: int) -> list[int]
 
-.. py:function:: _expected(generator: dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator, model: dau_ml.tree_ensemble.TreeEnsembleModel, beats, *, dst: int, threshold: int) -> list[int]
+   The first ``count`` features of ``beat``, each as wide as the core's.
+
+
+.. py:function:: _expected(core: Core, model: dau_ml.tree_ensemble.TreeEnsembleModel, beats, *, dst: int, threshold: int) -> list[int]
 
 .. py:function:: _drive_config(dut, *, load: bool = False, dst: int = 0, threshold: int = NO_THRESHOLD) -> None
 
@@ -85,7 +130,7 @@ Module Contents
    :async:
 
 
-.. py:function:: _image_beats(generator: dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator, model: dau_ml.tree_ensemble.TreeEnsembleModel, threshold: int) -> list[int]
+.. py:function:: _image_beats(core: Core, model: dau_ml.tree_ensemble.TreeEnsembleModel, threshold: int) -> list[int]
 
 .. py:function:: _load(dut, model: dau_ml.tree_ensemble.TreeEnsembleModel, threshold: int) -> None
    :async:
@@ -118,7 +163,7 @@ Module Contents
    driven here on a baked core).
 
 
-.. py:function:: _median_margin(generator: dau_ml.tree_ensemble_generator.TreeEnsembleCoreGenerator, model: dau_ml.tree_ensemble.TreeEnsembleModel, beats) -> int
+.. py:function:: _median_margin(core: Core, model: dau_ml.tree_ensemble.TreeEnsembleModel, beats) -> int
 
 .. py:function:: random_ensembles_match_golden_under_backpressure(dut)
    :async:
@@ -139,6 +184,15 @@ Module Contents
 
 .. py:function:: a_reload_between_batches_replaces_the_model(dut)
    :async:
+
+
+.. py:function:: a_model_smaller_than_the_core_scores_as_itself(dut)
+   :async:
+
+
+   Fewer trees, less depth, fewer and narrower features and narrower
+   leaves than the core, padded to its shape on the host: each row scores
+   as the smaller model scores the features it was encoded with.
 
 
 .. py:function:: an_image_of_the_wrong_length_reports_a_load_error(dut)
