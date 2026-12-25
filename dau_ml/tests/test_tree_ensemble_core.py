@@ -11,7 +11,7 @@ import pytest
 from dau_core.cores import LoadImageKind
 from dau_core.registry import core, core_group, tile
 
-from dau_ml.tree_ensemble import NO_THRESHOLD, TreeEnsembleModel, TreeEnsembleShape, tree_ensemble_margins
+from dau_ml.tree_ensemble import FEATURE_FIELD, NO_THRESHOLD, TreeEnsembleModel, TreeEnsembleShape, tree_ensemble_margins
 from dau_ml.tree_ensemble_generator import TreeEnsembleCoreGenerator
 
 HDL = Path(__file__).parent.parent / "hdl"
@@ -155,6 +155,8 @@ def test_the_memory_backed_core_is_one_module_sized_by_its_parameters() -> None:
     # each measured point gives all six parameters
     assert definition.resources is not None
     assert {(p.params["TREES"], p.params["DEPTH"]) for p in definition.resources} == {(100, 6), (100, 4), (512, 6)}
+    # the module reads its features from the field hosts pack them at
+    assert f"localparam int FOFF = {32 * FEATURE_FIELD};" in definition.source_path().read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize(("name", "depth"), [("tree-ensemble-baked", 6), ("tree-ensemble-baked-d4", 4)])
