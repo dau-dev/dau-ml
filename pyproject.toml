@@ -1,6 +1,7 @@
 [build-system]
 requires = [
     "hatchling",
+    "hatch-rs>=0.6.1",
 ]
 build-backend = "hatchling.build"
 
@@ -18,6 +19,7 @@ keywords = []
 
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Programming Language :: Rust",
     "Programming Language :: Python",
     "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Python :: Implementation :: PyPy",
@@ -33,6 +35,7 @@ dependencies = [
     # the search-path bridge that honours the hydra.lernaplugins entry point below
     "lerna>=2.0.4",
     "numpy",
+    "polars>=2",
     "scikit-learn",
     "xgboost",
 ]
@@ -42,7 +45,6 @@ bench = [
     "onnx",
     "onnxmltools",
     "onnxruntime",
-    "polars",
     "tl2cgen",
     "treelite>=4,<5",
 ]
@@ -53,9 +55,11 @@ develop = [
     "build",
     "bump-my-version",
     "check-dist",
+    "cibuildwheel",
     "cocotb",
     "codespell",
     "dau-sim",
+    "hatch-rs>=0.6.1",
     "hatchling",
     "lightgbm",
     "mdformat",
@@ -64,7 +68,6 @@ develop = [
     "onnx",
     "onnxmltools",
     "onnxruntime",
-    "polars",
     "pytest",
     "pytest-cov",
     "ruff",
@@ -92,6 +95,11 @@ current_version = "0.0.0"
 commit = true
 tag = true
 commit_args = "-s"
+pre_commit_hooks = [
+    "cargo update --workspace",
+    "cargo update --manifest-path rust/Cargo.toml --workspace",
+    "git add Cargo.lock rust/Cargo.lock",
+]
 
 [[tool.bumpversion.files]]
 filename = "dau_ml/__init__.py"
@@ -102,6 +110,41 @@ replace = '__version__ = "{new_version}"'
 filename = "pyproject.toml"
 search = 'version = "{current_version}"'
 replace = 'version = "{new_version}"'
+
+[[tool.bumpversion.files]]
+filename = "Cargo.toml"
+search = 'version = "{current_version}"'
+replace = 'version = "{new_version}"'
+
+[[tool.bumpversion.files]]
+filename = "rust/Cargo.toml"
+search = 'version = "{current_version}"'
+replace = 'version = "{new_version}"'
+
+[tool.cibuildwheel]
+build = "cp312-*"
+test-command = "pytest -vvv {project}/dau_ml/tests"
+test-extras = "develop"
+
+[tool.cibuildwheel.linux]
+before-all = """
+curl https://sh.rustup.rs -sSf | sh -s -- --default-toolchain=stable --profile=minimal -y
+rustup target add aarch64-unknown-linux-gnu
+rustup target add x86_64-unknown-linux-gnu
+rustup show
+"""
+before-build = "cargo clean --manifest-path {package}/Cargo.toml && rm -f {package}/dau_ml/*.so"
+environment = {PATH="$HOME/.cargo/bin:$PATH", CARGO_TERM_COLOR="always"}
+skip = "*i686* *musllinux*"
+
+[tool.cibuildwheel.macos]
+environment = {PATH="$HOME/.cargo/bin:$PATH", CARGO_TERM_COLOR="always", MACOSX_DEPLOYMENT_TARGET="11.0"}
+archs = "arm64"
+
+[tool.cibuildwheel.windows]
+environment = {PATH="$UserProfile\\.cargo\\bin;$PATH", CARGO_TERM_COLOR="always"}
+skip = "*win32 *arm64"
+
 
 [tool.coverage.run]
 branch = true
@@ -122,23 +165,44 @@ exclude_also = [
 ignore_errors = true
 fail_under = 50
 
-[tool.hatch.build]
-artifacts = []
-
 [tool.hatch.build.sources]
 src = "/"
+
+[tool.hatch.build.hooks.hatch-rs]
+verbose = true
+abi3 = true
+module = "dau_ml"
+path = "."
+env = { PYO3_BUILD_EXTENSION_MODULE = "1" }
 
 [tool.hatch.build.targets.sdist]
 packages = [
     "dau_ml",
+    "rust",
+    "Cargo.toml",
+    "Cargo.lock",
+]
+exclude = [
+    "*.dll",
+    "*.dylib",
+    "*.so",
+    "*.pyd",
+    "rust/Makefile",
+    "target",
 ]
 
 [tool.hatch.build.targets.wheel]
+artifacts = [
+    "dau_ml/*.dll",
+    "dau_ml/*.dylib",
+    "dau_ml/*.so",
+]
 packages = [
     "dau_ml",
 ]
-
-[tool.hatch.build.targets.wheel.shared-data]
+exclude = [
+    "rust",
+]
 
 [tool.pytest.ini_options]
 addopts = [

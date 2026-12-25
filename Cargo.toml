@@ -1,0 +1,24 @@
+[package]
+name = "dau_ml_py"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "dau_ml"
+path = "rust/python/lib.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+dau_ml = { path = "./rust", version = "*" }
+polars = { version = "0.55", default-features = false }
+# every integer dtype, so a plugin can be given any integer column
+polars-core = { version = "0.55", default-features = false, features = ["dtype-i8", "dtype-i16", "dtype-i128", "dtype-u8", "dtype-u16", "dtype-u128"] }
+# the version pyo3-polars builds against; abi3 keeps the library to the stable ABI
+pyo3 = { version = "0.29", features = ["abi3"] }
+pyo3-polars = { version = "0.28", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+panic = 'abort'
+lto = true

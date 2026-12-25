@@ -3,9 +3,12 @@
 A tree ensemble from LightGBM or scikit-learn becomes a `Scorer`
 the same way an XGBoost booster does. Train it on the encoded integer
 columns, convert it, and use `scorer.predict(...)` inside a polars `filter`.
-dau-polars reads the scorer to put the model on a tree-ensemble core.
+`scorer.predict(...)` is a native polars expression, a plugin compiled from
+this repository's `rust/` directory, so the host scores the rows with no card.
+dau-polars reads the model back from the plugin call in the query plan to put
+it on a tree-ensemble core.
 [Model sources](../reference/model-sources.md) lists the models each
-converter accepts and the shapes the cores take.
+converter accepts, the shapes the cores take and what the plugin call holds.
 
 LightGBM is an optional dependency:
 
@@ -116,4 +119,26 @@ model = GradientBoostingClassifier(n_estimators=30, max_depth=3).fit(signed[:300
 scorer = row_scorer_from_sklearn(model)
 quad = pl.DataFrame(signed[3000:], schema=["a", "b", "c"])
 print(quad.filter(scorer.predict("a", "b", "c") > 0.5).height, "rows above 0.5")
+```
+
+## Read the model back from a query plan
+
+In a serialized plan, `scorer.predict(...)` is an `FfiPlugin` node whose
+`symbol` is `predict_trees`. Its `kwargs` hold the model as plain data, which
+polars pickles. `dau_core.tiles.unpickled_plugins` turns them back into a
+dict, and `scorer_from_kwargs` rebuilds the scorer from it:
+
+```python
+import json
+
+from dau_core.tiles import unpickled_plugins
+
+from dau_ml.scorer import scorer_from_kwargs
+
+plan = unpickled_plugins(json.loads(scorer.predict("a", "b", "c").meta.serialize(format="json")))
+call = plan["Function"]["function"]["FfiPlugin"]
+rebuilt = scorer_from_kwargs(call["kwargs"])
+assert call["symbol"] == "predict_trees"
+assert rebuilt.row_tree_ensemble == scorer.row_tree_ensemble
+assert rebuilt.margin_threshold(0.5, strict=True) == scorer.margin_threshold(0.5, strict=True)
 ```

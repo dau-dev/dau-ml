@@ -22,6 +22,15 @@ with :class:`~dau_ml.encoding.FeatureEncoding`, as a tree ensemble's are).
 Every score is exact: features are 16 bits, weights 18 and there are at most
 28 terms, so each sum stays far below 2**53 and float64 matrix products, the
 host's fastest form, are exact.
+
+:meth:`LinearScorer.predict` is the native plugin function ``predict_linear``
+of the compiled library (:mod:`dau_ml.native`) over the integer columns,
+elementwise, a null wherever a column is null. Its keyword arguments, as a
+serialized plan holds them, are plain data: ``weights`` (one list per
+vector), ``bias``, ``op`` (``"score"`` or ``"argmax"``), ``frac_bits``,
+``offset``, ``feature_bits`` (the unsigned width a staged column must fit)
+and ``logistic``. :func:`linear_scorer_from_kwargs` builds the scorer back
+from them.
 """
 
 from __future__ import annotations
@@ -31,13 +40,16 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
+from dau_ml import native
 from dau_ml.dot_product import BIAS_BITS, FEATURE_BITS, WEIGHT_BITS, DotOp, DotProductModel
 from dau_ml.encoding import FeatureEncoding
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     import polars as pl
 
-__all__ = ("LinearScorer",)
+__all__ = ("LinearScorer", "linear_scorer_from_kwargs")
 
 _FEATURE_MAX = (1 << FEATURE_BITS) - 1
 _INT32_MAX = (1 << 31) - 1
@@ -142,10 +154,11 @@ class LinearScorer:
         return scores[:, 0] if self.op is DotOp.SCORE else np.argmax(scores, axis=1)
 
     def probability(self, score: Any) -> np.ndarray:
+        """The probability ``predict`` gives each integer score, computed by
+        the same compiled code."""
         if not self.logistic:
             raise ValueError("only a logistic score has a probability")
-        # the logistic function, without overflow far from zero
-        return np.exp(-np.logaddexp(0.0, -np.asarray(score, dtype=np.float64) / 2**self.frac_bits))
+        return native.linear_probability(score, self.frac_bits)
 
     def score_threshold(self, p: float, strict: bool) -> int:
         """Smallest score whose probability is above ``p`` (``strict``) or at
@@ -157,24 +170,33 @@ class LinearScorer:
         hi = bias + int(np.maximum(weights, 0).sum()) * _FEATURE_MAX + 1
         while lo < hi:
             mid = (lo + hi) // 2
-            probability = self.probability(mid)
+            probability = self.probability(mid)[0]
             if probability > p or (not strict and probability == p):
                 hi = mid
             else:
                 lo = mid + 1
         return lo
 
-    def __call__(self, struct: pl.Series) -> pl.Series:
-        import polars as pl
-
-        values = self.values(struct.struct.unnest().to_numpy())
-        if self.logistic:
-            return pl.Series(self.probability(values), dtype=pl.Float64)
-        return pl.Series(values, dtype=pl.Int64)
-
     def predict(self, *columns: str) -> pl.Expr:
         """The model over ``columns`` as a polars expression: a probability
-        for a logistic score, else the score or the class."""
-        import polars as pl
+        (``Float64``) for a logistic score, else the score or the class
+        (``Int64``)."""
+        kwargs = {
+            "weights": [list(vector) for vector in self.model.weights],
+            "bias": list(self.model.bias),
+            "op": self.op.name.lower(),
+            "frac_bits": self.frac_bits,
+            "offset": self.offset,
+            "feature_bits": FEATURE_BITS,
+            "logistic": self.logistic,
+        }
+        return native.predict("predict_linear", columns, kwargs)
 
-        return pl.struct(*columns).map_batches(self, return_dtype=pl.Float64 if self.logistic else pl.Int64)
+
+def linear_scorer_from_kwargs(kwargs: Mapping[str, Any]) -> LinearScorer:
+    """The scorer whose ``predict`` made a ``predict_linear`` plugin call
+    with ``kwargs``, as read from a query plan."""
+    model = DotProductModel(weights=tuple(map(tuple, kwargs["weights"])), bias=tuple(kwargs["bias"]))
+    return LinearScorer(
+        model=model, op=DotOp[kwargs["op"].upper()], frac_bits=kwargs["frac_bits"], offset=kwargs["offset"], logistic=kwargs["logistic"]
+    )

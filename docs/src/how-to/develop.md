@@ -13,11 +13,14 @@ cd dau-ml
 make develop
 ```
 
-`make develop` installs the package in editable mode with its development
-dependencies. They include cocotb and `dau-sim` for the benches, and the CPU
-scorers in `dau_ml.baselines` (polars, ONNX Runtime, TL2cgen and Treelite),
-which a user installs with the `bench` extra. `make` with no arguments lists
-the targets.
+`make develop` installs the Rust tools (rustfmt, clippy, cargo-nextest and
+cargo-llvm-cov) and the package in editable mode with its development
+dependencies, and builds the plugin library from `rust/` into
+`dau_ml/dau_ml.abi3.so`. It needs a Rust toolchain on `PATH`. The
+dependencies include cocotb and `dau-sim` for the benches, and the CPU
+scorers in `dau_ml.baselines` (ONNX Runtime, TL2cgen and Treelite), which a
+user installs with the `bench` extra. `make build` rebuilds the library after
+a change under `rust/`. `make` with no arguments lists the targets.
 
 The benches need Verilator on `PATH`, and skip without it. Nothing in this
 repository needs Vivado. Resource points for a core are measured with
@@ -34,9 +37,9 @@ uv pip install "dau-core @ git+https://github.com/dau-dev/dau-core.git@main"
 ## Lint, type-check, test
 
 ```bash
-make lint       # ruff, mdformat and codespell
+make lint       # clippy, rustfmt, ruff, mdformat and codespell
 make checks     # distribution check and ty
-make coverage   # the suite, with coverage
+make coverage   # the Python and Rust suites, with coverage
 ```
 
 `make coverage` includes the benches when Verilator is installed. CI runs them

@@ -92,6 +92,52 @@ the default 18 bits, and so does an isolation forest, whose path lengths fit
 at `frac_bits=12`. A random forest's leaves are at
 most 1 and fit at the default of 16.
 
+## In a query plan
+
+`scorer.predict(*columns)` on a `Scorer` or a `RowScorer` is a call of the
+plugin function `predict_trees` from the library compiled out of `rust/`
+(`dau_ml/dau_ml.abi3.so` once built). It is elementwise and returns `Float64`.
+The columns are its arguments, in the model's feature order, of any integer
+dtype, and a null in any of them gives a null. In a serialized plan it is an
+`FfiPlugin` node with `symbol` `predict_trees`, and its `kwargs` are plain
+data:
+
+| Key                                             | Value                                                                                                                                                                                         |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `feature`, `threshold`, `left`, `right`, `leaf` | the `IntegerEnsemble` node arrays, one list of integers per tree                                                                                                                              |
+| `base`                                          | the base margin, an integer                                                                                                                                                                   |
+| `depth`                                         | the steps from a root to every leaf                                                                                                                                                           |
+| `output`                                        | `{"link", "frac_bits", "divisor", "calibrator"}`: `link` is `logistic`, `identity` or `isolation`, and `calibrator` is null or the isotonic knots `{"x", "y", "frac_bits"}` of a `Calibrator` |
+| `features`                                      | the number of columns the model reads                                                                                                                                                         |
+| `feature_bits`, `signed`                        | the columns' integers: unsigned `feature_bits`-bit for a `Scorer`, signed 32-bit (`signed` true) for a `RowScorer`                                                                            |
+
+`dau_ml.scorer.scorer_from_kwargs(kwargs)` returns the `Scorer` or
+`RowScorer` that made the call. `LinearScorer.predict(*columns)` is a call of
+`predict_linear`, which returns the probability of a logistic score as
+`Float64` and otherwise the score or the class as `Int64`. Its `kwargs` are
+`weights` (one list per vector), `bias`, `op` (`score` or `argmax`),
+`frac_bits`, `offset`, `feature_bits` and `logistic`, and
+`dau_ml.linear_model.linear_scorer_from_kwargs(kwargs)` returns the scorer.
+
+`scorer.probability(margin)`, and so `scorer.margin_threshold(p, strict)`,
+call the same compiled code as the plugin, so `predict(...) > p` on the host
+keeps exactly the rows whose margin is at least `margin_threshold(p, True)`.
+`import dau_ml` and the converters work without the compiled library. Only
+`predict`, `probability` and `margin_threshold` need it, and they raise
+`ImportError` saying that the native library is not built.
+
+## Host throughput
+
+Scoring 6,000,000 rows of 28 16-bit encoded features with an XGBoost model of
+100 trees of depth 6 (`frame.lazy().select(scorer.predict(*columns))`, best of
+three on an 18-core Apple silicon Mac, polars 2.2):
+
+| Engine                    | ns per row |
+| ------------------------- | ---------- |
+| in-memory, one thread     | 492        |
+| streaming, one thread     | 499        |
+| streaming, all 18 threads | 42.5       |
+
 ## Quantization bound
 
 Rounding each leaf and the base to `frac_bits` fractional bits moves the
