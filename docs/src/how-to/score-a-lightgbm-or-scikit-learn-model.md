@@ -1,6 +1,6 @@
 # Score a LightGBM or scikit-learn model
 
-A gradient-boosted model from LightGBM or scikit-learn becomes a `Scorer`
+A tree ensemble from LightGBM or scikit-learn becomes a `Scorer`
 the same way an XGBoost booster does. Train it on the encoded integer
 columns, convert it, and use `scorer.predict(...)` inside a polars `filter`.
 dau-polars reads the scorer to put the model on a tree-ensemble core.
@@ -76,6 +76,28 @@ target = X[:, 0] * 3.0 + X[:, 1]
 regressor = GradientBoostingRegressor(n_estimators=40, max_depth=3).fit(Q[:3000], target[:3000])
 scorer = from_sklearn(regressor, frac_bits=12)
 print(scorer.tree_ensemble.shape.leaf_bits, "leaf bits;", frame.filter(scorer.predict(*columns) > 1.0).height, "rows above 1.0")
+```
+
+## Score a random forest or an isolation forest
+
+`from_sklearn` takes a `RandomForestClassifier` or `ExtraTreesClassifier`,
+whose output is the averaged probability, and an `IsolationForest`, whose
+output is its anomaly score. Bound a forest's depth with `max_depth`, and an
+isolation forest's with `max_samples` (64 gives trees of depth 6). An
+isolation forest needs `frac_bits=12` for its leaves to fit the cores:
+
+```python
+from sklearn.ensemble import IsolationForest, RandomForestClassifier
+
+forest = RandomForestClassifier(n_estimators=50, max_depth=6, random_state=0).fit(Q[:3000], y[:3000])
+scorer = from_sklearn(forest)
+print(frame.filter(scorer.predict(*columns) > 0.9).height, "rows above 0.9")
+
+isolation = IsolationForest(n_estimators=50, max_samples=64, random_state=0).fit(Q[:3000])
+scorer = from_sklearn(isolation, frac_bits=12)
+outliers = frame.filter(scorer.predict(*columns) < isolation.offset_)
+assert outliers.height == (isolation.predict(Q[3000:]) == -1).sum()
+print(outliers.height, "outliers")
 ```
 
 ## Score up to four integer columns as a row stage

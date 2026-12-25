@@ -9,11 +9,11 @@ threshold, each leaf is an integer in fixed point with `frac_bits`
 fractional bits (16 by default), and the margin is the exact sum of the base
 and the leaves reached.
 
-| Function                                    | Model                                                                                                                                     | Output (`scorer.probability`) |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| `from_xgboost`, `row_scorer_from_xgboost`   | XGBoost `Booster`, `binary:logistic`                                                                                                      | sigmoid of the margin         |
-| `from_lightgbm`, `row_scorer_from_lightgbm` | LightGBM `Booster`, `LGBMClassifier` or `LGBMRegressor`                                                                                   | see below                     |
-| `from_sklearn`, `row_scorer_from_sklearn`   | scikit-learn `GradientBoostingClassifier`, `GradientBoostingRegressor`, `HistGradientBoostingClassifier`, `HistGradientBoostingRegressor` | see below                     |
+| Function                                    | Model                                                                                                                                                                                                          | Output (`scorer.probability`) |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| `from_xgboost`, `row_scorer_from_xgboost`   | XGBoost `Booster`, `binary:logistic`                                                                                                                                                                           | sigmoid of the margin         |
+| `from_lightgbm`, `row_scorer_from_lightgbm` | LightGBM `Booster`, `LGBMClassifier` or `LGBMRegressor`                                                                                                                                                        | see below                     |
+| `from_sklearn`, `row_scorer_from_sklearn`   | scikit-learn `GradientBoostingClassifier`, `GradientBoostingRegressor`, `HistGradientBoostingClassifier`, `HistGradientBoostingRegressor`, `RandomForestClassifier`, `ExtraTreesClassifier`, `IsolationForest` | see below                     |
 
 The model must be trained on the encoded integer columns themselves
 (`FeatureEncoding.encode` for a `Scorer`, signed 32-bit integers for a
@@ -48,6 +48,17 @@ not.
 | `GradientBoostingRegressor` with `loss` `squared_error`, `absolute_error`, `huber` or `quantile`      | prediction, the margin                 |
 | `HistGradientBoostingRegressor` with `loss` `squared_error`, `absolute_error` or `quantile`           | prediction, the margin                 |
 
+| `RandomForestClassifier`, `ExtraTreesClassifier` with two classes and one output | probability, the margin over `2**frac_bits` times the tree count |
+| `IsolationForest` | anomaly score `score_samples`, `-2**(-x)` with `x` the margin over `2**frac_bits` times the tree count times the average path length of `max_samples_` |
+
+A random forest's leaf is its fraction of the positive class, so the margin
+is the sum of those fractions and `predict_proba` is their mean. An
+isolation forest's leaf is its path length, the leaf's depth plus the
+average path length of the training samples in it, so the margin is the
+summed path length. The anomaly score rises with it, and a filter such as
+`scorer.predict(...) < model.offset_`, which keeps the rows `predict` calls
+outliers, is one compare on the margin.
+
 `from_sklearn` raises `ValueError` for a multiclass classifier, for
 `loss="exponential"`, for the `poisson` and `gamma` losses, for categorical
 splits, and for a `GradientBoosting*` model whose `init` estimator is not a
@@ -62,8 +73,12 @@ no public view of their trees.
 A tree that is not full, or shallower than a core, is padded to a full tree
 by repeating its leaves, which leaves the margin unchanged. The converters
 raise `ValueError` for a model no tree-ensemble core can be built for: trees
-deeper than 8 levels (the message names `max_depth`, or `num_leaves` for
-LightGBM), more than 1024 trees, or a margin of more than 32 bits.
+deeper than 8 levels (the message names `max_depth`, `num_leaves` for
+LightGBM, or `max_samples` for an isolation forest), more than 1024 trees,
+or a margin of more than 32 bits. A random forest's trees have no depth
+limit unless `max_depth` is set. An isolation forest's trees are
+`ceil(log2(max_samples))` deep, so `max_samples` of 64 or less fits the
+depth-6 cores and the default of 256 does not.
 
 The declared cores are smaller than that. `tree-ensemble` takes up to 100
 trees of depth 6, `tree-ensemble-d4` up to 100 of depth 4 and
@@ -71,7 +86,9 @@ trees of depth 6, `tree-ensemble-d4` up to 100 of depth 4 and
 leaves. A model larger than all of them in any of those dimensions still
 scores on the CPU, and dau-polars reports which dimension kept it off the
 card. A regressor with a target of large magnitude needs a smaller
-`frac_bits` for its leaves to fit 18 bits.
+`frac_bits` for its leaves to fit 18 bits, and so does an isolation forest,
+whose path lengths fit at `frac_bits=12`. A random forest's leaves are at
+most 1 and fit at the default of 16.
 
 ## Quantization bound
 
@@ -81,6 +98,14 @@ margin is within `ensemble.margin_error_bound()`, `(trees + 1) * 2**-(frac_bits 
 of the library's own margin. A probability or a prediction compared with a
 threshold can therefore differ from the library's `predict_proba` or
 `predict` only on a row whose library margin is within that bound of the
-threshold's margin. The tests in
-`dau_ml/tests/test_lightgbm_and_sklearn_scorers.py` check the bound and the
-decisions on randomized models from each source.
+threshold's margin.
+
+For a random forest and an isolation forest the bound applies to `x`, the
+margin over its divisor: `x` is within `margin_error_bound() / divisor` of
+the library's mean probability, or of its mean path length over the average
+path length of `max_samples_`. Both forests have no base, so the bound is
+looser than it needs to be by one half unit in the last place.
+
+The tests in `dau_ml/tests/test_lightgbm_and_sklearn_scorers.py` and
+`dau_ml/tests/test_forest_scorers.py` check the bound and the decisions on
+randomized models from each source.
