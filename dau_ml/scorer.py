@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import xgboost as xgb
@@ -10,12 +10,22 @@ from dau_ml.golden import IntegerEnsemble
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
+    import lightgbm as lgb
     import polars as pl
 
     from dau_ml.row_tree_ensemble import RowTreeEnsembleModel
     from dau_ml.tree_ensemble import TreeEnsembleModel
 
-__all__ = ("RowScorer", "Scorer", "from_xgboost", "row_scorer_from_xgboost")
+__all__ = (
+    "RowScorer",
+    "Scorer",
+    "from_lightgbm",
+    "from_sklearn",
+    "from_xgboost",
+    "row_scorer_from_lightgbm",
+    "row_scorer_from_sklearn",
+    "row_scorer_from_xgboost",
+)
 
 
 def _margin_threshold(probability: "Callable[[np.ndarray], np.ndarray]", leaves: "Sequence[Sequence[int]]", p: float, strict: bool) -> int:
@@ -136,3 +146,39 @@ def row_scorer_from_xgboost(booster: xgb.Booster, calibrator: Calibrator | None 
     calibrator the probability is the booster's sigmoid of the margin."""
     ensemble = IntegerEnsemble.from_xgboost(booster, frac_bits=frac_bits)
     return RowScorer(ensemble, ensemble.row_tree_ensemble(booster.num_features()), calibrator)
+
+
+def from_lightgbm(model: "lgb.Booster | Any", calibrator: Calibrator | None = None, feature_bits: int = 16, frac_bits: int = 16) -> Scorer:
+    """A scorer for a LightGBM booster, or a fitted ``LGBMClassifier`` or
+    ``LGBMRegressor``, trained on ``feature_bits``-bit encoded integers, with
+    leaves at ``frac_bits`` fractional bits (see
+    :meth:`IntegerEnsemble.from_lightgbm` for what it takes). Without a
+    calibrator a classifier's probability is the booster's sigmoid of the
+    margin, and a regressor's prediction is the margin."""
+    ensemble = IntegerEnsemble.from_lightgbm(model, frac_bits=frac_bits)
+    return Scorer(ensemble, ensemble.tree_ensemble(getattr(model, "booster_", model).num_feature(), feature_bits), calibrator)
+
+
+def row_scorer_from_lightgbm(model: "lgb.Booster | Any", calibrator: Calibrator | None = None, frac_bits: int = 16) -> RowScorer:
+    """A row scorer for a LightGBM model trained on at most four integer
+    columns, with leaves at ``frac_bits`` fractional bits."""
+    ensemble = IntegerEnsemble.from_lightgbm(model, frac_bits=frac_bits)
+    return RowScorer(ensemble, ensemble.row_tree_ensemble(getattr(model, "booster_", model).num_feature()), calibrator)
+
+
+def from_sklearn(estimator: Any, calibrator: Calibrator | None = None, feature_bits: int = 16, frac_bits: int = 16) -> Scorer:
+    """A scorer for a fitted scikit-learn gradient-boosting model trained on
+    ``feature_bits``-bit encoded integers, with leaves at ``frac_bits``
+    fractional bits (see :meth:`IntegerEnsemble.from_sklearn` for what it
+    takes). Without a calibrator a classifier's probability is the sigmoid of
+    the margin, and a regressor's prediction is the margin."""
+    ensemble = IntegerEnsemble.from_sklearn(estimator, frac_bits=frac_bits)
+    return Scorer(ensemble, ensemble.tree_ensemble(estimator.n_features_in_, feature_bits), calibrator)
+
+
+def row_scorer_from_sklearn(estimator: Any, calibrator: Calibrator | None = None, frac_bits: int = 16) -> RowScorer:
+    """A row scorer for a fitted scikit-learn gradient-boosting model trained
+    on at most four integer columns, with leaves at ``frac_bits`` fractional
+    bits."""
+    ensemble = IntegerEnsemble.from_sklearn(estimator, frac_bits=frac_bits)
+    return RowScorer(ensemble, ensemble.row_tree_ensemble(estimator.n_features_in_), calibrator)
