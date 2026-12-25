@@ -93,6 +93,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../../docs/src/how-to/score-a-lightgbm-or-scikit-learn-model.html">
+      <span class="fd-link-text">Score a LightGBM or scikit-learn model</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../../docs/src/how-to/develop.html">
       <span class="fd-link-text">Develop and contribute</span>
     </a>
@@ -100,6 +105,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../../../docs/src/reference/cores-and-tiles.html">
       <span class="fd-link-text">Cores and tiles</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../docs/src/reference/model-sources.html">
+      <span class="fd-link-text">Model sources</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -293,6 +303,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_forest_scorers/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_forest_scorers</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../tests/test_golden/index.html">
       <span class="fd-link-text">dau_ml.tests.test_golden</span>
     </a>
@@ -305,6 +320,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../tests/test_higgs_selection/index.html">
       <span class="fd-link-text">dau_ml.tests.test_higgs_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_lightgbm_and_sklearn_scorers/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_lightgbm_and_sklearn_scorers</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -468,6 +488,18 @@
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.scorer.row_scorer_from_xgboost">row_scorer_from_xgboost()</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.scorer.from_lightgbm">from_lightgbm()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.scorer.row_scorer_from_lightgbm">row_scorer_from_lightgbm()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.scorer.from_sklearn">from_sklearn()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.scorer.row_scorer_from_sklearn">row_scorer_from_sklearn()</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -512,6 +544,18 @@
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.scorer.row_scorer_from_xgboost" title="dau_ml.scorer.row_scorer_from_xgboost"><code class="xref py py-obj docutils literal notranslate"><span class="pre">row_scorer_from_xgboost</span></code></a>(booster[, calibrator, frac_bits]) → RowScorer</p></td>
 <td><p>A row scorer for a binary-logistic booster trained on at most four</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.scorer.from_lightgbm" title="dau_ml.scorer.from_lightgbm"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_lightgbm</span></code></a>(model[, calibrator, feature_bits, frac_bits]) → Scorer</p></td>
+<td><p>A scorer for a LightGBM booster, or a fitted <code class="docutils literal notranslate"><span class="pre">LGBMClassifier</span></code> or</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.scorer.row_scorer_from_lightgbm" title="dau_ml.scorer.row_scorer_from_lightgbm"><code class="xref py py-obj docutils literal notranslate"><span class="pre">row_scorer_from_lightgbm</span></code></a>(model[, calibrator, frac_bits]) → RowScorer</p></td>
+<td><p>A row scorer for a LightGBM model trained on at most four integer</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.scorer.from_sklearn" title="dau_ml.scorer.from_sklearn"><code class="xref py py-obj docutils literal notranslate"><span class="pre">from_sklearn</span></code></a>(estimator[, calibrator, feature_bits, ...]) → Scorer</p></td>
+<td><p>A scorer for a fitted scikit-learn tree ensemble trained on</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.scorer.row_scorer_from_sklearn" title="dau_ml.scorer.row_scorer_from_sklearn"><code class="xref py py-obj docutils literal notranslate"><span class="pre">row_scorer_from_sklearn</span></code></a>(estimator[, calibrator, frac_bits]) → RowScorer</p></td>
+<td><p>A row scorer for a fitted scikit-learn tree ensemble trained on at</p></td>
 </tr>
 </tbody>
 </table>
@@ -649,6 +693,44 @@ integer columns, with leaves at <code class="docutils literal notranslate"><span
 calibrator the probability is the booster’s sigmoid of the margin.</p>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_ml.scorer.from_lightgbm">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.scorer.</span></span><span class="sig-name descname"><span class="pre">from_lightgbm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">lightgbm.Booster</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">calibrator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../calibration/index.html#dau_ml.calibration.Calibrator" title="dau_ml.calibration.Calibrator"><span class="pre">dau_ml.calibration.Calibrator</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">feature_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">16</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frac_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">16</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_ml.scorer.Scorer" title="dau_ml.scorer.Scorer"><span class="pre">Scorer</span></a></span></span><a class="reference internal" href="../../../_modules/dau_ml/scorer.html#from_lightgbm"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.scorer.from_lightgbm" title="Link to this definition">¶</a></dt>
+<dd><p>A scorer for a LightGBM booster, or a fitted <code class="docutils literal notranslate"><span class="pre">LGBMClassifier</span></code> or
+<code class="docutils literal notranslate"><span class="pre">LGBMRegressor</span></code>, trained on <code class="docutils literal notranslate"><span class="pre">feature_bits</span></code>-bit encoded integers, with
+leaves at <code class="docutils literal notranslate"><span class="pre">frac_bits</span></code> fractional bits (see
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">IntegerEnsemble.from_lightgbm()</span></code> for what it takes). Without a
+calibrator a classifier’s probability is the booster’s sigmoid of the
+margin, and a regressor’s prediction is the margin.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_ml.scorer.row_scorer_from_lightgbm">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.scorer.</span></span><span class="sig-name descname"><span class="pre">row_scorer_from_lightgbm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">lightgbm.Booster</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">calibrator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../calibration/index.html#dau_ml.calibration.Calibrator" title="dau_ml.calibration.Calibrator"><span class="pre">dau_ml.calibration.Calibrator</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frac_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">16</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_ml.scorer.RowScorer" title="dau_ml.scorer.RowScorer"><span class="pre">RowScorer</span></a></span></span><a class="reference internal" href="../../../_modules/dau_ml/scorer.html#row_scorer_from_lightgbm"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.scorer.row_scorer_from_lightgbm" title="Link to this definition">¶</a></dt>
+<dd><p>A row scorer for a LightGBM model trained on at most four integer
+columns, with leaves at <code class="docutils literal notranslate"><span class="pre">frac_bits</span></code> fractional bits.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_ml.scorer.from_sklearn">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.scorer.</span></span><span class="sig-name descname"><span class="pre">from_sklearn</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">estimator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">calibrator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../calibration/index.html#dau_ml.calibration.Calibrator" title="dau_ml.calibration.Calibrator"><span class="pre">dau_ml.calibration.Calibrator</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">feature_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">16</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frac_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">16</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_ml.scorer.Scorer" title="dau_ml.scorer.Scorer"><span class="pre">Scorer</span></a></span></span><a class="reference internal" href="../../../_modules/dau_ml/scorer.html#from_sklearn"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.scorer.from_sklearn" title="Link to this definition">¶</a></dt>
+<dd><p>A scorer for a fitted scikit-learn tree ensemble trained on
+<code class="docutils literal notranslate"><span class="pre">feature_bits</span></code>-bit encoded integers, with leaves at <code class="docutils literal notranslate"><span class="pre">frac_bits</span></code>
+fractional bits (see <code class="xref py py-meth docutils literal notranslate"><span class="pre">IntegerEnsemble.from_sklearn()</span></code> for what it
+takes). Without a calibrator a boosted classifier’s probability is the
+sigmoid of the margin, a regressor’s prediction is the margin, a random
+forest’s probability is the mean of its leaves and an isolation forest’s
+output is its anomaly score, <code class="docutils literal notranslate"><span class="pre">score_samples</span></code>. An isolation forest’s
+leaves need <code class="docutils literal notranslate"><span class="pre">frac_bits</span></code> of 12 or less to fit a core’s 18 bits.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_ml.scorer.row_scorer_from_sklearn">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.scorer.</span></span><span class="sig-name descname"><span class="pre">row_scorer_from_sklearn</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">estimator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">calibrator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../calibration/index.html#dau_ml.calibration.Calibrator" title="dau_ml.calibration.Calibrator"><span class="pre">dau_ml.calibration.Calibrator</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frac_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">16</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_ml.scorer.RowScorer" title="dau_ml.scorer.RowScorer"><span class="pre">RowScorer</span></a></span></span><a class="reference internal" href="../../../_modules/dau_ml/scorer.html#row_scorer_from_sklearn"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.scorer.row_scorer_from_sklearn" title="Link to this definition">¶</a></dt>
+<dd><p>A row scorer for a fitted scikit-learn tree ensemble trained on at
+most four integer columns, with leaves at <code class="docutils literal notranslate"><span class="pre">frac_bits</span></code> fractional bits.</p>
+</dd></dl>
+
 </section>
 </section>
 
@@ -750,6 +832,18 @@ calibrator the probability is the booster’s sigmoid of the margin.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.scorer.row_scorer_from_xgboost">row_scorer_from_xgboost()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.scorer.from_lightgbm">from_lightgbm()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.scorer.row_scorer_from_lightgbm">row_scorer_from_lightgbm()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.scorer.from_sklearn">from_sklearn()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.scorer.row_scorer_from_sklearn">row_scorer_from_sklearn()</a>
   </li>
 </ul>
 

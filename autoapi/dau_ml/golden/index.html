@@ -93,6 +93,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../../docs/src/how-to/score-a-lightgbm-or-scikit-learn-model.html">
+      <span class="fd-link-text">Score a LightGBM or scikit-learn model</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../../docs/src/how-to/develop.html">
       <span class="fd-link-text">Develop and contribute</span>
     </a>
@@ -100,6 +105,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../../../docs/src/reference/cores-and-tiles.html">
       <span class="fd-link-text">Cores and tiles</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../docs/src/reference/model-sources.html">
+      <span class="fd-link-text">Model sources</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -293,6 +303,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_forest_scorers/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_forest_scorers</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../tests/test_golden/index.html">
       <span class="fd-link-text">dau_ml.tests.test_golden</span>
     </a>
@@ -305,6 +320,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../tests/test_higgs_selection/index.html">
       <span class="fd-link-text">dau_ml.tests.test_higgs_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_lightgbm_and_sklearn_scorers/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_lightgbm_and_sklearn_scorers</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -436,7 +456,25 @@
     <a href="#dau_ml.golden.IntegerEnsemble.depth">IntegerEnsemble.depth</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.golden.IntegerEnsemble.link">IntegerEnsemble.link</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.golden.IntegerEnsemble.divisor">IntegerEnsemble.divisor</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.golden.IntegerEnsemble.from_xgboost">IntegerEnsemble.from_xgboost()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.golden.IntegerEnsemble.from_lightgbm">IntegerEnsemble.from_lightgbm()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.golden.IntegerEnsemble.from_sklearn">IntegerEnsemble.from_sklearn()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.golden.IntegerEnsemble._from_forest">IntegerEnsemble._from_forest()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.golden.IntegerEnsemble._from_nodes">IntegerEnsemble._from_nodes()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.golden.IntegerEnsemble.trees">IntegerEnsemble.trees</a>
@@ -489,7 +527,7 @@
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.golden.IntegerEnsemble" title="dau_ml.golden.IntegerEnsemble"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IntegerEnsemble</span></code></a></p></td>
-<td><p>A binary-logistic XGBoost ensemble evaluated on encoded integer features.</p></td>
+<td><p>A tree ensemble evaluated on encoded integer features.</p></td>
 </tr>
 </tbody>
 </table>
@@ -499,12 +537,17 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="dau_ml.golden.IntegerEnsemble">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_ml.golden.</span></span><span class="sig-name descname"><span class="pre">IntegerEnsemble</span></span><a class="reference internal" href="../../../_modules/dau_ml/golden.html#IntegerEnsemble"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.golden.IntegerEnsemble" title="Link to this definition">¶</a></dt>
-<dd><p>A binary-logistic XGBoost ensemble evaluated on encoded integer features.</p>
+<dd><p>A tree ensemble evaluated on encoded integer features.</p>
 <p>Every comparison is <code class="docutils literal notranslate"><span class="pre">q[feature]</span> <span class="pre">&lt;</span> <span class="pre">threshold</span></code> on integers and every leaf is an integer
 in fixed point with <code class="docutils literal notranslate"><span class="pre">frac_bits</span></code> fractional bits, so the margin is an exact integer sum:
 the reference a hardware scorer must match bit for bit. Node arrays are <code class="docutils literal notranslate"><span class="pre">(trees,</span> <span class="pre">nodes)</span></code>
-in XGBoost’s node numbering; a leaf points to itself, so <code class="docutils literal notranslate"><span class="pre">depth</span></code> steps from the root
-reach every leaf.</p>
+in the source library’s node numbering; a leaf points to itself, so <code class="docutils literal notranslate"><span class="pre">depth</span></code> steps from
+the root reach every leaf. <code class="docutils literal notranslate"><span class="pre">link</span></code> maps <code class="docutils literal notranslate"><span class="pre">x</span></code>, the margin in fixed point over
+<code class="docutils literal notranslate"><span class="pre">divisor</span></code>, to the model’s output: <code class="docutils literal notranslate"><span class="pre">&quot;logistic&quot;</span></code> is the sigmoid of <code class="docutils literal notranslate"><span class="pre">x</span></code> (a boosted
+classifier’s probability), <code class="docutils literal notranslate"><span class="pre">&quot;identity&quot;</span></code> is <code class="docutils literal notranslate"><span class="pre">x</span></code> (a boosted regressor’s prediction, or a
+random forest’s probability with <code class="docutils literal notranslate"><span class="pre">divisor</span></code> its tree count) and <code class="docutils literal notranslate"><span class="pre">&quot;isolation&quot;</span></code> is
+<code class="docutils literal notranslate"><span class="pre">-2**-x</span></code> (an isolation forest’s anomaly score, with <code class="docutils literal notranslate"><span class="pre">divisor</span></code> the tree count times the
+average path length of its sample size).</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dau_ml.golden.IntegerEnsemble.feature">
 <span class="sig-name descname"><span class="pre">feature</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></em><a class="headerlink" href="#dau_ml.golden.IntegerEnsemble.feature" title="Link to this definition">¶</a></dt>
@@ -545,6 +588,16 @@ reach every leaf.</p>
 <span class="sig-name descname"><span class="pre">depth</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_ml.golden.IntegerEnsemble.depth" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_ml.golden.IntegerEnsemble.link">
+<span class="sig-name descname"><span class="pre">link</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'logistic'</span></em><a class="headerlink" href="#dau_ml.golden.IntegerEnsemble.link" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_ml.golden.IntegerEnsemble.divisor">
+<span class="sig-name descname"><span class="pre">divisor</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></em><a class="headerlink" href="#dau_ml.golden.IntegerEnsemble.divisor" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="dau_ml.golden.IntegerEnsemble.from_xgboost">
 <em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">from_xgboost</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">booster</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">xgboost.Booster</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../encoding/index.html#dau_ml.encoding.FeatureEncoding" title="dau_ml.encoding.FeatureEncoding"><span class="pre">dau_ml.encoding.FeatureEncoding</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frac_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">16</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_ml.golden.IntegerEnsemble" title="dau_ml.golden.IntegerEnsemble"><span class="pre">IntegerEnsemble</span></a></span></span><a class="reference internal" href="../../../_modules/dau_ml/golden.html#IntegerEnsemble.from_xgboost"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.golden.IntegerEnsemble.from_xgboost" title="Link to this definition">¶</a></dt>
@@ -552,6 +605,47 @@ reach every leaf.</p>
 <p>With <code class="docutils literal notranslate"><span class="pre">encoding=None</span></code> the booster was trained on the encoded integers themselves and a
 threshold <code class="docutils literal notranslate"><span class="pre">t</span></code> maps to <code class="docutils literal notranslate"><span class="pre">ceil(t)</span></code>, which is exact. Otherwise thresholds map through
 <code class="docutils literal notranslate"><span class="pre">encoding.encode_threshold</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_ml.golden.IntegerEnsemble.from_lightgbm">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">from_lightgbm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">lightgbm.Booster</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frac_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">16</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_ml.golden.IntegerEnsemble" title="dau_ml.golden.IntegerEnsemble"><span class="pre">IntegerEnsemble</span></a></span></span><a class="reference internal" href="../../../_modules/dau_ml/golden.html#IntegerEnsemble.from_lightgbm"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.golden.IntegerEnsemble.from_lightgbm" title="Link to this definition">¶</a></dt>
+<dd><p>Build from a LightGBM booster, or a fitted <code class="docutils literal notranslate"><span class="pre">LGBMClassifier</span></code> or <code class="docutils literal notranslate"><span class="pre">LGBMRegressor</span></code>,
+trained on the encoded integers themselves.</p>
+<p>A split <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">&lt;=</span> <span class="pre">t</span></code> maps to <code class="docutils literal notranslate"><span class="pre">q</span> <span class="pre">&lt;</span> <span class="pre">floor(t)</span> <span class="pre">+</span> <span class="pre">1</span></code>, which is exact on integers. The
+binary objective’s sigmoid factor is folded into the leaves. Multiclass models,
+<code class="docutils literal notranslate"><span class="pre">boosting=&quot;rf&quot;</span></code>, linear trees, categorical splits and a <code class="docutils literal notranslate"><span class="pre">zero_as_missing</span></code> split
+that sends zero the other way from its threshold raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_ml.golden.IntegerEnsemble.from_sklearn">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">from_sklearn</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">estimator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frac_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">16</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_ml.golden.IntegerEnsemble" title="dau_ml.golden.IntegerEnsemble"><span class="pre">IntegerEnsemble</span></a></span></span><a class="reference internal" href="../../../_modules/dau_ml/golden.html#IntegerEnsemble.from_sklearn"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.golden.IntegerEnsemble.from_sklearn" title="Link to this definition">¶</a></dt>
+<dd><p>Build from a fitted scikit-learn <code class="docutils literal notranslate"><span class="pre">GradientBoostingClassifier</span></code>,
+<code class="docutils literal notranslate"><span class="pre">GradientBoostingRegressor</span></code>, <code class="docutils literal notranslate"><span class="pre">HistGradientBoostingClassifier</span></code>,
+<code class="docutils literal notranslate"><span class="pre">HistGradientBoostingRegressor</span></code>, <code class="docutils literal notranslate"><span class="pre">RandomForestClassifier</span></code>, <code class="docutils literal notranslate"><span class="pre">ExtraTreesClassifier</span></code>
+or <code class="docutils literal notranslate"><span class="pre">IsolationForest</span></code> trained on the encoded integers themselves.</p>
+<p>A split <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">&lt;=</span> <span class="pre">t</span></code> maps to <code class="docutils literal notranslate"><span class="pre">q</span> <span class="pre">&lt;</span> <span class="pre">floor(t)</span> <span class="pre">+</span> <span class="pre">1</span></code>, which is exact on integers. A
+classifier must be binary, a boosted one with the log loss; a regressor’s loss must have the identity
+link. Categorical splits and an <code class="docutils literal notranslate"><span class="pre">init</span></code> estimator other than a constant raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_ml.golden.IntegerEnsemble._from_forest">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">_from_forest</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">estimator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frac_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_ml.golden.IntegerEnsemble" title="dau_ml.golden.IntegerEnsemble"><span class="pre">IntegerEnsemble</span></a></span></span><a class="reference internal" href="../../../_modules/dau_ml/golden.html#IntegerEnsemble._from_forest"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.golden.IntegerEnsemble._from_forest" title="Link to this definition">¶</a></dt>
+<dd><p>Build from a fitted <code class="docutils literal notranslate"><span class="pre">RandomForestClassifier</span></code> or <code class="docutils literal notranslate"><span class="pre">ExtraTreesClassifier</span></code> (each
+leaf its fraction of the positive class, averaged over the trees) or <code class="docutils literal notranslate"><span class="pre">IsolationForest</span></code>
+(each leaf its path length, its depth plus the average path length of the samples in it,
+averaged and mapped to the anomaly score).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_ml.golden.IntegerEnsemble._from_nodes">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">_from_nodes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trees</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frac_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">link</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">knob</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">divisor</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_ml.golden.IntegerEnsemble" title="dau_ml.golden.IntegerEnsemble"><span class="pre">IntegerEnsemble</span></a></span></span><a class="reference internal" href="../../../_modules/dau_ml/golden.html#IntegerEnsemble._from_nodes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.golden.IntegerEnsemble._from_nodes" title="Link to this definition">¶</a></dt>
+<dd><p>Build from trees of node arrays <code class="docutils literal notranslate"><span class="pre">(feature,</span> <span class="pre">threshold,</span> <span class="pre">left,</span> <span class="pre">right,</span> <span class="pre">value)</span></code>, a
+node’s children numbered after it and <code class="docutils literal notranslate"><span class="pre">left</span></code> negative at a leaf. <code class="docutils literal notranslate"><span class="pre">threshold</span></code> is
+already the integer a feature must be below to go left. <code class="docutils literal notranslate"><span class="pre">knob</span></code> names the training
+parameter that bounds the depth, for the error on trees too deep for a core.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -609,7 +703,9 @@ base folded into tree 0’s leaves.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="dau_ml.golden.IntegerEnsemble.probability">
 <span class="sig-name descname"><span class="pre">probability</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">margin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/golden.html#IntegerEnsemble.probability"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.golden.IntegerEnsemble.probability" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>The model’s output for <code class="docutils literal notranslate"><span class="pre">margin</span></code>: a classifier’s probability, a regressor’s
+prediction or an isolation forest’s anomaly score.</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="dau_ml.golden.IntegerEnsemble.margin_error_bound">
@@ -689,7 +785,25 @@ base folded into tree 0’s leaves.</p>
     <a href="#dau_ml.golden.IntegerEnsemble.depth">IntegerEnsemble.depth</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.golden.IntegerEnsemble.link">IntegerEnsemble.link</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.golden.IntegerEnsemble.divisor">IntegerEnsemble.divisor</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.golden.IntegerEnsemble.from_xgboost">IntegerEnsemble.from_xgboost()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.golden.IntegerEnsemble.from_lightgbm">IntegerEnsemble.from_lightgbm()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.golden.IntegerEnsemble.from_sklearn">IntegerEnsemble.from_sklearn()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.golden.IntegerEnsemble._from_forest">IntegerEnsemble._from_forest()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.golden.IntegerEnsemble._from_nodes">IntegerEnsemble._from_nodes()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.golden.IntegerEnsemble.trees">IntegerEnsemble.trees</a>

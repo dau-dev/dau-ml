@@ -20,6 +20,10 @@ Functions
 
    dau_ml.scorer.from_xgboost
    dau_ml.scorer.row_scorer_from_xgboost
+   dau_ml.scorer.from_lightgbm
+   dau_ml.scorer.row_scorer_from_lightgbm
+   dau_ml.scorer.from_sklearn
+   dau_ml.scorer.row_scorer_from_sklearn
 
 
 Module Contents
@@ -138,5 +142,39 @@ Module Contents
    A row scorer for a binary-logistic booster trained on at most four
    integer columns, with leaves at ``frac_bits`` fractional bits. Without a
    calibrator the probability is the booster's sigmoid of the margin.
+
+
+.. py:function:: from_lightgbm(model: lightgbm.Booster | Any, calibrator: dau_ml.calibration.Calibrator | None = None, feature_bits: int = 16, frac_bits: int = 16) -> Scorer
+
+   A scorer for a LightGBM booster, or a fitted ``LGBMClassifier`` or
+   ``LGBMRegressor``, trained on ``feature_bits``-bit encoded integers, with
+   leaves at ``frac_bits`` fractional bits (see
+   :meth:`IntegerEnsemble.from_lightgbm` for what it takes). Without a
+   calibrator a classifier's probability is the booster's sigmoid of the
+   margin, and a regressor's prediction is the margin.
+
+
+.. py:function:: row_scorer_from_lightgbm(model: lightgbm.Booster | Any, calibrator: dau_ml.calibration.Calibrator | None = None, frac_bits: int = 16) -> RowScorer
+
+   A row scorer for a LightGBM model trained on at most four integer
+   columns, with leaves at ``frac_bits`` fractional bits.
+
+
+.. py:function:: from_sklearn(estimator: Any, calibrator: dau_ml.calibration.Calibrator | None = None, feature_bits: int = 16, frac_bits: int = 16) -> Scorer
+
+   A scorer for a fitted scikit-learn tree ensemble trained on
+   ``feature_bits``-bit encoded integers, with leaves at ``frac_bits``
+   fractional bits (see :meth:`IntegerEnsemble.from_sklearn` for what it
+   takes). Without a calibrator a boosted classifier's probability is the
+   sigmoid of the margin, a regressor's prediction is the margin, a random
+   forest's probability is the mean of its leaves and an isolation forest's
+   output is its anomaly score, ``score_samples``. An isolation forest's
+   leaves need ``frac_bits`` of 12 or less to fit a core's 18 bits.
+
+
+.. py:function:: row_scorer_from_sklearn(estimator: Any, calibrator: dau_ml.calibration.Calibrator | None = None, frac_bits: int = 16) -> RowScorer
+
+   A row scorer for a fitted scikit-learn tree ensemble trained on at
+   most four integer columns, with leaves at ``frac_bits`` fractional bits.
 
 

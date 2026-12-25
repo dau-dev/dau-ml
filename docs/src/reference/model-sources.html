@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Model sources &#8212; dau ml v0.0.0</title>
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/fuma.css?v=ca04d621" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/fuma-code.css?v=a950e949" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/autodoc_pydantic.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/fonts/fuma-fonts.css?v=c2892c73" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/custom.css?v=88c24c6a" />
+    <script src="../../../_static/documentation_options.js?v=7026087e"></script>
+    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script data-searchlite-index="searchlite-index.json" defer="defer" src="../../../_static/searchlite.js?v=a5320898"></script>
+    <script defer="defer" src="../../../_static/fuma.js?v=9c325f6c"></script>
+    <script src="../../../_static/js/custom.js?v=956e5d78"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Why the cores are an opt-in group" href="../explanation/why-the-cores-are-an-opt-in-group.html" />
+    <link rel="prev" title="Cores and tiles" href="cores-and-tiles.html" />
+    <script>
+      (function () {
+        var root = document.documentElement;
+        try {
+          var stored = localStorage.getItem("fuma-theme");
+          if (stored) {
+            root.classList.add(stored === "dark" ? "dark" : "light");
+            root.style.colorScheme = stored === "dark" ? "dark" : "light";
+          }
+          if (localStorage.getItem("fuma-sidebar") === "collapsed") root.dataset.sidebarCollapsed = "true";
+          if (localStorage.getItem("fuma-toc") === "collapsed") root.dataset.tocCollapsed = "true";
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+<body class="fd-body" data-layout="docs" data-toc-style="normal" data-open-level="0">
+<div id="fd-layout"><header id="fd-subnav">
+  <div class="fd-subnav-inner">
+    <button type="button" class="fd-icon-button fd-sidebar-toggle" aria-controls="fd-sidebar" aria-expanded="false" aria-label="Toggle navigation" title="Toggle navigation">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+    </button><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau ml v0.0.0</span>
+</a>
+
+    <div class="fd-nav-actions">
+      <button type="button" class="fd-icon-button" data-fd-search-open aria-label="Search" title="Search"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
+      <a class="fd-icon-button" href="https://github.com/dau-dev/dau-ml" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <button type="button" class="fd-icon-button fd-theme-toggle" aria-label="Toggle theme" title="Toggle theme">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon fd-icon-light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon fd-icon-dark"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<aside id="fd-sidebar" aria-label="Documentation">
+  <div class="fd-sidebar-header">
+    <div class="fd-sidebar-brand-row"><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau ml v0.0.0</span>
+</a>
+      <button type="button" class="fd-icon-button fd-sidebar-collapse" aria-label="Collapse sidebar" title="Collapse sidebar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
+    </div>
+    <button type="button" class="fd-search-trigger" data-fd-search-open title="Search">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Search</span><kbd class="fd-kbd">/</kbd>
+    </button>
+  </div>
+
+  <nav class="fd-sidebar-nav">
+    <div class="fd-sidebar-group">
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tutorial/follow-a-core-end-to-end.html">
+      <span class="fd-link-text">Tutorial: follow a core end to end</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../how-to/add-a-core.html">
+      <span class="fd-link-text">How to add a core</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../how-to/test-a-core.html">
+      <span class="fd-link-text">How to test a core in simulation</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../how-to/score-a-lightgbm-or-scikit-learn-model.html">
+      <span class="fd-link-text">Score a LightGBM or scikit-learn model</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../how-to/develop.html">
+      <span class="fd-link-text">Develop and contribute</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="cores-and-tiles.html">
+      <span class="fd-link-text">Cores and tiles</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link fd-current" href="#">
+      <span class="fd-link-text">Model sources</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../explanation/why-the-cores-are-an-opt-in-group.html">
+      <span class="fd-link-text">Why the cores are an opt-in group</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../explanation/why-tree-ensembles-come-baked-and-memory-backed.html">
+      <span class="fd-link-text">Why the tree ensembles come baked and memory-backed</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <details class="fd-folder">
+      <summary class="fd-folder-summary" title="Toggle section: API Reference">
+        <a class="fd-link" href="../../../autoapi/index.html">
+          <span class="fd-link-text">API Reference</span>
+        </a>
+        <span class="fd-folder-marker" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <details class="fd-folder">
+      <summary class="fd-folder-summary" title="Toggle section: dau_ml">
+        <a class="fd-link" href="../../../autoapi/dau_ml/index.html">
+          <span class="fd-link-text">dau_ml</span>
+        </a>
+        <span class="fd-folder-marker" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/baselines/index.html">
+      <span class="fd-link-text">dau_ml.baselines</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/bench/index.html">
+      <span class="fd-link-text">dau_ml.bench</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/calibration/index.html">
+      <span class="fd-link-text">dau_ml.calibration</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/config/index.html">
+      <span class="fd-link-text">dau_ml.config</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/data/index.html">
+      <span class="fd-link-text">dau_ml.data</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/dot_product/index.html">
+      <span class="fd-link-text">dau_ml.dot_product</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/encoding/index.html">
+      <span class="fd-link-text">dau_ml.encoding</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/envelope/index.html">
+      <span class="fd-link-text">dau_ml.envelope</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/golden/index.html">
+      <span class="fd-link-text">dau_ml.golden</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/hdl/index.html">
+      <span class="fd-link-text">dau_ml.hdl</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/higgs_row_selection/index.html">
+      <span class="fd-link-text">dau_ml.higgs_row_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/higgs_selection/index.html">
+      <span class="fd-link-text">dau_ml.higgs_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/linear/index.html">
+      <span class="fd-link-text">dau_ml.linear</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/linear_model/index.html">
+      <span class="fd-link-text">dau_ml.linear_model</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/row_tree_ensemble/index.html">
+      <span class="fd-link-text">dau_ml.row_tree_ensemble</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/scorer/index.html">
+      <span class="fd-link-text">dau_ml.scorer</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <details class="fd-folder">
+      <summary class="fd-folder-summary" title="Toggle section: dau_ml.tests">
+        <a class="fd-link" href="../../../autoapi/dau_ml/tests/index.html">
+          <span class="fd-link-text">dau_ml.tests</span>
+        </a>
+        <span class="fd-folder-marker" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/conftest/index.html">
+      <span class="fd-link-text">dau_ml.tests.conftest</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/dau_dot_product_tb/index.html">
+      <span class="fd-link-text">dau_ml.tests.dau_dot_product_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/dau_linear_score_tb/index.html">
+      <span class="fd-link-text">dau_ml.tests.dau_linear_score_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/dau_row_tree_ensemble_tb/index.html">
+      <span class="fd-link-text">dau_ml.tests.dau_row_tree_ensemble_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/dau_tree_ensemble_tb/index.html">
+      <span class="fd-link-text">dau_ml.tests.dau_tree_ensemble_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/row_stage_tb/index.html">
+      <span class="fd-link-text">dau_ml.tests.row_stage_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_all/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_all</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_baselines/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_baselines</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_bench/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_bench</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_benches/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_benches</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_calibration/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_calibration</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_dot_product/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_dot_product</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_encoding/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_encoding</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_envelope/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_envelope</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_forest_scorers/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_forest_scorers</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_golden/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_golden</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_higgs_row_selection/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_higgs_row_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_higgs_selection/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_higgs_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_lightgbm_and_sklearn_scorers/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_lightgbm_and_sklearn_scorers</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_linear/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_linear</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_linear_model/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_linear_model</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_registry/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_row_scorer/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_row_scorer</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_row_tree_ensemble/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_row_tree_ensemble</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_scorer/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_scorer</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_tree_ensemble/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_tree_ensemble</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_tree_ensemble_core/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_tree_ensemble_core</span>
+    </a>
+  </li>
+</ul>
+    </details>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tree_ensemble/index.html">
+      <span class="fd-link-text">dau_ml.tree_ensemble</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tree_ensemble_generator/index.html">
+      <span class="fd-link-text">dau_ml.tree_ensemble_generator</span>
+    </a>
+  </li>
+</ul>
+    </details>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/test_dau_polars_capture/index.html">
+      <span class="fd-link-text">test_dau_polars_capture</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/test_higgs_selection_scan/index.html">
+      <span class="fd-link-text">test_higgs_selection_scan</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/test_higgs_row_selection_scan/index.html">
+      <span class="fd-link-text">test_higgs_row_selection_scan</span>
+    </a>
+  </li>
+</ul>
+    </details>
+  </li>
+</ul>
+    </div>
+  </nav>
+
+  <div class="fd-sidebar-footer">
+    <div class="fd-toolbar">
+      <a class="fd-toolbar-item" href="https://github.com/dau-dev/dau-ml" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <div class="fd-theme-switch" role="group" aria-label="Theme">
+        <button type="button" class="fd-theme-option" data-fd-theme="light" aria-label="Light theme" title="Light theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+        <button type="button" class="fd-theme-option" data-fd-theme="dark" aria-label="Dark theme" title="Dark theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/></svg></button>
+      </div>
+    </div>
+  </div>
+</aside>
+<button type="button" id="fd-sidebar-restore" class="fd-icon-button" aria-label="Expand sidebar" title="Expand sidebar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
+<div class="fd-sidebar-scrim" hidden></div>
+  <div id="fd-toc-popover">
+    <button type="button" class="fd-toc-trigger" aria-expanded="false" aria-controls="fd-toc-mobile" title="On this page">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg><span>On this page</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div id="fd-toc-mobile" hidden><ul class="fd-toc-list">
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#lightgbm">LightGBM</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#scikit-learn">scikit-learn</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#shapes">Shapes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#quantization-bound">Quantization bound</a>
+  </li>
+</ul>
+</div>
+  </div>
+
+  <main id="fd-main">
+    <article class="fd-page">
+      <div class="fd-prose">
+  <section class="tex2jax_ignore mathjax_ignore" id="model-sources">
+<h1>Model sources<a class="headerlink" href="#model-sources" title="Link to this heading">¶</a></h1>
+<p>A <code class="docutils literal notranslate"><span class="pre">Scorer</span></code> (for the <code class="docutils literal notranslate"><span class="pre">score</span></code> tile and the wide tree-ensemble cores) or a
+<code class="docutils literal notranslate"><span class="pre">RowScorer</span></code> (for the <code class="docutils literal notranslate"><span class="pre">row-score</span></code> tile and the <code class="docutils literal notranslate"><span class="pre">row-tree-ensemble</span></code> core) is
+built from a trained model by one of the functions in <code class="docutils literal notranslate"><span class="pre">dau_ml.scorer</span></code>. Each
+converts the model to an <code class="docutils literal notranslate"><span class="pre">IntegerEnsemble</span></code>, the exact integer definition in
+<code class="docutils literal notranslate"><span class="pre">dau_ml.golden</span></code>: a split compares an encoded integer feature with an integer
+threshold, each leaf is an integer in fixed point with <code class="docutils literal notranslate"><span class="pre">frac_bits</span></code>
+fractional bits (16 by default), and the margin is the exact sum of the base
+and the leaves reached.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Function</p></th>
+<th class="head"><p>Model</p></th>
+<th class="head"><p>Output (<code class="docutils literal notranslate"><span class="pre">scorer.probability</span></code>)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">from_xgboost</span></code>, <code class="docutils literal notranslate"><span class="pre">row_scorer_from_xgboost</span></code></p></td>
+<td><p>XGBoost <code class="docutils literal notranslate"><span class="pre">Booster</span></code>, <code class="docutils literal notranslate"><span class="pre">binary:logistic</span></code></p></td>
+<td><p>sigmoid of the margin</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">from_lightgbm</span></code>, <code class="docutils literal notranslate"><span class="pre">row_scorer_from_lightgbm</span></code></p></td>
+<td><p>LightGBM <code class="docutils literal notranslate"><span class="pre">Booster</span></code>, <code class="docutils literal notranslate"><span class="pre">LGBMClassifier</span></code> or <code class="docutils literal notranslate"><span class="pre">LGBMRegressor</span></code></p></td>
+<td><p>see below</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">from_sklearn</span></code>, <code class="docutils literal notranslate"><span class="pre">row_scorer_from_sklearn</span></code></p></td>
+<td><p>scikit-learn <code class="docutils literal notranslate"><span class="pre">GradientBoostingClassifier</span></code>, <code class="docutils literal notranslate"><span class="pre">GradientBoostingRegressor</span></code>, <code class="docutils literal notranslate"><span class="pre">HistGradientBoostingClassifier</span></code>, <code class="docutils literal notranslate"><span class="pre">HistGradientBoostingRegressor</span></code>, <code class="docutils literal notranslate"><span class="pre">RandomForestClassifier</span></code>, <code class="docutils literal notranslate"><span class="pre">ExtraTreesClassifier</span></code>, <code class="docutils literal notranslate"><span class="pre">IsolationForest</span></code></p></td>
+<td><p>see below</p></td>
+</tr>
+</tbody>
+</table>
+<p>The model must be trained on the encoded integer columns themselves
+(<code class="docutils literal notranslate"><span class="pre">FeatureEncoding.encode</span></code> for a <code class="docutils literal notranslate"><span class="pre">Scorer</span></code>, signed 32-bit integers for a
+<code class="docutils literal notranslate"><span class="pre">RowScorer</span></code>). LightGBM and scikit-learn split on <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">&lt;=</span> <span class="pre">t</span></code>, which becomes
+<code class="docutils literal notranslate"><span class="pre">q</span> <span class="pre">&lt;</span> <span class="pre">floor(t)</span> <span class="pre">+</span> <span class="pre">1</span></code>, so the integer model takes the same branch as the
+library on any integer row. The exception is <code class="docutils literal notranslate"><span class="pre">GradientBoosting*</span></code>, whose
+trees compare in float32: for a <code class="docutils literal notranslate"><span class="pre">RowScorer</span></code> column with values beyond
+<code class="docutils literal notranslate"><span class="pre">2**24</span></code> in magnitude, the library rounds the value before comparing and the
+integer model does not.</p>
+<section id="lightgbm">
+<h2>LightGBM<a class="headerlink" href="#lightgbm" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">from_lightgbm</span></code> needs the <code class="docutils literal notranslate"><span class="pre">lightgbm</span></code> extra (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;dau-ml[lightgbm]&quot;</span></code>).</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Objective</p></th>
+<th class="head"><p>Output</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">binary</span></code></p></td>
+<td><p>probability, the sigmoid of the margin (the sigmoid factor is folded into the leaves)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cross_entropy</span></code></p></td>
+<td><p>probability, the sigmoid of the margin</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">regression</span></code>, <code class="docutils literal notranslate"><span class="pre">regression_l1</span></code>, <code class="docutils literal notranslate"><span class="pre">huber</span></code>, <code class="docutils literal notranslate"><span class="pre">fair</span></code>, <code class="docutils literal notranslate"><span class="pre">quantile</span></code></p></td>
+<td><p>prediction, the margin</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">from_lightgbm</span></code> raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for any other objective (multiclass,
+<code class="docutils literal notranslate"><span class="pre">poisson</span></code>, <code class="docutils literal notranslate"><span class="pre">gamma</span></code>, <code class="docutils literal notranslate"><span class="pre">tweedie</span></code> and the rest), for <code class="docutils literal notranslate"><span class="pre">boosting=&quot;rf&quot;</span></code>, for linear
+trees (<code class="docutils literal notranslate"><span class="pre">linear_tree=True</span></code>), for categorical splits, and for a split trained
+with <code class="docutils literal notranslate"><span class="pre">zero_as_missing=True</span></code> that sends a zero to the side its threshold does
+not.</p>
+</section>
+<section id="scikit-learn">
+<h2>scikit-learn<a class="headerlink" href="#scikit-learn" title="Link to this heading">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Model</p></th>
+<th class="head"><p>Output</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GradientBoostingClassifier</span></code>, <code class="docutils literal notranslate"><span class="pre">HistGradientBoostingClassifier</span></code> with two classes and <code class="docutils literal notranslate"><span class="pre">loss=&quot;log_loss&quot;</span></code></p></td>
+<td><p>probability, the sigmoid of the margin</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GradientBoostingRegressor</span></code> with <code class="docutils literal notranslate"><span class="pre">loss</span></code> <code class="docutils literal notranslate"><span class="pre">squared_error</span></code>, <code class="docutils literal notranslate"><span class="pre">absolute_error</span></code>, <code class="docutils literal notranslate"><span class="pre">huber</span></code> or <code class="docutils literal notranslate"><span class="pre">quantile</span></code></p></td>
+<td><p>prediction, the margin</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">HistGradientBoostingRegressor</span></code> with <code class="docutils literal notranslate"><span class="pre">loss</span></code> <code class="docutils literal notranslate"><span class="pre">squared_error</span></code>, <code class="docutils literal notranslate"><span class="pre">absolute_error</span></code> or <code class="docutils literal notranslate"><span class="pre">quantile</span></code></p></td>
+<td><p>prediction, the margin</p></td>
+</tr>
+</tbody>
+</table>
+<p>| <code class="docutils literal notranslate"><span class="pre">RandomForestClassifier</span></code>, <code class="docutils literal notranslate"><span class="pre">ExtraTreesClassifier</span></code> with two classes and one output | probability, the margin over <code class="docutils literal notranslate"><span class="pre">2**frac_bits</span></code> times the tree count |
+| <code class="docutils literal notranslate"><span class="pre">IsolationForest</span></code> | anomaly score <code class="docutils literal notranslate"><span class="pre">score_samples</span></code>, <code class="docutils literal notranslate"><span class="pre">-2**(-x)</span></code> with <code class="docutils literal notranslate"><span class="pre">x</span></code> the margin over <code class="docutils literal notranslate"><span class="pre">2**frac_bits</span></code> times the tree count times the average path length of <code class="docutils literal notranslate"><span class="pre">max_samples_</span></code> |</p>
+<p>A random forest’s leaf is its fraction of the positive class, so the margin
+is the sum of those fractions and <code class="docutils literal notranslate"><span class="pre">predict_proba</span></code> is their mean. An
+isolation forest’s leaf is its path length, the leaf’s depth plus the
+average path length of the training samples in it, so the margin is the
+summed path length. The anomaly score rises with it, and a filter such as
+<code class="docutils literal notranslate"><span class="pre">scorer.predict(...)</span> <span class="pre">&lt;</span> <span class="pre">model.offset_</span></code>, which keeps the rows <code class="docutils literal notranslate"><span class="pre">predict</span></code> calls
+outliers, is one compare on the margin.</p>
+<p><code class="docutils literal notranslate"><span class="pre">from_sklearn</span></code> raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for a multiclass classifier, for
+<code class="docutils literal notranslate"><span class="pre">loss=&quot;exponential&quot;</span></code>, for the <code class="docutils literal notranslate"><span class="pre">poisson</span></code> and <code class="docutils literal notranslate"><span class="pre">gamma</span></code> losses, for categorical
+splits, and for a <code class="docutils literal notranslate"><span class="pre">GradientBoosting*</span></code> model whose <code class="docutils literal notranslate"><span class="pre">init</span></code> estimator is not a
+constant. Any other estimator raises <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">HistGradientBoosting*</span></code> models are read through scikit-learn’s private
+<code class="docutils literal notranslate"><span class="pre">_predictors</span></code> and <code class="docutils literal notranslate"><span class="pre">_baseline_prediction</span></code> attributes, because scikit-learn has
+no public view of their trees.</p>
+</section>
+<section id="shapes">
+<h2>Shapes<a class="headerlink" href="#shapes" title="Link to this heading">¶</a></h2>
+<p>A tree that is not full, or shallower than a core, is padded to a full tree
+by repeating its leaves, which leaves the margin unchanged. The converters
+raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for a model no tree-ensemble core can be built for: trees
+deeper than 8 levels (the message names <code class="docutils literal notranslate"><span class="pre">max_depth</span></code>, <code class="docutils literal notranslate"><span class="pre">num_leaves</span></code> for
+LightGBM, or <code class="docutils literal notranslate"><span class="pre">max_samples</span></code> for an isolation forest), more than 1024 trees,
+or a margin of more than 32 bits. A random forest’s trees have no depth
+limit unless <code class="docutils literal notranslate"><span class="pre">max_depth</span></code> is set. An isolation forest’s trees are
+<code class="docutils literal notranslate"><span class="pre">ceil(log2(max_samples))</span></code> deep, so <code class="docutils literal notranslate"><span class="pre">max_samples</span></code> of 64 or less fits the
+depth-6 cores and the default of 256 does not.</p>
+<p>The declared cores are smaller than that. <code class="docutils literal notranslate"><span class="pre">tree-ensemble</span></code> takes up to 100
+trees of depth 6, <code class="docutils literal notranslate"><span class="pre">tree-ensemble-d4</span></code> up to 100 of depth 4 and
+<code class="docutils literal notranslate"><span class="pre">tree-ensemble-t512</span></code> up to 512 of depth 6, all over 28 features with 18-bit
+leaves. A model larger than all of them in any of those dimensions still
+scores on the CPU, and dau-polars reports which dimension kept it off the
+card. A regressor with a target of large magnitude needs a smaller
+<code class="docutils literal notranslate"><span class="pre">frac_bits</span></code> for its leaves to fit 18 bits, and so does an isolation forest,
+whose path lengths fit at <code class="docutils literal notranslate"><span class="pre">frac_bits=12</span></code>. A random forest’s leaves are at
+most 1 and fit at the default of 16.</p>
+</section>
+<section id="quantization-bound">
+<h2>Quantization bound<a class="headerlink" href="#quantization-bound" title="Link to this heading">¶</a></h2>
+<p>Rounding each leaf and the base to <code class="docutils literal notranslate"><span class="pre">frac_bits</span></code> fractional bits moves the
+margin by at most half a unit in the last place for each, so the integer
+margin is within <code class="docutils literal notranslate"><span class="pre">ensemble.margin_error_bound()</span></code>, <code class="docutils literal notranslate"><span class="pre">(trees</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">*</span> <span class="pre">2**-(frac_bits</span> <span class="pre">+</span> <span class="pre">1)</span></code>,
+of the library’s own margin. A probability or a prediction compared with a
+threshold can therefore differ from the library’s <code class="docutils literal notranslate"><span class="pre">predict_proba</span></code> or
+<code class="docutils literal notranslate"><span class="pre">predict</span></code> only on a row whose library margin is within that bound of the
+threshold’s margin.</p>
+<p>For a random forest and an isolation forest the bound applies to <code class="docutils literal notranslate"><span class="pre">x</span></code>, the
+margin over its divisor: <code class="docutils literal notranslate"><span class="pre">x</span></code> is within <code class="docutils literal notranslate"><span class="pre">margin_error_bound()</span> <span class="pre">/</span> <span class="pre">divisor</span></code> of
+the library’s mean probability, or of its mean path length over the average
+path length of <code class="docutils literal notranslate"><span class="pre">max_samples_</span></code>. Both forests have no base, so the bound is
+looser than it needs to be by one half unit in the last place.</p>
+<p>The tests in <code class="docutils literal notranslate"><span class="pre">dau_ml/tests/test_lightgbm_and_sklearn_scorers.py</span></code> and
+<code class="docutils literal notranslate"><span class="pre">dau_ml/tests/test_forest_scorers.py</span></code> check the bound and the decisions on
+randomized models from each source.</p>
+</section>
+</section>
+
+
+      </div>
+<nav class="fd-pagination" aria-label="Pagination">
+  <a class="fd-pagination-card fd-pagination-prev" href="cores-and-tiles.html" title="Previous: Cores and tiles">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m15 18-6-6 6-6"/></svg>
+    <span class="fd-pagination-text">
+      <span class="fd-pagination-label">Previous</span>
+      <span class="fd-pagination-title">Cores and tiles</span>
+    </span>
+  </a>
+  <a class="fd-pagination-card fd-pagination-next" href="../explanation/why-the-cores-are-an-opt-in-group.html" title="Next: Why the cores are an opt-in group">
+    <span class="fd-pagination-text">
+      <span class="fd-pagination-label">Next</span>
+      <span class="fd-pagination-title">Why the cores are an opt-in group</span>
+    </span>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m9 18 6-6-6-6"/></svg>
+  </a>
+</nav>
+<footer id="fd-footer">
+  <p class="fd-footer-meta"><span>&#169; the dau-ml authors</span><span>Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.2.3.</span>
+  </p>
+</footer>
+    </article>
+  </main>
+<nav id="fd-toc" aria-label="On this page">
+  <div class="fd-toc-header">
+    <p class="fd-toc-title"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>On this page</p>
+    <button type="button" class="fd-icon-button fd-toc-collapse" aria-label="Collapse page navigation" title="Collapse page navigation" aria-controls="fd-toc" aria-expanded="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg></button>
+  </div>
+  <div class="fd-toc-body"><svg class="fd-toc-rail" aria-hidden="true" preserveAspectRatio="none">
+      <path class="fd-toc-track" fill="none" />
+      <path class="fd-toc-thumb" fill="none" />
+    </svg><ul class="fd-toc-list">
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#lightgbm">LightGBM</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#scikit-learn">scikit-learn</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#shapes">Shapes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#quantization-bound">Quantization bound</a>
+  </li>
+</ul>
+
+  </div>
+  <div class="fd-toc-actions">
+    <a class="fd-toc-action" href="https://github.com/dau-dev/dau-ml/edit/HEAD/docs/src/reference/model-sources.md" target="_blank" rel="noopener" title="Edit this page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg><span>Edit this page</span></a>
+    <a class="fd-toc-action" href="../../../_sources/docs/src/reference/model-sources.md.txt" rel="nofollow" title="View source"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg><span>View source</span></a>
+  </div>
+</nav>
+<button type="button" id="fd-toc-restore" class="fd-icon-button" aria-label="Expand page navigation" title="Expand page navigation" aria-controls="fd-toc" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg></button>
+</div>
+<dialog id="fd-search-dialog" aria-label="Search">
+  <form class="fd-search-panel" method="dialog" role="search">
+    <div class="fd-search-field">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="fd-search-input" autocomplete="off" spellcheck="false" placeholder="Search documentation..." aria-label="Search" />
+      <kbd class="fd-kbd">Esc</kbd>
+    </div>
+    <div id="fd-search-results" role="listbox" aria-label="Search results"></div>
+    <p id="fd-search-empty" class="fd-search-empty" hidden>No results found.</p>
+  </form>
+</dialog>
+  </body>
+</html>

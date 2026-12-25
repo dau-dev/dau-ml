@@ -93,6 +93,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../docs/src/how-to/score-a-lightgbm-or-scikit-learn-model.html">
+      <span class="fd-link-text">Score a LightGBM or scikit-learn model</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../docs/src/how-to/develop.html">
       <span class="fd-link-text">Develop and contribute</span>
     </a>
@@ -100,6 +105,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../../docs/src/reference/cores-and-tiles.html">
       <span class="fd-link-text">Cores and tiles</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../docs/src/reference/model-sources.html">
+      <span class="fd-link-text">Model sources</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -293,6 +303,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_ml/tests/test_forest_scorers/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_forest_scorers</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../dau_ml/tests/test_golden/index.html">
       <span class="fd-link-text">dau_ml.tests.test_golden</span>
     </a>
@@ -305,6 +320,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../dau_ml/tests/test_higgs_selection/index.html">
       <span class="fd-link-text">dau_ml.tests.test_higgs_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_ml/tests/test_lightgbm_and_sklearn_scorers/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_lightgbm_and_sklearn_scorers</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -420,6 +440,15 @@
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_dau_polars_capture.test_dau_polars_captures_the_scorer_as_a_model_and_a_margin_compare">test_dau_polars_captures_the_scorer_as_a_model_and_a_margin_compare()</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_dau_polars_capture.test_dau_polars_captures_a_lightgbm_or_scikit_learn_scorer">test_dau_polars_captures_a_lightgbm_or_scikit_learn_scorer()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_dau_polars_capture.test_dau_polars_captures_a_scikit_learn_row_scorer">test_dau_polars_captures_a_scikit_learn_row_scorer()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_dau_polars_capture.test_dau_polars_captures_a_forest_scorer">test_dau_polars_captures_a_forest_scorer()</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -458,6 +487,15 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#test_dau_polars_capture.test_dau_polars_captures_the_scorer_as_a_model_and_a_margin_compare" title="test_dau_polars_capture.test_dau_polars_captures_the_scorer_as_a_model_and_a_margin_compare"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_dau_polars_captures_the_scorer_as_a_model_and_a_margin_compare</span></code></a>(encoded)</p></td>
 <td><p></p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_dau_polars_capture.test_dau_polars_captures_a_lightgbm_or_scikit_learn_scorer" title="test_dau_polars_capture.test_dau_polars_captures_a_lightgbm_or_scikit_learn_scorer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_dau_polars_captures_a_lightgbm_or_scikit_learn_scorer</span></code></a>(...)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_dau_polars_capture.test_dau_polars_captures_a_scikit_learn_row_scorer" title="test_dau_polars_capture.test_dau_polars_captures_a_scikit_learn_row_scorer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_dau_polars_captures_a_scikit_learn_row_scorer</span></code></a>(data)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_dau_polars_capture.test_dau_polars_captures_a_forest_scorer" title="test_dau_polars_capture.test_dau_polars_captures_a_forest_scorer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_dau_polars_captures_a_forest_scorer</span></code></a>(encoded, forest)</p></td>
+<td><p></p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -476,6 +514,21 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="test_dau_polars_capture.test_dau_polars_captures_the_scorer_as_a_model_and_a_margin_compare">
 <span class="sig-prename descclassname"><span class="pre">test_dau_polars_capture.</span></span><span class="sig-name descname"><span class="pre">test_dau_polars_captures_the_scorer_as_a_model_and_a_margin_compare</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">encoded</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_dau_polars_capture.test_dau_polars_captures_the_scorer_as_a_model_and_a_margin_compare" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_dau_polars_capture.test_dau_polars_captures_a_lightgbm_or_scikit_learn_scorer">
+<span class="sig-prename descclassname"><span class="pre">test_dau_polars_capture.</span></span><span class="sig-name descname"><span class="pre">test_dau_polars_captures_a_lightgbm_or_scikit_learn_scorer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">encoded</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_dau_polars_capture.test_dau_polars_captures_a_lightgbm_or_scikit_learn_scorer" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_dau_polars_capture.test_dau_polars_captures_a_scikit_learn_row_scorer">
+<span class="sig-prename descclassname"><span class="pre">test_dau_polars_capture.</span></span><span class="sig-name descname"><span class="pre">test_dau_polars_captures_a_scikit_learn_row_scorer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_dau_polars_capture.test_dau_polars_captures_a_scikit_learn_row_scorer" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_dau_polars_capture.test_dau_polars_captures_a_forest_scorer">
+<span class="sig-prename descclassname"><span class="pre">test_dau_polars_capture.</span></span><span class="sig-name descname"><span class="pre">test_dau_polars_captures_a_forest_scorer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">encoded</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">forest</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#test_dau_polars_capture.test_dau_polars_captures_a_forest_scorer" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </section>
@@ -531,6 +584,15 @@
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_dau_polars_capture.test_dau_polars_captures_the_scorer_as_a_model_and_a_margin_compare">test_dau_polars_captures_the_scorer_as_a_model_and_a_margin_compare()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_dau_polars_capture.test_dau_polars_captures_a_lightgbm_or_scikit_learn_scorer">test_dau_polars_captures_a_lightgbm_or_scikit_learn_scorer()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_dau_polars_capture.test_dau_polars_captures_a_scikit_learn_row_scorer">test_dau_polars_captures_a_scikit_learn_row_scorer()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_dau_polars_capture.test_dau_polars_captures_a_forest_scorer">test_dau_polars_captures_a_forest_scorer()</a>
   </li>
 </ul>
 

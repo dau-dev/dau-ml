@@ -497,6 +497,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../docs/src/how-to/score-a-lightgbm-or-scikit-learn-model.html">
+      <span class="fd-link-text">Score a LightGBM or scikit-learn model</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../docs/src/how-to/develop.html">
       <span class="fd-link-text">Develop and contribute</span>
     </a>
@@ -504,6 +509,11 @@ window.runMermaid = runMermaid;</script>
   <li class="fd-tree-item">
     <a class="fd-link" href="../../docs/src/reference/cores-and-tiles.html">
       <span class="fd-link-text">Cores and tiles</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../docs/src/reference/model-sources.html">
+      <span class="fd-link-text">Model sources</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -697,6 +707,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_ml/tests/test_forest_scorers/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_forest_scorers</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_ml/tests/test_golden/index.html">
       <span class="fd-link-text">dau_ml.tests.test_golden</span>
     </a>
@@ -709,6 +724,11 @@ window.runMermaid = runMermaid;</script>
   <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_ml/tests/test_higgs_selection/index.html">
       <span class="fd-link-text">dau_ml.tests.test_higgs_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_ml/tests/test_lightgbm_and_sklearn_scorers/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_lightgbm_and_sklearn_scorers</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -816,7 +836,7 @@ window.runMermaid = runMermaid;</script>
       <div class="fd-prose">
   <h1>Source code for dau_ml.scorer</h1><div class="highlight"><pre>
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xgboost</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xgb</span>
@@ -827,12 +847,22 @@ window.runMermaid = runMermaid;</script>
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Sequence</span>
 
+    <span class="kn">import</span><span class="w"> </span><span class="nn">lightgbm</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">lgb</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 
     <span class="kn">from</span><span class="w"> </span><span class="nn">dau_ml.row_tree_ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">RowTreeEnsembleModel</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">dau_ml.tree_ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">TreeEnsembleModel</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"RowScorer"</span><span class="p">,</span> <span class="s2">"Scorer"</span><span class="p">,</span> <span class="s2">"from_xgboost"</span><span class="p">,</span> <span class="s2">"row_scorer_from_xgboost"</span><span class="p">)</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"RowScorer"</span><span class="p">,</span>
+    <span class="s2">"Scorer"</span><span class="p">,</span>
+    <span class="s2">"from_lightgbm"</span><span class="p">,</span>
+    <span class="s2">"from_sklearn"</span><span class="p">,</span>
+    <span class="s2">"from_xgboost"</span><span class="p">,</span>
+    <span class="s2">"row_scorer_from_lightgbm"</span><span class="p">,</span>
+    <span class="s2">"row_scorer_from_sklearn"</span><span class="p">,</span>
+    <span class="s2">"row_scorer_from_xgboost"</span><span class="p">,</span>
+<span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_margin_threshold</span><span class="p">(</span><span class="n">probability</span><span class="p">:</span> <span class="s2">"Callable[[np.ndarray], np.ndarray]"</span><span class="p">,</span> <span class="n">leaves</span><span class="p">:</span> <span class="s2">"Sequence[Sequence[int]]"</span><span class="p">,</span> <span class="n">p</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
@@ -991,6 +1021,56 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    calibrator the probability is the booster's sigmoid of the margin."""</span>
     <span class="n">ensemble</span> <span class="o">=</span> <span class="n">IntegerEnsemble</span><span class="o">.</span><span class="n">from_xgboost</span><span class="p">(</span><span class="n">booster</span><span class="p">,</span> <span class="n">frac_bits</span><span class="o">=</span><span class="n">frac_bits</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">RowScorer</span><span class="p">(</span><span class="n">ensemble</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">.</span><span class="n">row_tree_ensemble</span><span class="p">(</span><span class="n">booster</span><span class="o">.</span><span class="n">num_features</span><span class="p">()),</span> <span class="n">calibrator</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="from_lightgbm">
+<a class="viewcode-back" href="../../autoapi/dau_ml/scorer/index.html#dau_ml.scorer.from_lightgbm">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">from_lightgbm</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="s2">"lgb.Booster | Any"</span><span class="p">,</span> <span class="n">calibrator</span><span class="p">:</span> <span class="n">Calibrator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">feature_bits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">16</span><span class="p">,</span> <span class="n">frac_bits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">16</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Scorer</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A scorer for a LightGBM booster, or a fitted ``LGBMClassifier`` or</span>
+<span class="sd">    ``LGBMRegressor``, trained on ``feature_bits``-bit encoded integers, with</span>
+<span class="sd">    leaves at ``frac_bits`` fractional bits (see</span>
+<span class="sd">    :meth:`IntegerEnsemble.from_lightgbm` for what it takes). Without a</span>
+<span class="sd">    calibrator a classifier's probability is the booster's sigmoid of the</span>
+<span class="sd">    margin, and a regressor's prediction is the margin."""</span>
+    <span class="n">ensemble</span> <span class="o">=</span> <span class="n">IntegerEnsemble</span><span class="o">.</span><span class="n">from_lightgbm</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">frac_bits</span><span class="o">=</span><span class="n">frac_bits</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">Scorer</span><span class="p">(</span><span class="n">ensemble</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">.</span><span class="n">tree_ensemble</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"booster_"</span><span class="p">,</span> <span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="n">num_feature</span><span class="p">(),</span> <span class="n">feature_bits</span><span class="p">),</span> <span class="n">calibrator</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="row_scorer_from_lightgbm">
+<a class="viewcode-back" href="../../autoapi/dau_ml/scorer/index.html#dau_ml.scorer.row_scorer_from_lightgbm">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">row_scorer_from_lightgbm</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="s2">"lgb.Booster | Any"</span><span class="p">,</span> <span class="n">calibrator</span><span class="p">:</span> <span class="n">Calibrator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">frac_bits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">16</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RowScorer</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A row scorer for a LightGBM model trained on at most four integer</span>
+<span class="sd">    columns, with leaves at ``frac_bits`` fractional bits."""</span>
+    <span class="n">ensemble</span> <span class="o">=</span> <span class="n">IntegerEnsemble</span><span class="o">.</span><span class="n">from_lightgbm</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">frac_bits</span><span class="o">=</span><span class="n">frac_bits</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">RowScorer</span><span class="p">(</span><span class="n">ensemble</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">.</span><span class="n">row_tree_ensemble</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"booster_"</span><span class="p">,</span> <span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="n">num_feature</span><span class="p">()),</span> <span class="n">calibrator</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="from_sklearn">
+<a class="viewcode-back" href="../../autoapi/dau_ml/scorer/index.html#dau_ml.scorer.from_sklearn">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">from_sklearn</span><span class="p">(</span><span class="n">estimator</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">calibrator</span><span class="p">:</span> <span class="n">Calibrator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">feature_bits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">16</span><span class="p">,</span> <span class="n">frac_bits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">16</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Scorer</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A scorer for a fitted scikit-learn tree ensemble trained on</span>
+<span class="sd">    ``feature_bits``-bit encoded integers, with leaves at ``frac_bits``</span>
+<span class="sd">    fractional bits (see :meth:`IntegerEnsemble.from_sklearn` for what it</span>
+<span class="sd">    takes). Without a calibrator a boosted classifier's probability is the</span>
+<span class="sd">    sigmoid of the margin, a regressor's prediction is the margin, a random</span>
+<span class="sd">    forest's probability is the mean of its leaves and an isolation forest's</span>
+<span class="sd">    output is its anomaly score, ``score_samples``. An isolation forest's</span>
+<span class="sd">    leaves need ``frac_bits`` of 12 or less to fit a core's 18 bits."""</span>
+    <span class="n">ensemble</span> <span class="o">=</span> <span class="n">IntegerEnsemble</span><span class="o">.</span><span class="n">from_sklearn</span><span class="p">(</span><span class="n">estimator</span><span class="p">,</span> <span class="n">frac_bits</span><span class="o">=</span><span class="n">frac_bits</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">Scorer</span><span class="p">(</span><span class="n">ensemble</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">.</span><span class="n">tree_ensemble</span><span class="p">(</span><span class="n">estimator</span><span class="o">.</span><span class="n">n_features_in_</span><span class="p">,</span> <span class="n">feature_bits</span><span class="p">),</span> <span class="n">calibrator</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="row_scorer_from_sklearn">
+<a class="viewcode-back" href="../../autoapi/dau_ml/scorer/index.html#dau_ml.scorer.row_scorer_from_sklearn">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">row_scorer_from_sklearn</span><span class="p">(</span><span class="n">estimator</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">calibrator</span><span class="p">:</span> <span class="n">Calibrator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">frac_bits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">16</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RowScorer</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A row scorer for a fitted scikit-learn tree ensemble trained on at</span>
+<span class="sd">    most four integer columns, with leaves at ``frac_bits`` fractional bits."""</span>
+    <span class="n">ensemble</span> <span class="o">=</span> <span class="n">IntegerEnsemble</span><span class="o">.</span><span class="n">from_sklearn</span><span class="p">(</span><span class="n">estimator</span><span class="p">,</span> <span class="n">frac_bits</span><span class="o">=</span><span class="n">frac_bits</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">RowScorer</span><span class="p">(</span><span class="n">ensemble</span><span class="p">,</span> <span class="n">ensemble</span><span class="o">.</span><span class="n">row_tree_ensemble</span><span class="p">(</span><span class="n">estimator</span><span class="o">.</span><span class="n">n_features_in_</span><span class="p">),</span> <span class="n">calibrator</span><span class="p">)</span></div>
 
 </pre></div>
 

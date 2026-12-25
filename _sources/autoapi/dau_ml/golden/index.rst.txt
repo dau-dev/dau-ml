@@ -17,13 +17,18 @@ Module Contents
 
 .. py:class:: IntegerEnsemble
 
-   A binary-logistic XGBoost ensemble evaluated on encoded integer features.
+   A tree ensemble evaluated on encoded integer features.
 
    Every comparison is ``q[feature] < threshold`` on integers and every leaf is an integer
    in fixed point with ``frac_bits`` fractional bits, so the margin is an exact integer sum:
    the reference a hardware scorer must match bit for bit. Node arrays are ``(trees, nodes)``
-   in XGBoost's node numbering; a leaf points to itself, so ``depth`` steps from the root
-   reach every leaf.
+   in the source library's node numbering; a leaf points to itself, so ``depth`` steps from
+   the root reach every leaf. ``link`` maps ``x``, the margin in fixed point over
+   ``divisor``, to the model's output: ``"logistic"`` is the sigmoid of ``x`` (a boosted
+   classifier's probability), ``"identity"`` is ``x`` (a boosted regressor's prediction, or a
+   random forest's probability with ``divisor`` its tree count) and ``"isolation"`` is
+   ``-2**-x`` (an isolation forest's anomaly score, with ``divisor`` the tree count times the
+   average path length of its sample size).
 
 
    .. py:attribute:: feature
@@ -58,6 +63,18 @@ Module Contents
       :type:  int
 
 
+   .. py:attribute:: link
+      :type:  str
+      :value: 'logistic'
+
+
+
+   .. py:attribute:: divisor
+      :type:  float
+      :value: 1.0
+
+
+
    .. py:method:: from_xgboost(booster: xgboost.Booster, encoding: dau_ml.encoding.FeatureEncoding | None = None, frac_bits: int = 16) -> IntegerEnsemble
       :classmethod:
 
@@ -67,6 +84,57 @@ Module Contents
       With ``encoding=None`` the booster was trained on the encoded integers themselves and a
       threshold ``t`` maps to ``ceil(t)``, which is exact. Otherwise thresholds map through
       ``encoding.encode_threshold``.
+
+
+
+   .. py:method:: from_lightgbm(model: lightgbm.Booster | Any, frac_bits: int = 16) -> IntegerEnsemble
+      :classmethod:
+
+
+      Build from a LightGBM booster, or a fitted ``LGBMClassifier`` or ``LGBMRegressor``,
+      trained on the encoded integers themselves.
+
+      A split ``x <= t`` maps to ``q < floor(t) + 1``, which is exact on integers. The
+      binary objective's sigmoid factor is folded into the leaves. Multiclass models,
+      ``boosting="rf"``, linear trees, categorical splits and a ``zero_as_missing`` split
+      that sends zero the other way from its threshold raise ``ValueError``.
+
+
+
+   .. py:method:: from_sklearn(estimator: Any, frac_bits: int = 16) -> IntegerEnsemble
+      :classmethod:
+
+
+      Build from a fitted scikit-learn ``GradientBoostingClassifier``,
+      ``GradientBoostingRegressor``, ``HistGradientBoostingClassifier``,
+      ``HistGradientBoostingRegressor``, ``RandomForestClassifier``, ``ExtraTreesClassifier``
+      or ``IsolationForest`` trained on the encoded integers themselves.
+
+      A split ``x <= t`` maps to ``q < floor(t) + 1``, which is exact on integers. A
+      classifier must be binary, a boosted one with the log loss; a regressor's loss must have the identity
+      link. Categorical splits and an ``init`` estimator other than a constant raise ``ValueError``.
+
+
+
+   .. py:method:: _from_forest(estimator: Any, frac_bits: int) -> IntegerEnsemble
+      :classmethod:
+
+
+      Build from a fitted ``RandomForestClassifier`` or ``ExtraTreesClassifier`` (each
+      leaf its fraction of the positive class, averaged over the trees) or ``IsolationForest``
+      (each leaf its path length, its depth plus the average path length of the samples in it,
+      averaged and mapped to the anomaly score).
+
+
+
+   .. py:method:: _from_nodes(trees: list, base: float, frac_bits: int, link: str, knob: str, divisor: float = 1.0) -> IntegerEnsemble
+      :classmethod:
+
+
+      Build from trees of node arrays ``(feature, threshold, left, right, value)``, a
+      node's children numbered after it and ``left`` negative at a leaf. ``threshold`` is
+      already the integer a feature must be below to go left. ``knob`` names the training
+      parameter that bounds the depth, for the error on trees too deep for a core.
 
 
 
@@ -124,6 +192,10 @@ Module Contents
 
 
    .. py:method:: probability(margin: numpy.ndarray) -> numpy.ndarray
+
+      The model's output for ``margin``: a classifier's probability, a regressor's
+      prediction or an isolation forest's anomaly score.
+
 
 
    .. py:method:: margin_error_bound() -> float

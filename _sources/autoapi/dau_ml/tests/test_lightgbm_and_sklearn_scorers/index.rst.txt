@@ -1,0 +1,95 @@
+dau_ml.tests.test_lightgbm_and_sklearn_scorers
+==============================================
+
+.. py:module:: dau_ml.tests.test_lightgbm_and_sklearn_scorers
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_lightgbm_and_sklearn_scorers.lgb
+   dau_ml.tests.test_lightgbm_and_sklearn_scorers.pl
+   dau_ml.tests.test_lightgbm_and_sklearn_scorers.MODELS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_lightgbm_and_sklearn_scorers._scorer
+   dau_ml.tests.test_lightgbm_and_sklearn_scorers._raw
+   dau_ml.tests.test_lightgbm_and_sklearn_scorers._output
+   dau_ml.tests.test_lightgbm_and_sklearn_scorers._target
+   dau_ml.tests.test_lightgbm_and_sklearn_scorers.trained
+   dau_ml.tests.test_lightgbm_and_sklearn_scorers._edges
+   dau_ml.tests.test_lightgbm_and_sklearn_scorers.test_the_card_model_scores_the_golden_margins
+   dau_ml.tests.test_lightgbm_and_sklearn_scorers.test_the_margin_is_within_the_quantization_bound
+   dau_ml.tests.test_lightgbm_and_sklearn_scorers.test_a_decision_at_a_threshold_agrees_with_the_source_except_within_the_bound
+   dau_ml.tests.test_lightgbm_and_sklearn_scorers.test_a_filter_on_the_output_keeps_the_rows_at_or_above_its_margin_threshold
+   dau_ml.tests.test_lightgbm_and_sklearn_scorers._lightgbm_leaf_nodes
+   dau_ml.tests.test_lightgbm_and_sklearn_scorers.test_the_integer_model_picks_the_sources_leaves
+   dau_ml.tests.test_lightgbm_and_sklearn_scorers.test_a_row_scorer_writes_the_margin_the_source_computes
+   dau_ml.tests.test_lightgbm_and_sklearn_scorers.test_lightgbm_models_the_cores_cannot_score_raise
+   dau_ml.tests.test_lightgbm_and_sklearn_scorers.test_scikit_learn_models_the_cores_cannot_score_raise
+   dau_ml.tests.test_lightgbm_and_sklearn_scorers.test_a_regressor_whose_margin_needs_more_than_32_bits_scores_at_fewer_frac_bits
+
+
+Module Contents
+---------------
+
+.. py:data:: lgb
+
+.. py:data:: pl
+
+.. py:data:: MODELS
+
+.. py:function:: _scorer(model, **kwargs)
+
+.. py:function:: _raw(model, rows)
+
+   The source library's own margin, in floating point.
+
+
+.. py:function:: _output(model, rows)
+
+   The source library's probability of the positive class, or its prediction.
+
+
+.. py:function:: _target(data, classifier)
+
+   The labels, or a regression target of a few units built from the same features.
+
+
+.. py:function:: trained(request, data, encoded)
+
+   A model trained on a random half of the encoded training rows.
+
+
+.. py:function:: _edges(features: int, bits: int) -> numpy.ndarray
+
+.. py:function:: test_the_card_model_scores_the_golden_margins(trained)
+
+.. py:function:: test_the_margin_is_within_the_quantization_bound(trained)
+
+.. py:function:: test_a_decision_at_a_threshold_agrees_with_the_source_except_within_the_bound(trained)
+
+.. py:function:: test_a_filter_on_the_output_keeps_the_rows_at_or_above_its_margin_threshold(trained)
+
+.. py:function:: _lightgbm_leaf_nodes(node, ids, out)
+
+   Map each LightGBM leaf index to its node id in preorder, the order the conversion numbers nodes.
+
+
+.. py:function:: test_the_integer_model_picks_the_sources_leaves(data, encoded, name)
+
+.. py:function:: test_a_row_scorer_writes_the_margin_the_source_computes(data, model)
+
+.. py:function:: test_lightgbm_models_the_cores_cannot_score_raise(data, encoded)
+
+.. py:function:: test_scikit_learn_models_the_cores_cannot_score_raise(data, encoded)
+
+.. py:function:: test_a_regressor_whose_margin_needs_more_than_32_bits_scores_at_fewer_frac_bits(encoded)
+

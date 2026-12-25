@@ -19,6 +19,9 @@ Functions
 .. autoapisummary::
 
    test_dau_polars_capture.test_dau_polars_captures_the_scorer_as_a_model_and_a_margin_compare
+   test_dau_polars_capture.test_dau_polars_captures_a_lightgbm_or_scikit_learn_scorer
+   test_dau_polars_capture.test_dau_polars_captures_a_scikit_learn_row_scorer
+   test_dau_polars_capture.test_dau_polars_captures_a_forest_scorer
 
 
 Module Contents
@@ -29,4 +32,10 @@ Module Contents
 .. py:data:: capture
 
 .. py:function:: test_dau_polars_captures_the_scorer_as_a_model_and_a_margin_compare(encoded)
+
+.. py:function:: test_dau_polars_captures_a_lightgbm_or_scikit_learn_scorer(encoded, source)
+
+.. py:function:: test_dau_polars_captures_a_scikit_learn_row_scorer(data)
+
+.. py:function:: test_dau_polars_captures_a_forest_scorer(encoded, forest)
 

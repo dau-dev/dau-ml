@@ -92,6 +92,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="docs/src/how-to/score-a-lightgbm-or-scikit-learn-model.html">
+      <span class="fd-link-text">Score a LightGBM or scikit-learn model</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="docs/src/how-to/develop.html">
       <span class="fd-link-text">Develop and contribute</span>
     </a>
@@ -99,6 +104,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="docs/src/reference/cores-and-tiles.html">
       <span class="fd-link-text">Cores and tiles</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="docs/src/reference/model-sources.html">
+      <span class="fd-link-text">Model sources</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -292,6 +302,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_ml/tests/test_forest_scorers/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_forest_scorers</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/dau_ml/tests/test_golden/index.html">
       <span class="fd-link-text">dau_ml.tests.test_golden</span>
     </a>
@@ -304,6 +319,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/dau_ml/tests/test_higgs_selection/index.html">
       <span class="fd-link-text">dau_ml.tests.test_higgs_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_ml/tests/test_lightgbm_and_sklearn_scorers/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_lightgbm_and_sklearn_scorers</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -434,6 +454,7 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">IntegerEnsemble</span></code> evaluates a binary-logistic XGBoost model on the encoded integers: integer comparisons, leaf values in fixed point, an exact integer margin. A model trained on the encoded columns reaches the same leaf as XGBoost on every row; the margin differs from XGBoost’s by at most half an LSB per tree.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Calibrator</span></code> maps the margin to a calibrated probability with isotonic regression. The map is monotone, so the filter <code class="docutils literal notranslate"><span class="pre">probability</span> <span class="pre">&gt;</span> <span class="pre">p</span></code> is one integer comparison on the margin.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">from_xgboost(booster,</span> <span class="pre">calibrator)</span></code> returns a <code class="docutils literal notranslate"><span class="pre">Scorer</span></code>: <code class="docutils literal notranslate"><span class="pre">scorer.predict(&quot;f0&quot;,</span> <span class="pre">&quot;f1&quot;,</span> <span class="pre">...)</span> <span class="pre">&gt;</span> <span class="pre">0.9</span></code> inside a polars <code class="docutils literal notranslate"><span class="pre">filter</span></code> scores the rows on the CPU, and dau-polars reads the same object to load the model on the card and turn the bound into a compare on the margin.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">from_lightgbm(model)</span></code> and <code class="docutils literal notranslate"><span class="pre">from_sklearn(model)</span></code> return a <code class="docutils literal notranslate"><span class="pre">Scorer</span></code> for a LightGBM model or a scikit-learn <code class="docutils literal notranslate"><span class="pre">GradientBoosting*</span></code> or <code class="docutils literal notranslate"><span class="pre">HistGradientBoosting*</span></code> model, binary classifier or regressor, trained on the encoded integers (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">dau-ml[lightgbm]</span></code> for LightGBM). <code class="docutils literal notranslate"><span class="pre">from_sklearn</span></code> also takes a <code class="docutils literal notranslate"><span class="pre">RandomForestClassifier</span></code> or <code class="docutils literal notranslate"><span class="pre">ExtraTreesClassifier</span></code> (the averaged probability) and an <code class="docutils literal notranslate"><span class="pre">IsolationForest</span></code> (the anomaly score). <code class="docutils literal notranslate"><span class="pre">row_scorer_from_lightgbm</span></code> and <code class="docutils literal notranslate"><span class="pre">row_scorer_from_sklearn</span></code> return a <code class="docutils literal notranslate"><span class="pre">RowScorer</span></code>. <a class="reference internal" href="docs/src/reference/model-sources.html"><span class="std std-doc">Model sources</span></a> lists what each accepts.</p></li>
 <li><p>The <code class="docutils literal notranslate"><span class="pre">tree-ensemble</span></code>, <code class="docutils literal notranslate"><span class="pre">tree-ensemble-d4</span></code>, <code class="docutils literal notranslate"><span class="pre">tree-ensemble-t512</span></code>, <code class="docutils literal notranslate"><span class="pre">tree-ensemble-baked</span></code> and <code class="docutils literal notranslate"><span class="pre">tree-ensemble-baked-d4</span></code> cores and the <code class="docutils literal notranslate"><span class="pre">score</span></code> tile are declared in <code class="docutils literal notranslate"><span class="pre">dau_ml/config/dau-ml/cores.yaml</span></code>. A model scores on the smallest memory-backed core that holds it: up to 100 trees on <code class="docutils literal notranslate"><span class="pre">tree-ensemble</span></code>, up to 512 of depth 6 on <code class="docutils literal notranslate"><span class="pre">tree-ensemble-t512</span></code>. <code class="docutils literal notranslate"><span class="pre">dau_ml.tree_ensemble</span></code> is their golden and LOAD image, and <code class="docutils literal notranslate"><span class="pre">dau_ml.tree_ensemble_generator</span></code> renders their HDL from the shape into <code class="docutils literal notranslate"><span class="pre">dau_ml/hdl/generated</span></code>. Select the group with <code class="docutils literal notranslate"><span class="pre">+dau-ml=cores</span></code> to compose them next to dau-core’s palette.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">linear-score</span></code> is a row stage: it writes <code class="docutils literal notranslate"><span class="pre">bias</span> <span class="pre">+</span> <span class="pre">w0*x0</span> <span class="pre">+</span> <span class="pre">...</span> <span class="pre">+</span> <span class="pre">w3*x3</span></code> over up to four int32 fields of a quad row into a field, exactly, and forwards every row, so a score can follow other row stages and feed a filter, a top-k or a grouped aggregation in one lane. A score outside int32 is an error, never a wrapped value. <code class="docutils literal notranslate"><span class="pre">dau_ml.linear.linear_score</span></code> is its golden, and the <code class="docutils literal notranslate"><span class="pre">linear-1</span></code> to <code class="docutils literal notranslate"><span class="pre">linear-4</span></code> tiles put it behind <code class="docutils literal notranslate"><span class="pre">pl.col(&quot;a&quot;)</span> <span class="pre">*</span> <span class="pre">wa</span> <span class="pre">+</span> <span class="pre">bias</span></code> up to <code class="docutils literal notranslate"><span class="pre">pl.col(&quot;a&quot;)</span> <span class="pre">*</span> <span class="pre">wa</span> <span class="pre">+</span> <span class="pre">pl.col(&quot;b&quot;)</span> <span class="pre">*</span> <span class="pre">wb</span> <span class="pre">+</span> <span class="pre">pl.col(&quot;c&quot;)</span> <span class="pre">*</span> <span class="pre">wc</span> <span class="pre">+</span> <span class="pre">pl.col(&quot;d&quot;)</span> <span class="pre">*</span> <span class="pre">wd</span> <span class="pre">+</span> <span class="pre">bias</span></code> over integer columns.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">dot-product</span></code> scores one wide row a cycle against up to 16 loaded weight vectors over 28 unsigned 16-bit features and writes vector 0’s score or the index of the best vector, dropping rows below a loaded threshold. <code class="docutils literal notranslate"><span class="pre">dau_ml.dot_product</span></code> is its golden and LOAD image. <code class="docutils literal notranslate"><span class="pre">dau_ml.linear_model.LinearScorer</span></code> is the exact host form: a linear or logistic model quantized from scikit-learn (a probability bound becomes one integer threshold), a multiclass model, nearest-centroid assignment for k-means, and a similarity for a top-k over embeddings. The <code class="docutils literal notranslate"><span class="pre">linear-model</span></code> tile puts the core behind <code class="docutils literal notranslate"><span class="pre">pl.struct(...).map_batches(scorer)</span></code>, as the <code class="docutils literal notranslate"><span class="pre">score</span></code> tile puts a tree ensemble.</p></li>
@@ -483,9 +504,11 @@ takes <code class="docutils literal notranslate"><span class="pre">linear-score<
 shape to its simulation.</p></li>
 <li><p><strong>How-to guides</strong>: <a class="reference internal" href="docs/src/how-to/add-a-core.html"><span class="std std-doc">Add a core</span></a>, checked in
 or generated · <a class="reference internal" href="docs/src/how-to/test-a-core.html"><span class="std std-doc">Test a core in simulation</span></a> ·
+<a class="reference internal" href="docs/src/how-to/score-a-lightgbm-or-scikit-learn-model.html"><span class="std std-doc">Score a LightGBM or scikit-learn model</span></a> ·
 <a class="reference internal" href="docs/src/how-to/develop.html"><span class="std std-doc">Develop and contribute</span></a>.</p></li>
 <li><p><strong>Reference</strong>: <a class="reference internal" href="docs/src/reference/cores-and-tiles.html"><span class="std std-doc">Cores and tiles</span></a> the
-group declares, with their parameters and polars shapes.</p></li>
+group declares, with their parameters and polars shapes ·
+<a class="reference internal" href="docs/src/reference/model-sources.html"><span class="std std-doc">Model sources</span></a> a scorer is built from.</p></li>
 <li><p><strong>Explanation</strong>: <a class="reference internal" href="docs/src/explanation/why-the-cores-are-an-opt-in-group.html"><span class="std std-doc">Why the cores are an opt-in group</span></a> ·
 <a class="reference internal" href="docs/src/explanation/why-tree-ensembles-come-baked-and-memory-backed.html"><span class="std std-doc">Why the tree ensembles come baked and memory-backed</span></a>.</p></li>
 </ul>

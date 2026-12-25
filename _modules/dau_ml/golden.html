@@ -497,6 +497,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../docs/src/how-to/score-a-lightgbm-or-scikit-learn-model.html">
+      <span class="fd-link-text">Score a LightGBM or scikit-learn model</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../docs/src/how-to/develop.html">
       <span class="fd-link-text">Develop and contribute</span>
     </a>
@@ -504,6 +509,11 @@ window.runMermaid = runMermaid;</script>
   <li class="fd-tree-item">
     <a class="fd-link" href="../../docs/src/reference/cores-and-tiles.html">
       <span class="fd-link-text">Cores and tiles</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../docs/src/reference/model-sources.html">
+      <span class="fd-link-text">Model sources</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -697,6 +707,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_ml/tests/test_forest_scorers/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_forest_scorers</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_ml/tests/test_golden/index.html">
       <span class="fd-link-text">dau_ml.tests.test_golden</span>
     </a>
@@ -709,6 +724,11 @@ window.runMermaid = runMermaid;</script>
   <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_ml/tests/test_higgs_selection/index.html">
       <span class="fd-link-text">dau_ml.tests.test_higgs_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_ml/tests/test_lightgbm_and_sklearn_scorers/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_lightgbm_and_sklearn_scorers</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -818,26 +838,68 @@ window.runMermaid = runMermaid;</script>
 <span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xgboost</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xgb</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">dau_ml.encoding</span><span class="w"> </span><span class="kn">import</span> <span class="n">FeatureEncoding</span>
 
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">lightgbm</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">lgb</span>
+
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"IntegerEnsemble"</span><span class="p">,)</span>
+
+<span class="c1">#: The deepest trees a tree-ensemble core can be built for.</span>
+<span class="n">_MAX_DEPTH</span> <span class="o">=</span> <span class="mi">8</span>
+<span class="c1">#: LightGBM objectives whose prediction is the margin itself.</span>
+<span class="n">_LIGHTGBM_IDENTITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"regression"</span><span class="p">,</span> <span class="s2">"regression_l1"</span><span class="p">,</span> <span class="s2">"huber"</span><span class="p">,</span> <span class="s2">"fair"</span><span class="p">,</span> <span class="s2">"quantile"</span><span class="p">)</span>
+<span class="c1">#: scikit-learn regression losses whose prediction is the margin itself.</span>
+<span class="n">_SKLEARN_IDENTITY</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"squared_error"</span><span class="p">,</span> <span class="s2">"absolute_error"</span><span class="p">,</span> <span class="s2">"huber"</span><span class="p">,</span> <span class="s2">"quantile"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_lightgbm_nodes</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">scale</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""A LightGBM tree's nodes in preorder as ``(feature, threshold, left, right,</span>
+<span class="sd">    value)`` arrays, ``left`` -1 at a leaf, a split ``x &lt;= t`` as ``q &lt; floor(t) + 1``</span>
+<span class="sd">    and the leaves times ``scale``."""</span>
+    <span class="n">nodes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">visit</span><span class="p">(</span><span class="n">node</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">nodes</span><span class="p">)</span>
+        <span class="k">if</span> <span class="s2">"leaf_value"</span> <span class="ow">in</span> <span class="n">node</span><span class="p">:</span>
+            <span class="k">if</span> <span class="s2">"leaf_coeff"</span> <span class="ow">in</span> <span class="n">node</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"linear trees are not supported"</span><span class="p">)</span>
+            <span class="n">nodes</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">node</span><span class="p">[</span><span class="s2">"leaf_value"</span><span class="p">]</span> <span class="o">*</span> <span class="n">scale</span><span class="p">))</span>
+            <span class="k">return</span> <span class="n">n</span>
+        <span class="k">if</span> <span class="n">node</span><span class="p">[</span><span class="s2">"decision_type"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"&lt;="</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"categorical splits are not supported"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">node</span><span class="p">[</span><span class="s2">"missing_type"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Zero"</span> <span class="ow">and</span> <span class="n">node</span><span class="p">[</span><span class="s2">"default_left"</span><span class="p">]</span> <span class="o">!=</span> <span class="p">(</span><span class="n">node</span><span class="p">[</span><span class="s2">"threshold"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"a zero_as_missing split sends zero the other way from its threshold"</span><span class="p">)</span>
+        <span class="n">nodes</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">node</span><span class="p">[</span><span class="s2">"split_feature"</span><span class="p">],</span> <span class="n">math</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">node</span><span class="p">[</span><span class="s2">"threshold"</span><span class="p">])</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span>
+        <span class="n">left</span><span class="p">,</span> <span class="n">right</span> <span class="o">=</span> <span class="n">visit</span><span class="p">(</span><span class="n">node</span><span class="p">[</span><span class="s2">"left_child"</span><span class="p">]),</span> <span class="n">visit</span><span class="p">(</span><span class="n">node</span><span class="p">[</span><span class="s2">"right_child"</span><span class="p">])</span>
+        <span class="n">nodes</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="o">*</span><span class="n">nodes</span><span class="p">[</span><span class="n">n</span><span class="p">][:</span><span class="mi">2</span><span class="p">],</span> <span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">n</span>
+
+    <span class="n">visit</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">column</span><span class="p">)</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">nodes</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
 
 
 <div class="viewcode-block" id="IntegerEnsemble">
 <a class="viewcode-back" href="../../autoapi/dau_ml/golden/index.html#dau_ml.golden.IntegerEnsemble">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">IntegerEnsemble</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""A binary-logistic XGBoost ensemble evaluated on encoded integer features.</span>
+<span class="w">    </span><span class="sd">"""A tree ensemble evaluated on encoded integer features.</span>
 
 <span class="sd">    Every comparison is ``q[feature] &lt; threshold`` on integers and every leaf is an integer</span>
 <span class="sd">    in fixed point with ``frac_bits`` fractional bits, so the margin is an exact integer sum:</span>
 <span class="sd">    the reference a hardware scorer must match bit for bit. Node arrays are ``(trees, nodes)``</span>
-<span class="sd">    in XGBoost's node numbering; a leaf points to itself, so ``depth`` steps from the root</span>
-<span class="sd">    reach every leaf.</span>
+<span class="sd">    in the source library's node numbering; a leaf points to itself, so ``depth`` steps from</span>
+<span class="sd">    the root reach every leaf. ``link`` maps ``x``, the margin in fixed point over</span>
+<span class="sd">    ``divisor``, to the model's output: ``"logistic"`` is the sigmoid of ``x`` (a boosted</span>
+<span class="sd">    classifier's probability), ``"identity"`` is ``x`` (a boosted regressor's prediction, or a</span>
+<span class="sd">    random forest's probability with ``divisor`` its tree count) and ``"isolation"`` is</span>
+<span class="sd">    ``-2**-x`` (an isolation forest's anomaly score, with ``divisor`` the tree count times the</span>
+<span class="sd">    average path length of its sample size).</span>
 <span class="sd">    """</span>
 
     <span class="n">feature</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span>
@@ -848,6 +910,8 @@ window.runMermaid = runMermaid;</script>
     <span class="n">base</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">frac_bits</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">depth</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">link</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"logistic"</span>
+    <span class="n">divisor</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span>
 
 <div class="viewcode-block" id="IntegerEnsemble.from_xgboost">
 <a class="viewcode-back" href="../../autoapi/dau_ml/golden/index.html#dau_ml.golden.IntegerEnsemble.from_xgboost">[docs]</a>
@@ -890,6 +954,160 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">node_depth</span><span class="p">[</span><span class="n">lc</span><span class="p">]</span> <span class="o">=</span> <span class="n">node_depth</span><span class="p">[</span><span class="n">rc</span><span class="p">]</span> <span class="o">=</span> <span class="n">node_depth</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span>
         <span class="n">base</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">base_score</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">base_score</span><span class="p">))</span> <span class="o">*</span> <span class="mi">2</span><span class="o">**</span><span class="n">frac_bits</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">feature</span><span class="p">,</span> <span class="n">threshold</span><span class="p">,</span> <span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">,</span> <span class="n">leaf</span><span class="p">,</span> <span class="n">base</span><span class="p">,</span> <span class="n">frac_bits</span><span class="p">,</span> <span class="n">depth</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="IntegerEnsemble.from_lightgbm">
+<a class="viewcode-back" href="../../autoapi/dau_ml/golden/index.html#dau_ml.golden.IntegerEnsemble.from_lightgbm">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_lightgbm</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">model</span><span class="p">:</span> <span class="s2">"lgb.Booster | Any"</span><span class="p">,</span> <span class="n">frac_bits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">16</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"IntegerEnsemble"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Build from a LightGBM booster, or a fitted ``LGBMClassifier`` or ``LGBMRegressor``,</span>
+<span class="sd">        trained on the encoded integers themselves.</span>
+
+<span class="sd">        A split ``x &lt;= t`` maps to ``q &lt; floor(t) + 1``, which is exact on integers. The</span>
+<span class="sd">        binary objective's sigmoid factor is folded into the leaves. Multiclass models,</span>
+<span class="sd">        ``boosting="rf"``, linear trees, categorical splits and a ``zero_as_missing`` split</span>
+<span class="sd">        that sends zero the other way from its threshold raise ``ValueError``.</span>
+<span class="sd">        """</span>
+        <span class="n">dump</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="s2">"booster_"</span><span class="p">,</span> <span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="n">dump_model</span><span class="p">()</span>
+        <span class="n">objective</span><span class="p">,</span> <span class="o">*</span><span class="n">params</span> <span class="o">=</span> <span class="n">dump</span><span class="p">[</span><span class="s2">"objective"</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+        <span class="n">scale</span> <span class="o">=</span> <span class="mf">1.0</span>
+        <span class="k">if</span> <span class="n">objective</span> <span class="o">==</span> <span class="s2">"binary"</span><span class="p">:</span>
+            <span class="n">link</span> <span class="o">=</span> <span class="s2">"logistic"</span>
+            <span class="n">scale</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">param</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">":"</span><span class="p">)</span> <span class="k">for</span> <span class="n">param</span> <span class="ow">in</span> <span class="n">params</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sigmoid"</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">))</span>
+        <span class="k">elif</span> <span class="n">objective</span> <span class="o">==</span> <span class="s2">"cross_entropy"</span><span class="p">:</span>
+            <span class="n">link</span> <span class="o">=</span> <span class="s2">"logistic"</span>
+        <span class="k">elif</span> <span class="n">objective</span> <span class="ow">in</span> <span class="n">_LIGHTGBM_IDENTITY</span><span class="p">:</span>
+            <span class="n">link</span> <span class="o">=</span> <span class="s2">"identity"</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"only binary, cross_entropy and </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_LIGHTGBM_IDENTITY</span><span class="p">)</span><span class="si">}</span><span class="s2"> objectives are supported, got </span><span class="si">{</span><span class="n">objective</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">dump</span><span class="p">[</span><span class="s2">"average_output"</span><span class="p">]:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"boosting='rf' averages its trees; only boosted trees, which add, are supported"</span><span class="p">)</span>
+        <span class="n">trees</span> <span class="o">=</span> <span class="p">[</span><span class="n">_lightgbm_nodes</span><span class="p">(</span><span class="n">info</span><span class="p">[</span><span class="s2">"tree_structure"</span><span class="p">],</span> <span class="n">scale</span><span class="p">)</span> <span class="k">for</span> <span class="n">info</span> <span class="ow">in</span> <span class="n">dump</span><span class="p">[</span><span class="s2">"tree_info"</span><span class="p">]]</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_from_nodes</span><span class="p">(</span><span class="n">trees</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">frac_bits</span><span class="p">,</span> <span class="n">link</span><span class="p">,</span> <span class="s2">"max_depth (or num_leaves)"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="IntegerEnsemble.from_sklearn">
+<a class="viewcode-back" href="../../autoapi/dau_ml/golden/index.html#dau_ml.golden.IntegerEnsemble.from_sklearn">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_sklearn</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">estimator</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">frac_bits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">16</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"IntegerEnsemble"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Build from a fitted scikit-learn ``GradientBoostingClassifier``,</span>
+<span class="sd">        ``GradientBoostingRegressor``, ``HistGradientBoostingClassifier``,</span>
+<span class="sd">        ``HistGradientBoostingRegressor``, ``RandomForestClassifier``, ``ExtraTreesClassifier``</span>
+<span class="sd">        or ``IsolationForest`` trained on the encoded integers themselves.</span>
+
+<span class="sd">        A split ``x &lt;= t`` maps to ``q &lt; floor(t) + 1``, which is exact on integers. A</span>
+<span class="sd">        classifier must be binary, a boosted one with the log loss; a regressor's loss must have the identity</span>
+<span class="sd">        link. Categorical splits and an ``init`` estimator other than a constant raise ``ValueError``.</span>
+<span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.dummy</span><span class="w"> </span><span class="kn">import</span> <span class="n">DummyClassifier</span><span class="p">,</span> <span class="n">DummyRegressor</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+            <span class="n">ExtraTreesClassifier</span><span class="p">,</span>
+            <span class="n">GradientBoostingClassifier</span><span class="p">,</span>
+            <span class="n">GradientBoostingRegressor</span><span class="p">,</span>
+            <span class="n">HistGradientBoostingClassifier</span><span class="p">,</span>
+            <span class="n">HistGradientBoostingRegressor</span><span class="p">,</span>
+            <span class="n">IsolationForest</span><span class="p">,</span>
+            <span class="n">RandomForestClassifier</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">estimator</span><span class="p">,</span> <span class="n">RandomForestClassifier</span> <span class="o">|</span> <span class="n">ExtraTreesClassifier</span> <span class="o">|</span> <span class="n">IsolationForest</span><span class="p">):</span>
+            <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_from_forest</span><span class="p">(</span><span class="n">estimator</span><span class="p">,</span> <span class="n">frac_bits</span><span class="p">)</span>
+        <span class="n">boosted</span> <span class="o">=</span> <span class="p">(</span><span class="n">GradientBoostingClassifier</span><span class="p">,</span> <span class="n">GradientBoostingRegressor</span><span class="p">)</span>
+        <span class="n">histogram</span> <span class="o">=</span> <span class="p">(</span><span class="n">HistGradientBoostingClassifier</span><span class="p">,</span> <span class="n">HistGradientBoostingRegressor</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">estimator</span><span class="p">,</span> <span class="n">boosted</span> <span class="o">+</span> <span class="n">histogram</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">estimator</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> is not a supported model"</span><span class="p">)</span>
+        <span class="n">classifier</span> <span class="o">=</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">estimator</span><span class="p">,</span> <span class="n">GradientBoostingClassifier</span> <span class="o">|</span> <span class="n">HistGradientBoostingClassifier</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">classifier</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">estimator</span><span class="o">.</span><span class="n">classes_</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"only binary classifiers are supported, got </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">estimator</span><span class="o">.</span><span class="n">classes_</span><span class="p">)</span><span class="si">}</span><span class="s2"> classes"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">classifier</span> <span class="ow">and</span> <span class="n">estimator</span><span class="o">.</span><span class="n">loss</span> <span class="o">!=</span> <span class="s2">"log_loss"</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"only the log_loss loss is supported for a classifier, got </span><span class="si">{</span><span class="n">estimator</span><span class="o">.</span><span class="n">loss</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">classifier</span> <span class="ow">and</span> <span class="n">estimator</span><span class="o">.</span><span class="n">loss</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_SKLEARN_IDENTITY</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"only the </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_SKLEARN_IDENTITY</span><span class="p">)</span><span class="si">}</span><span class="s2"> losses are supported for a regressor, got </span><span class="si">{</span><span class="n">estimator</span><span class="o">.</span><span class="n">loss</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">trees</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">estimator</span><span class="p">,</span> <span class="n">boosted</span><span class="p">):</span>
+            <span class="n">zeros</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="n">estimator</span><span class="o">.</span><span class="n">n_features_in_</span><span class="p">))</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">estimator</span><span class="o">.</span><span class="n">init_</span><span class="p">,</span> <span class="n">DummyClassifier</span><span class="p">):</span>
+                <span class="n">p</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">estimator</span><span class="o">.</span><span class="n">init_</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">zeros</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">eps</span><span class="p">))</span>
+                <span class="n">base</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">p</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">))</span>
+            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">estimator</span><span class="o">.</span><span class="n">init_</span><span class="p">,</span> <span class="n">DummyRegressor</span><span class="p">):</span>
+                <span class="n">base</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">estimator</span><span class="o">.</span><span class="n">init_</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">zeros</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
+            <span class="k">elif</span> <span class="n">estimator</span><span class="o">.</span><span class="n">init_</span> <span class="o">==</span> <span class="s2">"zero"</span><span class="p">:</span>
+                <span class="n">base</span> <span class="o">=</span> <span class="mf">0.0</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"only a constant init estimator is supported, got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">estimator</span><span class="o">.</span><span class="n">init_</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">tree</span> <span class="ow">in</span> <span class="p">(</span><span class="n">stage</span><span class="o">.</span><span class="n">tree_</span> <span class="k">for</span> <span class="n">stage</span> <span class="ow">in</span> <span class="n">estimator</span><span class="o">.</span><span class="n">estimators_</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]):</span>
+                <span class="n">value</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">value</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">estimator</span><span class="o">.</span><span class="n">learning_rate</span>
+                <span class="n">trees</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">tree</span><span class="o">.</span><span class="n">feature</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">threshold</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">tree</span><span class="o">.</span><span class="n">children_left</span><span class="p">,</span> <span class="n">tree</span><span class="o">.</span><span class="n">children_right</span><span class="p">,</span> <span class="n">value</span><span class="p">))</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="c1"># the fitted trees and the baseline are private: scikit-learn has no public view of them</span>
+            <span class="n">base</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">estimator</span><span class="o">.</span><span class="n">_baseline_prediction</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+            <span class="k">for</span> <span class="p">(</span><span class="n">predictor</span><span class="p">,)</span> <span class="ow">in</span> <span class="n">estimator</span><span class="o">.</span><span class="n">_predictors</span><span class="p">:</span>
+                <span class="n">nodes</span> <span class="o">=</span> <span class="n">predictor</span><span class="o">.</span><span class="n">nodes</span>
+                <span class="k">if</span> <span class="n">nodes</span><span class="p">[</span><span class="s2">"is_categorical"</span><span class="p">]</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"categorical splits are not supported"</span><span class="p">)</span>
+                <span class="n">left</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">nodes</span><span class="p">[</span><span class="s2">"is_leaf"</span><span class="p">],</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">nodes</span><span class="p">[</span><span class="s2">"left"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">))</span>
+                <span class="n">trees</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">nodes</span><span class="p">[</span><span class="s2">"feature_idx"</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">nodes</span><span class="p">[</span><span class="s2">"num_threshold"</span><span class="p">])</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">left</span><span class="p">,</span> <span class="n">nodes</span><span class="p">[</span><span class="s2">"right"</span><span class="p">],</span> <span class="n">nodes</span><span class="p">[</span><span class="s2">"value"</span><span class="p">]))</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_from_nodes</span><span class="p">(</span><span class="n">trees</span><span class="p">,</span> <span class="n">base</span><span class="p">,</span> <span class="n">frac_bits</span><span class="p">,</span> <span class="s2">"logistic"</span> <span class="k">if</span> <span class="n">classifier</span> <span class="k">else</span> <span class="s2">"identity"</span><span class="p">,</span> <span class="s2">"max_depth"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="IntegerEnsemble._from_forest">
+<a class="viewcode-back" href="../../autoapi/dau_ml/golden/index.html#dau_ml.golden.IntegerEnsemble._from_forest">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_from_forest</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">estimator</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">frac_bits</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"IntegerEnsemble"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Build from a fitted ``RandomForestClassifier`` or ``ExtraTreesClassifier`` (each</span>
+<span class="sd">        leaf its fraction of the positive class, averaged over the trees) or ``IsolationForest``</span>
+<span class="sd">        (each leaf its path length, its depth plus the average path length of the samples in it,</span>
+<span class="sd">        averaged and mapped to the anomaly score)."""</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">IsolationForest</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble._iforest</span><span class="w"> </span><span class="kn">import</span> <span class="n">_average_path_length</span>  <span class="c1"># the library's own c(n)</span>
+
+        <span class="n">trees</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">estimator</span><span class="p">,</span> <span class="n">IsolationForest</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">tree</span><span class="p">,</span> <span class="n">features</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">estimator</span><span class="o">.</span><span class="n">estimators_</span><span class="p">,</span> <span class="n">estimator</span><span class="o">.</span><span class="n">estimators_features_</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+                <span class="n">t</span> <span class="o">=</span> <span class="n">tree</span><span class="o">.</span><span class="n">tree_</span>
+                <span class="c1"># a tree trained on a subset of the features indexes into that subset</span>
+                <span class="n">feature</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">features</span><span class="p">)[</span><span class="n">t</span><span class="o">.</span><span class="n">feature</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">features</span><span class="p">)</span> <span class="o">!=</span> <span class="n">estimator</span><span class="o">.</span><span class="n">n_features_in_</span> <span class="k">else</span> <span class="n">t</span><span class="o">.</span><span class="n">feature</span>
+                <span class="n">path</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">compute_node_depths</span><span class="p">()</span> <span class="o">+</span> <span class="n">_average_path_length</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">n_node_samples</span><span class="p">)</span> <span class="o">-</span> <span class="mf">1.0</span>
+                <span class="n">trees</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">feature</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">threshold</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">children_left</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">children_right</span><span class="p">,</span> <span class="n">path</span><span class="p">))</span>
+            <span class="n">divisor</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">estimator</span><span class="o">.</span><span class="n">estimators_</span><span class="p">)</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">_average_path_length</span><span class="p">([</span><span class="n">estimator</span><span class="o">.</span><span class="n">max_samples_</span><span class="p">])[</span><span class="mi">0</span><span class="p">])</span>
+            <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_from_nodes</span><span class="p">(</span><span class="n">trees</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">frac_bits</span><span class="p">,</span> <span class="s2">"isolation"</span><span class="p">,</span> <span class="s2">"max_samples (a tree is ceil(log2(max_samples)) deep)"</span><span class="p">,</span> <span class="n">divisor</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">estimator</span><span class="o">.</span><span class="n">n_outputs_</span> <span class="o">!=</span> <span class="mi">1</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">estimator</span><span class="o">.</span><span class="n">classes_</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"only binary classifiers are supported"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="n">tree</span><span class="o">.</span><span class="n">tree_</span> <span class="k">for</span> <span class="n">tree</span> <span class="ow">in</span> <span class="n">estimator</span><span class="o">.</span><span class="n">estimators_</span><span class="p">):</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">value</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">:]</span>
+            <span class="n">trees</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">t</span><span class="o">.</span><span class="n">feature</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">threshold</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">children_left</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">children_right</span><span class="p">,</span> <span class="n">value</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">value</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)))</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_from_nodes</span><span class="p">(</span><span class="n">trees</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">frac_bits</span><span class="p">,</span> <span class="s2">"identity"</span><span class="p">,</span> <span class="s2">"max_depth"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">estimator</span><span class="o">.</span><span class="n">estimators_</span><span class="p">))</span></div>
+
+
+<div class="viewcode-block" id="IntegerEnsemble._from_nodes">
+<a class="viewcode-back" href="../../autoapi/dau_ml/golden/index.html#dau_ml.golden.IntegerEnsemble._from_nodes">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_from_nodes</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">trees</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">base</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">frac_bits</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">link</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">knob</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">divisor</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"IntegerEnsemble"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Build from trees of node arrays ``(feature, threshold, left, right, value)``, a</span>
+<span class="sd">        node's children numbered after it and ``left`` negative at a leaf. ``threshold`` is</span>
+<span class="sd">        already the integer a feature must be below to go left. ``knob`` names the training</span>
+<span class="sd">        parameter that bounds the depth, for the error on trees too deep for a core."""</span>
+        <span class="n">nodes</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">tree</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">for</span> <span class="n">tree</span> <span class="ow">in</span> <span class="n">trees</span><span class="p">)</span>
+        <span class="n">shape</span> <span class="o">=</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">trees</span><span class="p">),</span> <span class="n">nodes</span><span class="p">)</span>
+        <span class="n">feature</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span>
+        <span class="n">threshold</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+        <span class="n">left</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">tile</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int32</span><span class="p">),</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">trees</span><span class="p">),</span> <span class="mi">1</span><span class="p">))</span>
+        <span class="n">right</span> <span class="o">=</span> <span class="n">left</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">leaf</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+        <span class="n">depth</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">lc</span><span class="p">,</span> <span class="n">rc</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">trees</span><span class="p">):</span>
+            <span class="n">split</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">lc</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">0</span>
+            <span class="n">index</span><span class="p">,</span> <span class="n">leaves</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">split</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="o">~</span><span class="n">split</span><span class="p">)</span>
+            <span class="n">node_depth</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">split</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">index</span><span class="p">:</span>
+                <span class="n">node_depth</span><span class="p">[</span><span class="n">lc</span><span class="p">[</span><span class="n">n</span><span class="p">]]</span> <span class="o">=</span> <span class="n">node_depth</span><span class="p">[</span><span class="n">rc</span><span class="p">[</span><span class="n">n</span><span class="p">]]</span> <span class="o">=</span> <span class="n">node_depth</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="n">depth</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">depth</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">node_depth</span><span class="o">.</span><span class="n">max</span><span class="p">()))</span>
+            <span class="n">feature</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">index</span><span class="p">],</span> <span class="n">threshold</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">index</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">f</span><span class="p">)[</span><span class="n">index</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">t</span><span class="p">)[</span><span class="n">index</span><span class="p">]</span>
+            <span class="n">left</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">index</span><span class="p">],</span> <span class="n">right</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">index</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">lc</span><span class="p">)[</span><span class="n">index</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">rc</span><span class="p">)[</span><span class="n">index</span><span class="p">]</span>
+            <span class="n">leaf</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">leaves</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)[</span><span class="n">leaves</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span><span class="o">**</span><span class="n">frac_bits</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">depth</span> <span class="o">&gt;</span> <span class="n">_MAX_DEPTH</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the trees are </span><span class="si">{</span><span class="n">depth</span><span class="si">}</span><span class="s2"> deep, and a tree-ensemble core's are at most </span><span class="si">{</span><span class="n">_MAX_DEPTH</span><span class="si">}</span><span class="s2">: train with a smaller </span><span class="si">{</span><span class="n">knob</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">feature</span><span class="p">,</span> <span class="n">threshold</span><span class="p">,</span> <span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">,</span> <span class="n">leaf</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">base</span> <span class="o">*</span> <span class="mi">2</span><span class="o">**</span><span class="n">frac_bits</span><span class="p">),</span> <span class="n">frac_bits</span><span class="p">,</span> <span class="n">depth</span><span class="p">,</span> <span class="n">link</span><span class="p">,</span> <span class="n">divisor</span><span class="p">)</span></div>
 
 
     <span class="nd">@property</span>
@@ -1000,7 +1218,14 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="IntegerEnsemble.probability">
 <a class="viewcode-back" href="../../autoapi/dau_ml/golden/index.html#dau_ml.golden.IntegerEnsemble.probability">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">probability</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">margin</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-        <span class="k">return</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">margin</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">frac_bits</span><span class="p">))</span></div>
+<span class="w">        </span><span class="sd">"""The model's output for ``margin``: a classifier's probability, a regressor's</span>
+<span class="sd">        prediction or an isolation forest's anomaly score."""</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">margin</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">frac_bits</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">divisor</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">link</span> <span class="o">==</span> <span class="s2">"identity"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">x</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">link</span> <span class="o">==</span> <span class="s2">"isolation"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="o">-</span><span class="p">(</span><span class="mf">2.0</span><span class="o">**-</span><span class="n">x</span><span class="p">)</span>
+        <span class="k">return</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">x</span><span class="p">))</span></div>
 
 
 <div class="viewcode-block" id="IntegerEnsemble.margin_error_bound">

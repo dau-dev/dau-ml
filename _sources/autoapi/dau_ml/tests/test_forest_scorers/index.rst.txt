@@ -1,0 +1,76 @@
+dau_ml.tests.test_forest_scorers
+================================
+
+.. py:module:: dau_ml.tests.test_forest_scorers
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_forest_scorers.pl
+   dau_ml.tests.test_forest_scorers.MODELS
+   dau_ml.tests.test_forest_scorers.FRAC_BITS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_forest_scorers._isolation
+   dau_ml.tests.test_forest_scorers._x
+   dau_ml.tests.test_forest_scorers._cut
+   dau_ml.tests.test_forest_scorers.trained
+   dau_ml.tests.test_forest_scorers._edges
+   dau_ml.tests.test_forest_scorers.test_the_card_model_scores_the_golden_margins
+   dau_ml.tests.test_forest_scorers.test_the_integer_model_picks_the_sources_leaves
+   dau_ml.tests.test_forest_scorers.test_the_output_is_within_the_quantization_bound
+   dau_ml.tests.test_forest_scorers.test_a_decision_agrees_with_the_source_except_within_the_bound
+   dau_ml.tests.test_forest_scorers.test_a_filter_keeps_the_rows_on_one_side_of_its_margin_threshold
+   dau_ml.tests.test_forest_scorers.test_a_row_scorer_writes_the_margin_the_cpu_scorer_computes
+   dau_ml.tests.test_forest_scorers.test_forests_the_cores_cannot_score_raise
+
+
+Module Contents
+---------------
+
+.. py:data:: pl
+
+.. py:data:: MODELS
+
+.. py:data:: FRAC_BITS
+
+.. py:function:: _isolation(model) -> bool
+
+.. py:function:: _x(model, rows)
+
+   The source library's output before its link: the probability, or the
+   mean path length over its normalization, ``x`` in the anomaly score ``-2**-x``.
+
+
+.. py:function:: _cut(model, rows)
+
+   The source library's decision threshold and decisions: the outliers
+   ``predict`` reports, or the rows whose probability is above the median.
+
+
+.. py:function:: trained(request, encoded)
+
+.. py:function:: _edges(features: int, bits: int) -> numpy.ndarray
+
+.. py:function:: test_the_card_model_scores_the_golden_margins(trained)
+
+.. py:function:: test_the_integer_model_picks_the_sources_leaves(trained)
+
+.. py:function:: test_the_output_is_within_the_quantization_bound(trained)
+
+.. py:function:: test_a_decision_agrees_with_the_source_except_within_the_bound(trained)
+
+.. py:function:: test_a_filter_keeps_the_rows_on_one_side_of_its_margin_threshold(trained)
+
+.. py:function:: test_a_row_scorer_writes_the_margin_the_cpu_scorer_computes(data, name)
+
+.. py:function:: test_forests_the_cores_cannot_score_raise(encoded)
+

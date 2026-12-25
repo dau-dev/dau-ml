@@ -12,9 +12,13 @@ docs/src/how-to/add-a-core.md
 
 docs/src/how-to/test-a-core.md
 
+docs/src/how-to/score-a-lightgbm-or-scikit-learn-model.md
+
 docs/src/how-to/develop.md
 
 docs/src/reference/cores-and-tiles.md
+
+docs/src/reference/model-sources.md
 
 docs/src/explanation/why-the-cores-are-an-opt-in-group.md
 
@@ -40,6 +44,7 @@ dau-ml holds the integer reference for scoring rows with a gradient-boosted tree
 - `IntegerEnsemble` evaluates a binary-logistic XGBoost model on the encoded integers: integer comparisons, leaf values in fixed point, an exact integer margin. A model trained on the encoded columns reaches the same leaf as XGBoost on every row; the margin differs from XGBoost's by at most half an LSB per tree.
 - `Calibrator` maps the margin to a calibrated probability with isotonic regression. The map is monotone, so the filter `probability > p` is one integer comparison on the margin.
 - `from_xgboost(booster, calibrator)` returns a `Scorer`: `scorer.predict("f0", "f1", ...) > 0.9` inside a polars `filter` scores the rows on the CPU, and dau-polars reads the same object to load the model on the card and turn the bound into a compare on the margin.
+- `from_lightgbm(model)` and `from_sklearn(model)` return a `Scorer` for a LightGBM model or a scikit-learn `GradientBoosting*` or `HistGradientBoosting*` model, binary classifier or regressor, trained on the encoded integers (`pip install dau-ml[lightgbm]` for LightGBM). `from_sklearn` also takes a `RandomForestClassifier` or `ExtraTreesClassifier` (the averaged probability) and an `IsolationForest` (the anomaly score). `row_scorer_from_lightgbm` and `row_scorer_from_sklearn` return a `RowScorer`. [Model sources](docs/src/reference/model-sources.md) lists what each accepts.
 - The `tree-ensemble`, `tree-ensemble-d4`, `tree-ensemble-t512`, `tree-ensemble-baked` and `tree-ensemble-baked-d4` cores and the `score` tile are declared in `dau_ml/config/dau-ml/cores.yaml`. A model scores on the smallest memory-backed core that holds it: up to 100 trees on `tree-ensemble`, up to 512 of depth 6 on `tree-ensemble-t512`. `dau_ml.tree_ensemble` is their golden and LOAD image, and `dau_ml.tree_ensemble_generator` renders their HDL from the shape into `dau_ml/hdl/generated`. Select the group with `+dau-ml=cores` to compose them next to dau-core's palette.
 - `linear-score` is a row stage: it writes `bias + w0*x0 + ... + w3*x3` over up to four int32 fields of a quad row into a field, exactly, and forwards every row, so a score can follow other row stages and feed a filter, a top-k or a grouped aggregation in one lane. A score outside int32 is an error, never a wrapped value. `dau_ml.linear.linear_score` is its golden, and the `linear-1` to `linear-4` tiles put it behind `pl.col("a") * wa + bias` up to `pl.col("a") * wa + pl.col("b") * wb + pl.col("c") * wc + pl.col("d") * wd + bias` over integer columns.
 - `dot-product` scores one wide row a cycle against up to 16 loaded weight vectors over 28 unsigned 16-bit features and writes vector 0's score or the index of the best vector, dropping rows below a loaded threshold. `dau_ml.dot_product` is its golden and LOAD image. `dau_ml.linear_model.LinearScorer` is the exact host form: a linear or logistic model quantized from scikit-learn (a probability bound becomes one integer threshold), a multiclass model, nearest-centroid assignment for k-means, and a similarity for a top-k over embeddings. The `linear-model` tile puts the core behind `pl.struct(...).map_batches(scorer)`, as the `score` tile puts a tree ensemble.
@@ -89,9 +94,11 @@ The full documentation is at
   shape to its simulation.
 - **How-to guides**: [Add a core](docs/src/how-to/add-a-core.md), checked in
   or generated · [Test a core in simulation](docs/src/how-to/test-a-core.md) ·
+  [Score a LightGBM or scikit-learn model](docs/src/how-to/score-a-lightgbm-or-scikit-learn-model.md) ·
   [Develop and contribute](docs/src/how-to/develop.md).
 - **Reference**: [Cores and tiles](docs/src/reference/cores-and-tiles.md) the
-  group declares, with their parameters and polars shapes.
+  group declares, with their parameters and polars shapes ·
+  [Model sources](docs/src/reference/model-sources.md) a scorer is built from.
 - **Explanation**: [Why the cores are an opt-in group](docs/src/explanation/why-the-cores-are-an-opt-in-group.md) ·
   [Why the tree ensembles come baked and memory-backed](docs/src/explanation/why-tree-ensembles-come-baked-and-memory-backed.md).
 
