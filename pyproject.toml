@@ -58,6 +58,7 @@ develop = [
     "cibuildwheel",
     "cocotb",
     "codespell",
+    "dau-build>=0.30",
     "dau-sim",
     "hatch-rs>=0.6.1",
     "hatchling",
