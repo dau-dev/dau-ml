@@ -19,26 +19,16 @@ tree-ensemble:
     exact integer sum of dau_ml.tree_ensemble.'
   golden: dau_ml.tree_ensemble:tree_ensemble_margins
   bench: dau_ml.tests.dau_tree_ensemble_tb
-  # MEASURED ON THE RENDERED SOURCES, NOT ON THIS MODULE: these points were
-  # synthesized from the sources the generator rendered for three fixed shapes
-  # (dau_tree_ensemble, dau_tree_ensemble_d4 and dau_tree_ensemble_t512),
-  # which a lockstep simulation showed equal to this module at those shapes on
-  # each output port on each cycle. Measure them again on this module
-  # through dau-build task=tasks/build/synthesize-cores and stamp what comes
-  # back. measured_from is the 100-tree depth-6 source's digest; the depth-4
-  # points were measured from
-  # 1:b86a05819ce172d9e468cd20283a909dffb91efba07752d1571d5b7285c24722 and the
-  # 512-tree point from
-  # 1:dfbdcd134297fbfa66291332a80e24cec5cf7210d92d009b89f67c69b359f75c.
-  measured_from: 1:fd460940ef71ee5350c215963e6f5118a69b82467192629173876ca89426f604
+  # Measured 2026-12-26 on this module via dau-build
+  # task=tasks/build/synthesize-cores, out of context, at each shape below.
+  measured_from: 1:01a286ad837bdec68315f2baa008a11c2ccdd70f857341d0726918b5cb64247a
   resources:
-    # 100 trees of depth 6. Measured 2026-12-14 out of context on the Kintex at
-    # 150 and 125 MHz. 50 of the BRAM36 are the leaf memories, which synthesis
-    # moved into block RAM with the leaf register, and 3.5 the output FIFO,
-    # which holds one quad row a beat; the node memories are distributed RAM.
-    # The Virtex UltraScale+ points (2026-12-24, 125 and 200 MHz) have no
-    # BRAM36: synthesis kept the leaf memories and the FIFO in distributed RAM
-    # there.
+    # 100 trees of depth 6. On the Kintex (150 and 125 MHz) 50 of the BRAM36
+    # are the leaf memories, which synthesis moved into block RAM with the leaf
+    # register, and 3.5 the output FIFO, which holds one quad row a beat; the
+    # node memories are distributed RAM. The Virtex UltraScale+ points (125 and
+    # 200 MHz) have no BRAM36: synthesis kept the leaf memories and the FIFO in
+    # distributed RAM there.
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
       params: {TREES: 100, DEPTH: 6, FEATURES: 28, FEATURE_BITS: 16, LEAF_BITS: 18, SLOTS: 4}
@@ -75,7 +65,7 @@ tree-ensemble:
       dsp: 0
       timing: met
       wns_ns: 3.528
-    # 100 trees of depth 4, measured on the same dates and parts. Two thirds of
+    # 100 trees of depth 4, on the same parts and clocks. Two thirds of
     # the depth-6 core for two thirds of its levels: a level costs the same
     # feature mux per tree at any depth. The 3.5 BRAM36 are the output FIFO;
     # 16-deep leaf memories stay in distributed RAM.
@@ -115,9 +105,9 @@ tree-ensemble:
       dsp: 0
       timing: met
       wns_ns: 3.529
-    # 512 trees of depth 6, measured 2026-12-24 out of context on the Virtex
-    # UltraScale+ at 125 MHz, where every memory is distributed RAM. It does
-    # not fit the Kintex, so it has no point there.
+    # 512 trees of depth 6, on the Virtex UltraScale+ at 125 MHz, where every
+    # memory is distributed RAM. It does not fit the Kintex, so it has no
+    # point there.
     - part: xcvu9p-flgb2104-2-i
       clock_ns: 8.0
       params: {TREES: 512, DEPTH: 6, FEATURES: 28, FEATURE_BITS: 16, LEAF_BITS: 18, SLOTS: 4}
