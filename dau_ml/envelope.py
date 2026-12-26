@@ -113,8 +113,9 @@ class Card:
 def card_facts(platform) -> tuple[Part, Card]:
     """The part and card a platform option states (a ``dau_build.platforms.PlatformDefinition``,
     or anything shaped like one): its budget, its fastest job clock, the host-to-card rate and the
-    cost of one job measured on its host, and the read rate of its memory. A fact the option does
-    not state is an error naming it."""
+    cost of one job measured on its host, and the read rate of its memory (the lesser of its
+    bandwidth and one widest beat a cycle). A fact the option does not state is an error naming
+    it."""
     budget, link, memory = platform.budget, platform.host_link, platform.memory
     stated = {
         "budget.lutram": budget.lutram,
@@ -126,9 +127,10 @@ def card_facts(platform) -> tuple[Part, Card]:
     if missing:
         raise ValueError(f"platform {platform.name!r} states no {', '.join(missing)}; compose an option that does")
     clock_mhz = max(platform.job_clock_tiers_mhz, default=platform.effective_job_clock_mhz())
+    resident = min(memory.bandwidth_bytes_per_s, max(platform.width_tiers) / 8 * clock_mhz * 1e6)
     return (
         Part(lut=budget.lut, ff=budget.ff, lutram=budget.lutram),
-        Card(clock_mhz, link.h2c_bytes_per_s / 1e9, memory.bandwidth_bytes_per_s / 1e9, link.job_tail_seconds),
+        Card(clock_mhz, link.h2c_bytes_per_s / 1e9, resident / 1e9, link.job_tail_seconds),
     )
 
 

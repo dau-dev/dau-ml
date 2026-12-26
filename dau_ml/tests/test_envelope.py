@@ -72,6 +72,7 @@ def _platform(**link):
         budget=SimpleNamespace(lut=100_000, ff=200_000, lutram=30_000),
         host_link=SimpleNamespace(h2c_bytes_per_s=2_000_000_000, job_tail_seconds=5e-4, **link),
         memory=SimpleNamespace(name="ddr", bandwidth_bytes_per_s=3_200_000_000),
+        width_tiers=(64, 128),
         job_clock_tiers_mhz=(125, 200),
         effective_job_clock_mhz=lambda: 125,
     )
@@ -83,7 +84,7 @@ def test_card_facts_come_from_the_platform():
     assert card == Card(clock_mhz=200, streamed_gb_s=2.0, resident_gb_s=3.2, fixed_s=5e-4)
     untiered = _platform()
     untiered.job_clock_tiers_mhz = ()
-    assert card_facts(untiered)[1].clock_mhz == 125
+    assert card_facts(untiered)[1] == Card(clock_mhz=125, streamed_gb_s=2.0, resident_gb_s=2.0, fixed_s=5e-4)
 
 
 def test_card_facts_name_what_the_platform_does_not_state():
