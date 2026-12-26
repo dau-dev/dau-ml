@@ -10,10 +10,11 @@ any count it holds.
 
 python -B -m dau_ml.higgs_selection --trees 512 --json higgs-host.json
 
-times the host's forms of the query on all threads: the exact integer scorer of dau-polars (the
-engine's host arm), XGBoost, a TL2cgen-compiled library and, with ``--onnx``, ONNX Runtime, each
-fused with the filter and the histogram. The integer scorer's answer is the golden, checked against
-the query as written in polars on the first ``--check-events`` events.
+times the host's forms of the query on all threads: the query as written in polars (its in-memory
+and streaming engines), and the exact integer scorer of dau-polars (the engine's host arm),
+XGBoost, a TL2cgen-compiled library and, with ``--onnx``, ONNX Runtime, each fused with the filter
+and the histogram. The integer scorer's answer is the golden, checked against the query as written
+on the first ``--check-events`` events.
 """
 
 import argparse
@@ -104,8 +105,7 @@ def _integer_margins(model: "TreeEnsembleModel", features: np.ndarray) -> np.nda
 
 def integer_answer(scorer: Scorer, frame: "pl.DataFrame", p: float = PROBABILITY) -> "pl.DataFrame":
     """The query's answer, ordered by bin, through dau-polars' compiled integer scorer (the
-    engine's host arm, equal to the golden's margins on every row), which is fast enough for
-    every event where the query as written is not."""
+    engine's host arm, equal to the golden's margins on every row)."""
     keep = _integer_margins(scorer.tree_ensemble, frame.select(FEATURES).to_numpy()) >= scorer.margin_threshold(p, strict=True)
     return _answer(*_histogram(keep, frame["m_bb_bin"].to_numpy(), frame["signal"].to_numpy()))
 
@@ -129,9 +129,10 @@ def host_record(
     onnx: bool = False,
     check_events: int = 200_000,
 ) -> dict:
-    """The host's forms of the query on polars' thread count, each fused with the filter and
-    the histogram over the features as one row-major array: the integer scorer, XGBoost,
-    TL2cgen when it is installed and ONNX Runtime with ``onnx``. Each records its median time and
+    """The host's forms of the query on polars' thread count: the query as written on polars'
+    in-memory and streaming engines, and, each fused with the filter and the histogram over the
+    features as one row-major array, the integer scorer, XGBoost, TL2cgen when it is installed
+    and ONNX Runtime with ``onnx``. Each records its median time and
     whether it gave the integer scorer's answer, which is checked against the query as written
     on the first ``check_events`` events and recorded as the golden."""
     import polars as pl
@@ -147,6 +148,13 @@ def host_record(
 
     def integer() -> tuple[np.ndarray, np.ndarray]:
         return _histogram(_integer_margins(model, features) >= threshold, mass_bin, signal)
+
+    def as_written(streaming: bool) -> tuple[np.ndarray, np.ndarray]:
+        answer = selection_query(scorer, frame.lazy(), p).collect(engine="streaming" if streaming else "in-memory")
+        bins = answer["m_bb_bin"].to_numpy()
+        form_count, form_total = np.zeros(MASS_BINS, dtype=np.int64), np.zeros(MASS_BINS)
+        form_count[bins], form_total[bins] = answer["len"].to_numpy(), answer["signal"].to_numpy()
+        return form_count, form_total
 
     count, total = integer()
     head = frame.head(check_events)
@@ -176,7 +184,9 @@ def host_record(
         pass
     if onnx:
         scorers["onnxruntime"] = onnxruntime_scorer(onnx_model(booster, len(FEATURES)), threads)
-    forms = {"integer": integer} | {name: partial(fused, score, floats, mass_bin, signal, p, MASS_BINS) for name, score in scorers.items()}
+    forms = {"polars": partial(as_written, False), "polars-streaming": partial(as_written, True), "integer": integer} | {
+        name: partial(fused, score, floats, mass_bin, signal, p, MASS_BINS) for name, score in scorers.items()
+    }
     for name, form in forms.items():
         form_count, form_total = form()
         record["forms"][name] = {
