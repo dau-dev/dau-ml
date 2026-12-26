@@ -30,7 +30,7 @@ Developers' Forum, 2024-06-12). The memory-backed figures are a structural count
 primitives and are unverified until a core is synthesized.
 
 Rate: rows/s is ``min(clock x rows/cycle, link bytes/s / packed row bytes)`` plus a fixed cost per
-job. The defaults are dpv2 (XC7K325T, 150 MHz, 3.36 GB/s measured host-to-card, 9.6 GB/s for a
+job. The defaults are an XC7K325T card (150 MHz, 3.36 GB/s measured host-to-card, 9.6 GB/s for a
 512-bit read at 150 MHz from resident DDR3, 0.36 ms per job).
 """
 
@@ -106,7 +106,7 @@ class Part:
 
 @dataclass(frozen=True)
 class Card:
-    """Link and job facts. Defaults: dpv2 on matx2."""
+    """Link and job facts. The defaults are the XC7K325T card's."""
 
     clock_mhz: float = 150.0
     streamed_gb_s: float = 3.36
@@ -262,7 +262,7 @@ def main(argv: list[str] | None = None) -> None:
         nargs=2,
         action="append",
         metavar=("NAME", "LUT"),
-        help="LUT already used beside the scorer; default a shell plus one wide scan lane (42,485, dpv2 q6) "
+        help="LUT already used beside the scorer; default a shell plus one wide scan lane (42,485, the q6 design) "
         "and a shell plus the four-query personality (117,339 and 156,897)",
     )
     args = parser.parse_args(argv)
