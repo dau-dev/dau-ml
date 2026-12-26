@@ -274,15 +274,19 @@ module dau_tree_ensemble #(
             for (int f = 0; f < (1 << FID); f++) feat[f] = '0;
             for (int f = 0; f < FEATURES; f++) feat[f] = rec_p[1 + 3*l][FOFF + FB*f +: FB];
         end
+        // each memory is declared in the block that writes and reads it: synthesis
+        // maps one written from a nested block to registers, not distributed RAM
         for (genvar t = 0; t < TREES; t++) begin : g_node
-            logic [FID+FB-1:0] mem [0:(1<<l)-1];
-            initial for (int i = 0; i < (1 << l); i++) mem[i] = '0;
             if (l == 0) begin : g_root
+                logic [FID+FB-1:0] mem [0:0];
+                initial mem[0] = '0;
                 always_ff @(posedge clk) begin
                     if (load_we && ld_tree == TB'(t) && ld_level == LVB'(l)) mem[0] <= load_node;
                 end
                 assign node[t] = mem[0];
             end else begin : g_inner
+                logic [FID+FB-1:0] mem [0:(1<<l)-1];
+                initial for (int i = 0; i < (1 << l); i++) mem[i] = '0;
                 always_ff @(posedge clk) begin
                     if (load_we && ld_tree == TB'(t) && ld_level == LVB'(l)) mem[ld_offset[l-1:0]] <= load_node;
                 end
