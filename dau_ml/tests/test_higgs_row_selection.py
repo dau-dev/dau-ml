@@ -3,7 +3,7 @@ import pytest
 
 from dau_ml.data import train
 from dau_ml.encoding import FeatureEncoding
-from dau_ml.higgs_row_selection import COLUMNS, M_WBB, M_WWBB, WINDOW, selection_frame, selection_query
+from dau_ml.higgs_row_selection import COLUMNS, M_WBB, M_WWBB, WINDOW, host_record, selection_frame, selection_query
 from dau_ml.higgs_selection import BIN_WIDTH, M_BB, MASS_BINS
 from dau_ml.scorer import row_scorer_from_xgboost
 
@@ -44,3 +44,15 @@ def test_the_query_counts_the_events_in_the_window_at_or_above_the_margin_thresh
     assert 0 < keep.sum() < ((bins >= WINDOW[0]) & (bins <= WINDOW[1])).sum()
     assert answer.to_dicts() == [{"len": int(keep.sum()), "signal": int(frame["signal"].to_numpy()[keep].sum())}]
     assert scorer.row_tree_ensemble.shape.model_dump(exclude={"type_"}) == {"trees": 32, "depth": 4}
+
+
+def test_the_host_record_times_the_query_as_written_on_both_polars_engines(events):
+    pytest.importorskip("dau_polars")
+    X, y = events
+    frame = selection_frame(X, y, FeatureEncoding.fit(X[:, [M_WBB, M_WWBB]], bits=16))
+    booster = train(frame.head(3000).select(COLUMNS).to_numpy(), y[:3000], trees=32, depth=4)
+    record = host_record(frame.slice(3000), row_scorer_from_xgboost(booster), booster, 0.6, repeats=1)
+    assert record["golden_check"] and 0 < record["kept"] < record["window_events"]
+    assert {"polars", "polars-streaming", "integer", "xgboost"} <= set(record["forms"])
+    assert all(record["forms"][name]["exact"] for name in ("polars", "polars-streaming", "integer"))
+    assert record["host_best_exact_form"] in record["forms"]

@@ -5,7 +5,7 @@ import pytest
 
 from dau_ml.data import load_higgs_events, train
 from dau_ml.encoding import FeatureEncoding
-from dau_ml.higgs_selection import BIN_WIDTH, FEATURES, M_BB, MASS_BINS, selection_frame, selection_query
+from dau_ml.higgs_selection import BIN_WIDTH, FEATURES, M_BB, MASS_BINS, host_record, selection_frame, selection_query
 from dau_ml.scorer import from_xgboost
 
 pl = pytest.importorskip("polars")
@@ -44,6 +44,18 @@ def test_the_query_histograms_the_events_at_or_above_the_margin_threshold(events
     assert answer["m_bb_bin"].to_list() == np.unique(bins).tolist()
     assert answer["len"].to_list() == np.bincount(bins)[np.unique(bins)].tolist()
     assert answer["signal"].to_list() == np.bincount(bins, weights=y[3000:][keep])[np.unique(bins)].astype(int).tolist()
+
+
+def test_the_host_record_times_the_query_as_written_on_both_polars_engines(events):
+    pytest.importorskip("dau_polars")
+    X, y = events
+    encoding = FeatureEncoding.fit(X[:3000], bits=16)
+    booster = train(encoding.encode(X[:3000]), y[:3000], trees=20, depth=4)
+    record = host_record(selection_frame(X[3000:], y[3000:], encoding), from_xgboost(booster), booster, 0.6, repeats=1)
+    assert record["golden_check"] and 0 < record["kept"] < record["events"]
+    assert {"polars", "polars-streaming", "integer", "xgboost"} <= set(record["forms"])
+    assert all(record["forms"][name]["exact"] for name in ("polars", "polars-streaming", "integer"))
+    assert record["host_best_exact_form"] in record["forms"]
 
 
 def test_the_events_load_from_the_archive_csv_and_then_from_parquet(tmp_path):

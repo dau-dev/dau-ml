@@ -13,10 +13,11 @@ The booster is trained on the first million events; the query runs over the othe
 
 python -B -m dau_ml.higgs_row_selection --json higgs-row-host.json
 
-times the host's forms of the query on all threads: the exact integer scorer of dau-polars (the
-engine's host arm), XGBoost and, when it is installed, a TL2cgen-compiled library, each scoring
-only the events in the window. The integer scorer's answer is the golden, checked against the
-query as written in polars on the first ``--check-events`` events.
+times the host's forms of the query on all threads: the query as written in polars (its in-memory
+and streaming engines), and the exact integer scorer of dau-polars (the engine's host arm),
+XGBoost and, when it is installed, a TL2cgen-compiled library, each scoring only the events in
+the window. The integer scorer's answer is the golden, checked against the query as written on
+the first ``--check-events`` events.
 """
 
 import argparse
@@ -24,6 +25,7 @@ import json
 import os
 import tempfile
 import time
+from functools import partial
 from importlib import import_module
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -133,8 +135,9 @@ def _median_ms(run, repeats: int) -> float:
 def host_record(
     frame: "pl.DataFrame", scorer: RowScorer, booster: xgb.Booster, p: float = PROBABILITY, repeats: int = 5, check_events: int = 200_000
 ) -> dict:
-    """The host's forms of the query on polars' thread count, each selecting the window and
-    scoring only the events in it: the integer scorer, XGBoost and TL2cgen when it is installed.
+    """The host's forms of the query on polars' thread count: the query as written on polars'
+    in-memory and streaming engines, and, each selecting the window and scoring only the events
+    in it, the integer scorer, XGBoost and TL2cgen when it is installed.
     Each records its median time and whether it gave the integer scorer's answer, which is
     checked against the query as written on the first ``check_events`` events."""
     import polars as pl
@@ -155,6 +158,10 @@ def host_record(
 
     def integer() -> tuple[int, int]:
         return selected(lambda inside: _integer_margins(scorer, columns[inside]) >= threshold)
+
+    def as_written(streaming: bool) -> tuple[int, int]:
+        answer = selection_query(scorer, frame.lazy(), p).collect(engine="streaming" if streaming else "in-memory")
+        return int(answer["len"][0]), int(answer["signal"][0] or 0)
 
     kept, signal_kept = integer()
     head = frame.head(check_events)
@@ -184,7 +191,9 @@ def host_record(
         scorers["tl2cgen"] = tl2cgen_scorer(compile_tl2cgen(booster, str(Path(tempfile.mkdtemp()) / "higgs-row.so")), threads)
     except ImportError:
         pass
-    forms = {"integer": integer} | {name: (lambda score=score: selected(lambda inside: score(floats[inside]) > p)) for name, score in scorers.items()}
+    forms = {"polars": partial(as_written, False), "polars-streaming": partial(as_written, True), "integer": integer} | {
+        name: (lambda score=score: selected(lambda inside: score(floats[inside]) > p)) for name, score in scorers.items()
+    }
     for name, form in forms.items():
         form_kept, form_signal = form()
         record["forms"][name] = {
