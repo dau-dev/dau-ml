@@ -27,7 +27,8 @@ def test_the_cores_compose_under_this_packages_group(name: str) -> None:
     golden = definition.golden_callable()
     assert golden is getattr(CORES[name], golden.__name__)
     assert definition.bench is not None and find_spec(definition.bench) is not None
-    assert definition.resources and definition.measured_from is not None
+    # the points describe the HDL as it is now, not a source it replaced
+    assert definition.resources and definition.measured_from == definition.hdl_closure_digest(loaded_cores().get)
 
 
 def _input_ports(name: str) -> set[str]:
