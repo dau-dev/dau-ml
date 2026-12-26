@@ -46,7 +46,7 @@ bench = [
     "onnxmltools",
     "onnxruntime",
     "tl2cgen",
-    "treelite>=4,<5",
+    "treelite>=4,<6",
 ]
 lightgbm = [
     "lightgbm",
@@ -75,7 +75,7 @@ develop = [
     "pytest-cov",
     "ruff",
     "tl2cgen; sys_platform == 'linux' and platform_machine == 'x86_64'",
-    "treelite>=4,<5; sys_platform != 'darwin'",
+    "treelite>=4,<6; sys_platform != 'darwin'",
     "twine",
     "ty",
     "uv",
