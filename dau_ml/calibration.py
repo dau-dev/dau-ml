@@ -8,30 +8,33 @@ __all__ = ("Calibrator", "brier", "reliability")
 
 @dataclass(frozen=True)
 class Calibrator:
-    """Isotonic map from a margin to a calibrated probability.
+    """Isotonic map from a margin to a calibrated probability: linear between
+    the knots ``(x, y)``, ``x`` increasing and in the margin's units over
+    ``2**frac_bits``, and the end knot's value past either end.
 
     The map is non-decreasing, so a filter ``probability > p`` is one comparison on the
     integer margin: ``margin >= margin_threshold(p)``.
     """
 
-    isotonic: IsotonicRegression
+    x: tuple[float, ...]
+    y: tuple[float, ...]
     frac_bits: int
 
     @classmethod
     def fit(cls, margin: np.ndarray, y: np.ndarray, frac_bits: int) -> "Calibrator":
         isotonic = IsotonicRegression(out_of_bounds="clip", y_min=0.0, y_max=1.0)
         isotonic.fit(np.asarray(margin, dtype=np.float64) / 2**frac_bits, y)
-        return cls(isotonic, frac_bits)
+        return cls(tuple(isotonic.X_thresholds_.tolist()), tuple(isotonic.y_thresholds_.tolist()), frac_bits)
 
     def __call__(self, margin: np.ndarray) -> np.ndarray:
-        return self.isotonic.predict(np.asarray(margin, dtype=np.float64) / 2**self.frac_bits)
+        return np.interp(np.asarray(margin, dtype=np.float64) / 2**self.frac_bits, self.x, self.y)
 
     def margin_threshold(self, p: float) -> int:
         """Smallest integer margin whose calibrated probability exceeds ``p``; the int64
         minimum when every margin does and the int64 maximum when none does."""
         scale = 2**self.frac_bits
-        lo = int(np.floor(self.isotonic.X_min_ * scale)) - 1
-        hi = int(np.ceil(self.isotonic.X_max_ * scale)) + 1
+        lo = int(np.floor(self.x[0] * scale)) - 1
+        hi = int(np.ceil(self.x[-1] * scale)) + 1
         if self(np.array([lo]))[0] > p:
             return int(np.iinfo(np.int64).min)
         if self(np.array([hi]))[0] <= p:

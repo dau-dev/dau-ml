@@ -207,7 +207,7 @@ Scores each row with a tree ensemble trained on encoded columns, and keeps the r
 | Cores     | `tree-ensemble` |
 | Arguments | `model`         |
 
-- `pl.struct(pl.col("features")).map_batches(model)`
+- `dau_ml.predict_trees(pl.col("features"), model=model)`, importing `dau_ml`
 
 ### `row-score`
 
@@ -219,7 +219,7 @@ Scores each row with a tree ensemble over up to four of its integer columns, exa
 | Cores     | `row-tree-ensemble` |
 | Arguments | `model`             |
 
-- `pl.struct(pl.col("features")).map_batches(model)`
+- `dau_ml.predict_trees(pl.col("features"), model=model)`, importing `dau_ml`
 
 ### `linear-1`
 
@@ -279,4 +279,4 @@ Scores each row with a linear model over encoded columns, exactly on integers (`
 | Cores     | `dot-product` |
 | Arguments | `model`       |
 
-- `pl.struct(pl.col("features")).map_batches(model)`
+- `dau_ml.predict_linear(pl.col("features"), model=model)`, importing `dau_ml`

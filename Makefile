@@ -1,44 +1,72 @@
 #########
 # BUILD #
 #########
-.PHONY: develop build install
-
-develop:  ## install dependencies and build library
+.PHONY: develop-py develop-rs develop
+develop-py:
 	uv pip install -e .[develop]
 
-requirements:  ## install prerequisite python build requirements
+develop-rs:
+	make -C rust develop
+
+develop: develop-rs develop-py  ## setup project for development
+
+.PHONY: requirements-py requirements-rs requirements
+requirements-py:  ## install prerequisite python build requirements
 	uv pip install -r pyproject.toml --extra develop
 
-build:  ## build the python library
-	python -m build -n
+requirements-rs:  ## install prerequisite rust build requirements
+	make -C rust requirements
 
-install:  ## install library
+requirements: requirements-rs requirements-py  ## setup project for development
+
+.PHONY: build-py build-rs build
+build-py:
+	python -m build -w -n
+
+build-rs:
+	make -C rust build
+
+build: build-rs build-py  ## build the project
+
+.PHONY: install
+install:  ## install python library
 	uv pip install .
 
 #########
 # LINTS #
 #########
-.PHONY: lint-py lint-docs fix-py fix-docs lint lints fix format
-
-lint-py:  ## lint python with ruff
+.PHONY: lint-py lint-rs lint-docs lint lints
+lint-py:  ## run python linter with ruff
 	python -m ruff check dau_ml
 	python -m ruff format --check dau_ml
+
+lint-rs:  ## run rust linter
+	make -C rust lint
 
 lint-docs:  ## lint docs with mdformat and codespell
 	python -m mdformat --check README.md $(wildcard docs/src) 
 	python -m codespell_lib README.md $(wildcard docs/src) 
 
-fix-py:  ## autoformat python code with ruff
+lint: lint-rs lint-py lint-docs  ## run project linters
+
+# alias
+lints: lint
+
+.PHONY: fix-py fix-rs fix-docs fix format
+fix-py:  ## fix python formatting with ruff
 	python -m ruff check --fix dau_ml
 	python -m ruff format dau_ml
+
+fix-rs:  ## fix rust formatting
+	make -C rust fix
 
 fix-docs:  ## autoformat docs with mdformat and codespell
 	python -m mdformat README.md $(wildcard docs/src) 
 	python -m codespell_lib --write README.md $(wildcard docs/src) 
 
-lint: lint-py lint-docs  ## run all linters
-lints: lint
-fix: fix-py fix-docs  ## run all autoformatters
+fix: fix-rs fix-py fix-docs  ## run project autoformatters
+
+# alias
 format: fix
 
 ################
@@ -54,21 +82,38 @@ check-types:  ## check python types with ty
 
 checks: check-dist check-types
 
-# Alias
+# alias
 check: checks
 
 #########
 # TESTS #
 #########
-.PHONY: test coverage tests
-
-test:  ## run python tests
+.PHONY: test-py tests-py coverage-py
+test-py:  ## run python tests
 	python -m pytest -v dau_ml/tests
 
-coverage:  ## run tests and collect test coverage
+# alias
+tests-py: test-py
+
+coverage-py:  ## run python tests and collect test coverage
 	python -m pytest -v dau_ml/tests --cov=dau_ml --cov-report term-missing --cov-report xml
 
-# Alias
+.PHONY: test-rs tests-rs coverage-rs
+test-rs:  ## run rust tests
+	make -C rust test
+
+# alias
+tests-rs: test-rs
+
+coverage-rs:  ## run rust tests and collect test coverage
+	make -C rust coverage
+
+.PHONY: test coverage tests
+test: test-py test-rs  ## run all tests
+
+coverage: coverage-py coverage-rs  ## run all tests and collect test coverage
+
+# alias
 tests: test
 
 ###########
@@ -91,15 +136,21 @@ major:  ## bump a major version
 ########
 # DIST #
 ########
-.PHONY: dist dist-build dist-sdist dist-local-wheel publish
+.PHONY: dist-py-wheel dist-py-sdist dist-rs dist-check dist publish
 
-dist-build:  # build python dists
-	python -m build -w -s
+dist-py-wheel:  ## build python wheel
+	python -m cibuildwheel --output-dir dist
+
+dist-py-sdist:  ## build python sdist
+	python -m build --sdist -o dist
+
+dist-rs:  ## build rust dists
+	make -C rust dist
 
 dist-check:  ## run python dist checker with twine
 	python -m twine check dist/*
 
-dist: clean dist-build dist-check  ## build all dists
+dist: clean build dist-rs dist-py-wheel dist-py-sdist dist-check  ## build all dists
 
 publish: dist  ## publish python assets
 

@@ -1,0 +1,17 @@
+[package]
+name = "dau_ml"
+version = "0.0.0"
+authors = ["the dau-ml authors <dev@dau.dev>"]
+edition = "2021"
+license = "Apache-2.0"
+readme = "../README.md"
+repository = "https://github.com/dau-dev/dau-ml"
+description = "Machine learning inference for dau: model scoring and decision models inside queries"
+
+[lib]
+name = "dau_ml"
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[dependencies]
+

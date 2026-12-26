@@ -582,7 +582,8 @@ score:
     that compare itself against a threshold loaded with the model.
   arguments: [model]
   expressions:
-    - expression: pl.struct(pl.col("features")).map_batches(model)
+    - expression: dau_ml.predict_trees(pl.col("features"), model=model)
+      imports: [dau_ml]
   cores:
     - core: tree-ensemble
       inputs:
@@ -671,7 +672,8 @@ linear-model:
     of up to 16 centroids. The core makes the threshold compare itself against a threshold loaded with the model.
   arguments: [model]
   expressions:
-    - expression: pl.struct(pl.col("features")).map_batches(model)
+    - expression: dau_ml.predict_linear(pl.col("features"), model=model)
+      imports: [dau_ml]
   cores:
     - core: dot-product
       inputs:
@@ -690,7 +692,8 @@ row-score:
     one field, so a probability threshold is one compare on it by a filter behind the core.
   arguments: [model]
   expressions:
-    - expression: pl.struct(pl.col("features")).map_batches(model)
+    - expression: dau_ml.predict_trees(pl.col("features"), model=model)
+      imports: [dau_ml]
   cores:
     - core: row-tree-ensemble
       inputs:
