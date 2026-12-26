@@ -631,7 +631,7 @@ models without a rebuild but walks one node per three cycles per tree engine (S.
 Developers’ Forum, 2024-06-12). The memory-backed figures are a structural count of 7-series
 primitives and are unverified until a core is synthesized.</p>
 <p>Rate: rows/s is <code class="docutils literal notranslate"><span class="pre">min(clock</span> <span class="pre">x</span> <span class="pre">rows/cycle,</span> <span class="pre">link</span> <span class="pre">bytes/s</span> <span class="pre">/</span> <span class="pre">packed</span> <span class="pre">row</span> <span class="pre">bytes)</span></code> plus a fixed cost per
-job. The defaults are dpv2 (XC7K325T, 150 MHz, 3.36 GB/s measured host-to-card, 9.6 GB/s for a
+job. The defaults are an XC7K325T card (150 MHz, 3.36 GB/s measured host-to-card, 9.6 GB/s for a
 512-bit read at 150 MHz from resident DDR3, 0.36 ms per job).</p>
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">¶</a></h2>
@@ -663,7 +663,7 @@ job. The defaults are dpv2 (XC7K325T, 150 MHz, 3.36 GB/s measured host-to-card, 
 <td><p>Device resources. Defaults: XC7K325T (DS180); <code class="docutils literal notranslate"><span class="pre">lutram</span></code> is the SLICEM LUTs that can be</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.envelope.Card" title="dau_ml.envelope.Card"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Card</span></code></a></p></td>
-<td><p>Link and job facts. Defaults: dpv2 on matx2.</p></td>
+<td><p>Link and job facts. The defaults are the XC7K325T card's.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.envelope.Ensemble" title="dau_ml.envelope.Ensemble"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Ensemble</span></code></a></p></td>
 <td><p>A binary ensemble of full trees. <code class="docutils literal notranslate"><span class="pre">feature_bits</span></code> is the width of an encoded feature and of</p></td>
@@ -802,7 +802,7 @@ distributed RAM (4,000 Kb / 64 bits).</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="dau_ml.envelope.Card">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_ml.envelope.</span></span><span class="sig-name descname"><span class="pre">Card</span></span><a class="reference internal" href="../../../_modules/dau_ml/envelope.html#Card"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.envelope.Card" title="Link to this definition">¶</a></dt>
-<dd><p>Link and job facts. Defaults: dpv2 on matx2.</p>
+<dd><p>Link and job facts. The defaults are the XC7K325T card’s.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dau_ml.envelope.Card.clock_mhz">
 <span class="sig-name descname"><span class="pre">clock_mhz</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">150.0</span></em><a class="headerlink" href="#dau_ml.envelope.Card.clock_mhz" title="Link to this definition">¶</a></dt>

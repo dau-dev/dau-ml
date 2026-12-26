@@ -877,7 +877,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">primitives and are unverified until a core is synthesized.</span>
 
 <span class="sd">Rate: rows/s is ``min(clock x rows/cycle, link bytes/s / packed row bytes)`` plus a fixed cost per</span>
-<span class="sd">job. The defaults are dpv2 (XC7K325T, 150 MHz, 3.36 GB/s measured host-to-card, 9.6 GB/s for a</span>
+<span class="sd">job. The defaults are an XC7K325T card (150 MHz, 3.36 GB/s measured host-to-card, 9.6 GB/s for a</span>
 <span class="sd">512-bit read at 150 MHz from resident DDR3, 0.36 ms per job).</span>
 <span class="sd">"""</span>
 
@@ -961,7 +961,7 @@ window.runMermaid = runMermaid;</script>
 <a class="viewcode-back" href="../../autoapi/dau_ml/envelope/index.html#dau_ml.envelope.Card">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Card</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Link and job facts. Defaults: dpv2 on matx2."""</span>
+<span class="w">    </span><span class="sd">"""Link and job facts. The defaults are the XC7K325T card's."""</span>
 
     <span class="n">clock_mhz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">150.0</span>
     <span class="n">streamed_gb_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">3.36</span>
@@ -1150,7 +1150,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">nargs</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">action</span><span class="o">=</span><span class="s2">"append"</span><span class="p">,</span>
         <span class="n">metavar</span><span class="o">=</span><span class="p">(</span><span class="s2">"NAME"</span><span class="p">,</span> <span class="s2">"LUT"</span><span class="p">),</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">"LUT already used beside the scorer; default a shell plus one wide scan lane (42,485, dpv2 q6) "</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"LUT already used beside the scorer; default a shell plus one wide scan lane (42,485, the q6 design) "</span>
         <span class="s2">"and a shell plus the four-query personality (117,339 and 156,897)"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">(</span><span class="n">argv</span><span class="p">)</span>

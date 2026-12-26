@@ -37,7 +37,7 @@ dau_ml.envelope
    primitives and are unverified until a core is synthesized.
 
    Rate: rows/s is ``min(clock x rows/cycle, link bytes/s / packed row bytes)`` plus a fixed cost per
-   job. The defaults are dpv2 (XC7K325T, 150 MHz, 3.36 GB/s measured host-to-card, 9.6 GB/s for a
+   job. The defaults are an XC7K325T card (150 MHz, 3.36 GB/s measured host-to-card, 9.6 GB/s for a
    512-bit read at 150 MHz from resident DDR3, 0.36 ms per job).
 
 
@@ -165,7 +165,7 @@ Module Contents
 
 .. py:class:: Card
 
-   Link and job facts. Defaults: dpv2 on matx2.
+   Link and job facts. The defaults are the XC7K325T card's.
 
 
    .. py:attribute:: clock_mhz
