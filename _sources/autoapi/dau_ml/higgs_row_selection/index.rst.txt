@@ -20,10 +20,11 @@ dau_ml.higgs_row_selection
 
    python -B -m dau_ml.higgs_row_selection --json higgs-row-host.json
 
-   times the host's forms of the query on all threads: the exact integer scorer of dau-polars (the
-   engine's host arm), XGBoost and, when it is installed, a TL2cgen-compiled library, each scoring
-   only the events in the window. The integer scorer's answer is the golden, checked against the
-   query as written in polars on the first ``--check-events`` events.
+   times the host's forms of the query on all threads: the query as written in polars (its in-memory
+   and streaming engines), and the exact integer scorer of dau-polars (the engine's host arm),
+   XGBoost and, when it is installed, a TL2cgen-compiled library, each scoring only the events in
+   the window. The integer scorer's answer is the golden, checked against the query as written on
+   the first ``--check-events`` events.
 
 
 
@@ -104,8 +105,9 @@ Module Contents
 
 .. py:function:: host_record(frame: polars.DataFrame, scorer: dau_ml.scorer.RowScorer, booster: xgboost.Booster, p: float = PROBABILITY, repeats: int = 5, check_events: int = 200000) -> dict
 
-   The host's forms of the query on polars' thread count, each selecting the window and
-   scoring only the events in it: the integer scorer, XGBoost and TL2cgen when it is installed.
+   The host's forms of the query on polars' thread count: the query as written on polars'
+   in-memory and streaming engines, and, each selecting the window and scoring only the events
+   in it, the integer scorer, XGBoost and TL2cgen when it is installed.
    Each records its median time and whether it gave the integer scorer's answer, which is
    checked against the query as written on the first ``check_events`` events.
 

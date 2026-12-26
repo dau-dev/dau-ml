@@ -504,10 +504,11 @@ compare on <code class="docutils literal notranslate"><span class="pre">m_bb_bin
 cannot follow a quad-row scoring core, so this query answers one window.</p>
 <p>The booster is trained on the first million events; the query runs over the other ten million.</p>
 <p>python -B -m dau_ml.higgs_row_selection –json higgs-row-host.json</p>
-<p>times the host’s forms of the query on all threads: the exact integer scorer of dau-polars (the
-engine’s host arm), XGBoost and, when it is installed, a TL2cgen-compiled library, each scoring
-only the events in the window. The integer scorer’s answer is the golden, checked against the
-query as written in polars on the first <code class="docutils literal notranslate"><span class="pre">--check-events</span></code> events.</p>
+<p>times the host’s forms of the query on all threads: the query as written in polars (its in-memory
+and streaming engines), and the exact integer scorer of dau-polars (the engine’s host arm),
+XGBoost and, when it is installed, a TL2cgen-compiled library, each scoring only the events in
+the window. The integer scorer’s answer is the golden, checked against the query as written on
+the first <code class="docutils literal notranslate"><span class="pre">--check-events</span></code> events.</p>
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
@@ -544,7 +545,7 @@ query as written in polars on the first <code class="docutils literal notranslat
 <td><p>The query's answer through dau-polars' compiled integer scorer (the engine's host arm,</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.higgs_row_selection.host_record" title="dau_ml.higgs_row_selection.host_record"><code class="xref py py-obj docutils literal notranslate"><span class="pre">host_record</span></code></a>(frame, scorer, booster[, p, repeats, ...]) → dict</p></td>
-<td><p>The host's forms of the query on polars' thread count, each selecting the window and</p></td>
+<td><p>The host's forms of the query on polars' thread count: the query as written on polars'</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.higgs_row_selection.main" title="dau_ml.higgs_row_selection.main"><code class="xref py py-obj docutils literal notranslate"><span class="pre">main</span></code></a>([argv]) → None</p></td>
 <td><p></p></td>
@@ -614,8 +615,9 @@ equal to the golden’s margins on every row).</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="dau_ml.higgs_row_selection.host_record">
 <span class="sig-prename descclassname"><span class="pre">dau_ml.higgs_row_selection.</span></span><span class="sig-name descname"><span class="pre">host_record</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frame</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">polars.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scorer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../scorer/index.html#dau_ml.scorer.RowScorer" title="dau_ml.scorer.RowScorer"><span class="pre">dau_ml.scorer.RowScorer</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">booster</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">xgboost.Booster</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">PROBABILITY</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">repeats</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check_events</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">200000</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/higgs_row_selection.html#host_record"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.higgs_row_selection.host_record" title="Link to this definition">¶</a></dt>
-<dd><p>The host’s forms of the query on polars’ thread count, each selecting the window and
-scoring only the events in it: the integer scorer, XGBoost and TL2cgen when it is installed.
+<dd><p>The host’s forms of the query on polars’ thread count: the query as written on polars’
+in-memory and streaming engines, and, each selecting the window and scoring only the events
+in it, the integer scorer, XGBoost and TL2cgen when it is installed.
 Each records its median time and whether it gave the integer scorer’s answer, which is
 checked against the query as written on the first <code class="docutils literal notranslate"><span class="pre">check_events</span></code> events.</p>
 </dd></dl>

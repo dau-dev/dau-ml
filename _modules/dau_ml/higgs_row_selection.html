@@ -860,10 +860,11 @@ window.runMermaid = runMermaid;</script>
 
 <span class="sd">python -B -m dau_ml.higgs_row_selection --json higgs-row-host.json</span>
 
-<span class="sd">times the host's forms of the query on all threads: the exact integer scorer of dau-polars (the</span>
-<span class="sd">engine's host arm), XGBoost and, when it is installed, a TL2cgen-compiled library, each scoring</span>
-<span class="sd">only the events in the window. The integer scorer's answer is the golden, checked against the</span>
-<span class="sd">query as written in polars on the first ``--check-events`` events.</span>
+<span class="sd">times the host's forms of the query on all threads: the query as written in polars (its in-memory</span>
+<span class="sd">and streaming engines), and the exact integer scorer of dau-polars (the engine's host arm),</span>
+<span class="sd">XGBoost and, when it is installed, a TL2cgen-compiled library, each scoring only the events in</span>
+<span class="sd">the window. The integer scorer's answer is the golden, checked against the query as written on</span>
+<span class="sd">the first ``--check-events`` events.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
@@ -871,6 +872,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">importlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">import_module</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
@@ -994,8 +996,9 @@ window.runMermaid = runMermaid;</script>
 <span class="k">def</span><span class="w"> </span><span class="nf">host_record</span><span class="p">(</span>
     <span class="n">frame</span><span class="p">:</span> <span class="s2">"pl.DataFrame"</span><span class="p">,</span> <span class="n">scorer</span><span class="p">:</span> <span class="n">RowScorer</span><span class="p">,</span> <span class="n">booster</span><span class="p">:</span> <span class="n">xgb</span><span class="o">.</span><span class="n">Booster</span><span class="p">,</span> <span class="n">p</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">PROBABILITY</span><span class="p">,</span> <span class="n">repeats</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span> <span class="n">check_events</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">200_000</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""The host's forms of the query on polars' thread count, each selecting the window and</span>
-<span class="sd">    scoring only the events in it: the integer scorer, XGBoost and TL2cgen when it is installed.</span>
+<span class="w">    </span><span class="sd">"""The host's forms of the query on polars' thread count: the query as written on polars'</span>
+<span class="sd">    in-memory and streaming engines, and, each selecting the window and scoring only the events</span>
+<span class="sd">    in it, the integer scorer, XGBoost and TL2cgen when it is installed.</span>
 <span class="sd">    Each records its median time and whether it gave the integer scorer's answer, which is</span>
 <span class="sd">    checked against the query as written on the first ``check_events`` events."""</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
@@ -1016,6 +1019,10 @@ window.runMermaid = runMermaid;</script>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">integer</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
         <span class="k">return</span> <span class="n">selected</span><span class="p">(</span><span class="k">lambda</span> <span class="n">inside</span><span class="p">:</span> <span class="n">_integer_margins</span><span class="p">(</span><span class="n">scorer</span><span class="p">,</span> <span class="n">columns</span><span class="p">[</span><span class="n">inside</span><span class="p">])</span> <span class="o">&gt;=</span> <span class="n">threshold</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">as_written</span><span class="p">(</span><span class="n">streaming</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+        <span class="n">answer</span> <span class="o">=</span> <span class="n">selection_query</span><span class="p">(</span><span class="n">scorer</span><span class="p">,</span> <span class="n">frame</span><span class="o">.</span><span class="n">lazy</span><span class="p">(),</span> <span class="n">p</span><span class="p">)</span><span class="o">.</span><span class="n">collect</span><span class="p">(</span><span class="n">engine</span><span class="o">=</span><span class="s2">"streaming"</span> <span class="k">if</span> <span class="n">streaming</span> <span class="k">else</span> <span class="s2">"in-memory"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">answer</span><span class="p">[</span><span class="s2">"len"</span><span class="p">][</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="n">answer</span><span class="p">[</span><span class="s2">"signal"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span>
 
     <span class="n">kept</span><span class="p">,</span> <span class="n">signal_kept</span> <span class="o">=</span> <span class="n">integer</span><span class="p">()</span>
     <span class="n">head</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="n">check_events</span><span class="p">)</span>
@@ -1045,7 +1052,9 @@ window.runMermaid = runMermaid;</script>
         <span class="n">scorers</span><span class="p">[</span><span class="s2">"tl2cgen"</span><span class="p">]</span> <span class="o">=</span> <span class="n">tl2cgen_scorer</span><span class="p">(</span><span class="n">compile_tl2cgen</span><span class="p">(</span><span class="n">booster</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">())</span> <span class="o">/</span> <span class="s2">"higgs-row.so"</span><span class="p">)),</span> <span class="n">threads</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
         <span class="k">pass</span>
-    <span class="n">forms</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"integer"</span><span class="p">:</span> <span class="n">integer</span><span class="p">}</span> <span class="o">|</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="p">(</span><span class="k">lambda</span> <span class="n">score</span><span class="o">=</span><span class="n">score</span><span class="p">:</span> <span class="n">selected</span><span class="p">(</span><span class="k">lambda</span> <span class="n">inside</span><span class="p">:</span> <span class="n">score</span><span class="p">(</span><span class="n">floats</span><span class="p">[</span><span class="n">inside</span><span class="p">])</span> <span class="o">&gt;</span> <span class="n">p</span><span class="p">))</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">score</span> <span class="ow">in</span> <span class="n">scorers</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="n">forms</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"polars"</span><span class="p">:</span> <span class="n">partial</span><span class="p">(</span><span class="n">as_written</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span> <span class="s2">"polars-streaming"</span><span class="p">:</span> <span class="n">partial</span><span class="p">(</span><span class="n">as_written</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span> <span class="s2">"integer"</span><span class="p">:</span> <span class="n">integer</span><span class="p">}</span> <span class="o">|</span> <span class="p">{</span>
+        <span class="n">name</span><span class="p">:</span> <span class="p">(</span><span class="k">lambda</span> <span class="n">score</span><span class="o">=</span><span class="n">score</span><span class="p">:</span> <span class="n">selected</span><span class="p">(</span><span class="k">lambda</span> <span class="n">inside</span><span class="p">:</span> <span class="n">score</span><span class="p">(</span><span class="n">floats</span><span class="p">[</span><span class="n">inside</span><span class="p">])</span> <span class="o">&gt;</span> <span class="n">p</span><span class="p">))</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">score</span> <span class="ow">in</span> <span class="n">scorers</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+    <span class="p">}</span>
     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">form</span> <span class="ow">in</span> <span class="n">forms</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">form_kept</span><span class="p">,</span> <span class="n">form_signal</span> <span class="o">=</span> <span class="n">form</span><span class="p">()</span>
         <span class="n">record</span><span class="p">[</span><span class="s2">"forms"</span><span class="p">][</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>

@@ -20,6 +20,7 @@ Functions
    dau_ml.tests.test_higgs_selection.events
    dau_ml.tests.test_higgs_selection.test_the_frame_is_the_encoded_features_the_mass_bin_and_the_label
    dau_ml.tests.test_higgs_selection.test_the_query_histograms_the_events_at_or_above_the_margin_threshold
+   dau_ml.tests.test_higgs_selection.test_the_host_record_times_the_query_as_written_on_both_polars_engines
    dau_ml.tests.test_higgs_selection.test_the_events_load_from_the_archive_csv_and_then_from_parquet
 
 
@@ -36,6 +37,8 @@ Module Contents
 .. py:function:: test_the_frame_is_the_encoded_features_the_mass_bin_and_the_label(events)
 
 .. py:function:: test_the_query_histograms_the_events_at_or_above_the_margin_threshold(events)
+
+.. py:function:: test_the_host_record_times_the_query_as_written_on_both_polars_engines(events, monkeypatch)
 
 .. py:function:: test_the_events_load_from_the_archive_csv_and_then_from_parquet(tmp_path)
 

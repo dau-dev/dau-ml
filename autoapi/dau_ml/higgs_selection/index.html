@@ -499,10 +499,11 @@ over the other ten million. The model is the query’s only expensive part, and 
 grows with the tree count while a card that walks every tree in parallel scores a row a cycle at
 any count it holds.</p>
 <p>python -B -m dau_ml.higgs_selection –trees 512 –json higgs-host.json</p>
-<p>times the host’s forms of the query on all threads: the exact integer scorer of dau-polars (the
-engine’s host arm), XGBoost, a TL2cgen-compiled library and, with <code class="docutils literal notranslate"><span class="pre">--onnx</span></code>, ONNX Runtime, each
-fused with the filter and the histogram. The integer scorer’s answer is the golden, checked against
-the query as written in polars on the first <code class="docutils literal notranslate"><span class="pre">--check-events</span></code> events.</p>
+<p>times the host’s forms of the query on all threads: the query as written in polars (its in-memory
+and streaming engines), and the exact integer scorer of dau-polars (the engine’s host arm),
+XGBoost, a TL2cgen-compiled library and, with <code class="docutils literal notranslate"><span class="pre">--onnx</span></code>, ONNX Runtime, each fused with the filter
+and the histogram. The integer scorer’s answer is the golden, checked against the query as written
+on the first <code class="docutils literal notranslate"><span class="pre">--check-events</span></code> events.</p>
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
@@ -536,7 +537,7 @@ the query as written in polars on the first <code class="docutils literal notran
 <td><p>The query's answer, ordered by bin, through dau-polars' compiled integer scorer (the</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.higgs_selection.host_record" title="dau_ml.higgs_selection.host_record"><code class="xref py py-obj docutils literal notranslate"><span class="pre">host_record</span></code></a>(frame, scorer, booster[, p, repeats, ...]) → dict</p></td>
-<td><p>The host's forms of the query on polars' thread count, each fused with the filter and</p></td>
+<td><p>The host's forms of the query on polars' thread count: the query as written on polars'</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.higgs_selection.main" title="dau_ml.higgs_selection.main"><code class="xref py py-obj docutils literal notranslate"><span class="pre">main</span></code></a>([argv]) → None</p></td>
 <td><p></p></td>
@@ -586,16 +587,16 @@ on the training events, so the booster’s splits are the integer model’s.</p>
 <dt class="sig sig-object py" id="dau_ml.higgs_selection.integer_answer">
 <span class="sig-prename descclassname"><span class="pre">dau_ml.higgs_selection.</span></span><span class="sig-name descname"><span class="pre">integer_answer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scorer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../scorer/index.html#dau_ml.scorer.Scorer" title="dau_ml.scorer.Scorer"><span class="pre">dau_ml.scorer.Scorer</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">frame</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">polars.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">PROBABILITY</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">polars.DataFrame</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/higgs_selection.html#integer_answer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.higgs_selection.integer_answer" title="Link to this definition">¶</a></dt>
 <dd><p>The query’s answer, ordered by bin, through dau-polars’ compiled integer scorer (the
-engine’s host arm, equal to the golden’s margins on every row), which is fast enough for
-every event where the query as written is not.</p>
+engine’s host arm, equal to the golden’s margins on every row).</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="dau_ml.higgs_selection.host_record">
 <span class="sig-prename descclassname"><span class="pre">dau_ml.higgs_selection.</span></span><span class="sig-name descname"><span class="pre">host_record</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frame</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">polars.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scorer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../scorer/index.html#dau_ml.scorer.Scorer" title="dau_ml.scorer.Scorer"><span class="pre">dau_ml.scorer.Scorer</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">booster</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">xgboost.Booster</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">PROBABILITY</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">repeats</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">onnx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check_events</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">200000</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/higgs_selection.html#host_record"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.higgs_selection.host_record" title="Link to this definition">¶</a></dt>
-<dd><p>The host’s forms of the query on polars’ thread count, each fused with the filter and
-the histogram over the features as one row-major array: the integer scorer, XGBoost,
-TL2cgen when it is installed and ONNX Runtime with <code class="docutils literal notranslate"><span class="pre">onnx</span></code>. Each records its median time and
+<dd><p>The host’s forms of the query on polars’ thread count: the query as written on polars’
+in-memory and streaming engines, and, each fused with the filter and the histogram over the
+features as one row-major array, the integer scorer, XGBoost, TL2cgen when it is installed
+and ONNX Runtime with <code class="docutils literal notranslate"><span class="pre">onnx</span></code>. Each records its median time and
 whether it gave the integer scorer’s answer, which is checked against the query as written
 on the first <code class="docutils literal notranslate"><span class="pre">check_events</span></code> events and recorded as the golden.</p>
 </dd></dl>

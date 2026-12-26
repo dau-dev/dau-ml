@@ -17,10 +17,11 @@ dau_ml.higgs_selection
 
    python -B -m dau_ml.higgs_selection --trees 512 --json higgs-host.json
 
-   times the host's forms of the query on all threads: the exact integer scorer of dau-polars (the
-   engine's host arm), XGBoost, a TL2cgen-compiled library and, with ``--onnx``, ONNX Runtime, each
-   fused with the filter and the histogram. The integer scorer's answer is the golden, checked against
-   the query as written in polars on the first ``--check-events`` events.
+   times the host's forms of the query on all threads: the query as written in polars (its in-memory
+   and streaming engines), and the exact integer scorer of dau-polars (the engine's host arm),
+   XGBoost, a TL2cgen-compiled library and, with ``--onnx``, ONNX Runtime, each fused with the filter
+   and the histogram. The integer scorer's answer is the golden, checked against the query as written
+   on the first ``--check-events`` events.
 
 
 
@@ -81,15 +82,15 @@ Module Contents
 .. py:function:: integer_answer(scorer: dau_ml.scorer.Scorer, frame: polars.DataFrame, p: float = PROBABILITY) -> polars.DataFrame
 
    The query's answer, ordered by bin, through dau-polars' compiled integer scorer (the
-   engine's host arm, equal to the golden's margins on every row), which is fast enough for
-   every event where the query as written is not.
+   engine's host arm, equal to the golden's margins on every row).
 
 
 .. py:function:: host_record(frame: polars.DataFrame, scorer: dau_ml.scorer.Scorer, booster: xgboost.Booster, p: float = PROBABILITY, repeats: int = 3, onnx: bool = False, check_events: int = 200000) -> dict
 
-   The host's forms of the query on polars' thread count, each fused with the filter and
-   the histogram over the features as one row-major array: the integer scorer, XGBoost,
-   TL2cgen when it is installed and ONNX Runtime with ``onnx``. Each records its median time and
+   The host's forms of the query on polars' thread count: the query as written on polars'
+   in-memory and streaming engines, and, each fused with the filter and the histogram over the
+   features as one row-major array, the integer scorer, XGBoost, TL2cgen when it is installed
+   and ONNX Runtime with ``onnx``. Each records its median time and
    whether it gave the integer scorer's answer, which is checked against the query as written
    on the first ``check_events`` events and recorded as the golden.
 
