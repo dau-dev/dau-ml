@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from dau_ml import higgs_row_selection
 from dau_ml.data import train
 from dau_ml.encoding import FeatureEncoding
 from dau_ml.higgs_row_selection import COLUMNS, M_WBB, M_WWBB, WINDOW, host_record, selection_frame, selection_query
@@ -46,8 +47,9 @@ def test_the_query_counts_the_events_in_the_window_at_or_above_the_margin_thresh
     assert scorer.row_tree_ensemble.shape.model_dump(exclude={"type_"}) == {"trees": 32, "depth": 4}
 
 
-def test_the_host_record_times_the_query_as_written_on_both_polars_engines(events):
-    pytest.importorskip("dau_polars")
+def test_the_host_record_times_the_query_as_written_on_both_polars_engines(events, monkeypatch):
+    # the integer form is dau-polars' compiled scorer; this package's own exact margins stand in for it
+    monkeypatch.setattr(higgs_row_selection, "_integer_margins", lambda scorer, columns: scorer.margin(columns))
     X, y = events
     frame = selection_frame(X, y, FeatureEncoding.fit(X[:, [M_WBB, M_WWBB]], bits=16))
     booster = train(frame.head(3000).select(COLUMNS).to_numpy(), y[:3000], trees=32, depth=4)
