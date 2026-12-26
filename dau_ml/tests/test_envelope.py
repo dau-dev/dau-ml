@@ -7,7 +7,9 @@ from dau_ml.envelope import (
     TREELUT,
     Card,
     Ensemble,
+    Part,
     baked,
+    card_facts,
     card_rows_per_s,
     conifer_lut,
     main,
@@ -40,7 +42,7 @@ def test_resources_grow_with_shape():
 def test_rate_is_the_slower_of_engine_and_link():
     e = Ensemble(features=28, feature_bits=16)
     assert row_bytes(e) == 64
-    card = Card(clock_mhz=150, streamed_gb_s=3.2, resident_gb_s=9.6)
+    card = Card(clock_mhz=150, streamed_gb_s=3.2, resident_gb_s=9.6, fixed_s=1e-3)
     assert card_rows_per_s(e, card, resident=False) == pytest.approx(50e6)
     assert card_rows_per_s(e, card, resident=True) == pytest.approx(150e6)
 
@@ -54,16 +56,50 @@ def test_split_finishes_together():
 
 
 def test_screen_stops_when_nothing_fits():
-    lines = screen({4: 1e6}, 1 << 20, {"full": 203_000}, [Ensemble()])
+    part = Part(lut=200_000, ff=400_000, lutram=64_000)
+    card = Card(clock_mhz=150, streamed_gb_s=3.2, resident_gb_s=9.6, fixed_s=1e-3)
+    lines = screen({4: 1e6}, 1 << 20, {"full": 199_000}, [Ensemble()], part, card)
     assert lines and not any(x["passes"] for x in lines)
-    lines = screen({4: 1e6}, 1 << 20, {"empty": 0}, [Ensemble()])
+    lines = screen({4: 1e6}, 1 << 20, {"empty": 0}, [Ensemble()], part, card)
     assert all(x["passes"] for x in lines if x["engine"] == "baked")
+
+
+def _platform(**link):
+    from types import SimpleNamespace
+
+    return SimpleNamespace(
+        name="board",
+        budget=SimpleNamespace(lut=100_000, ff=200_000, lutram=30_000),
+        host_link=SimpleNamespace(h2c_bytes_per_s=2_000_000_000, job_tail_seconds=5e-4, **link),
+        memory=SimpleNamespace(name="ddr", bandwidth_bytes_per_s=3_200_000_000),
+        job_clock_tiers_mhz=(125, 200),
+        effective_job_clock_mhz=lambda: 125,
+    )
+
+
+def test_card_facts_come_from_the_platform():
+    part, card = card_facts(_platform())
+    assert part == Part(lut=100_000, ff=200_000, lutram=30_000)
+    assert card == Card(clock_mhz=200, streamed_gb_s=2.0, resident_gb_s=3.2, fixed_s=5e-4)
+    untiered = _platform()
+    untiered.job_clock_tiers_mhz = ()
+    assert card_facts(untiered)[1].clock_mhz == 125
+
+
+def test_card_facts_name_what_the_platform_does_not_state():
+    unmeasured = _platform()
+    unmeasured.host_link.h2c_bytes_per_s = None
+    unmeasured.budget.lutram = None
+    with pytest.raises(ValueError, match=r"'board' states no budget\.lutram, host_link\.h2c_bytes_per_s"):
+        card_facts(unmeasured)
 
 
 def test_main_reads_bench_json(tmp_path, capsys):
     path = tmp_path / "timing.json"
     path.write_text(json.dumps([{"depth": 4, "timing": [{"fused_rows_per_s": 2e6}, {"fused_rows_per_s": 3e6}]}]))
-    main([str(path), "--rows", "1000000"])
+    pytest.importorskip("dau_build")
+    main([str(path), "--rows", "1000000", "--platform", "platforms/example/probe"])
     out = capsys.readouterr().out
+    assert "probe: 178,800 LUT, 64,000 LUTRAM, 125 MHz, 2 GB/s streamed, 3.2 GB/s resident, 0.5 ms per job" in out
     assert "depth 4 3.00M" in out
     assert "verdict at 16 feature bits: GO" in out
