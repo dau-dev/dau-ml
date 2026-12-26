@@ -617,6 +617,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_ml/native/index.html">
+      <span class="fd-link-text">dau_ml.native</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_ml/row_tree_ensemble/index.html">
       <span class="fd-link-text">dau_ml.row_tree_ensemble</span>
     </a>
@@ -762,6 +767,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_ml/tests/test_scoring_plugin/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_scoring_plugin</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_ml/tests/test_tree_ensemble/index.html">
       <span class="fd-link-text">dau_ml.tests.test_tree_ensemble</span>
     </a>
@@ -838,7 +848,7 @@ window.runMermaid = runMermaid;</script>
 <span></span><span class="sd">"""Linear models scored exactly on integers: the host form of a dot-product core.</span>
 
 <span class="sd">A :class:`LinearScorer` holds the :class:`~dau_ml.dot_product.DotProductModel`</span>
-<span class="sd">a dot-product core loads and what the core writes with it, so the host's</span>
+<span class="sd">a dot-product core loads (``dot_product``) and what the core writes with it, so the host's</span>
 <span class="sd">score and the card's are the same integers. Columns are integers; ``offset``</span>
 <span class="sd">is added to each to stage it as an unsigned feature (0 for columns encoded</span>
 <span class="sd">with :class:`~dau_ml.encoding.FeatureEncoding`, as a tree ensemble's are).</span>
@@ -859,6 +869,16 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">Every score is exact: features are 16 bits, weights 18 and there are at most</span>
 <span class="sd">28 terms, so each sum stays far below 2**53 and float64 matrix products, the</span>
 <span class="sd">host's fastest form, are exact.</span>
+
+<span class="sd">:meth:`LinearScorer.predict` is :func:`dau_ml.predict_linear`, the native</span>
+<span class="sd">plugin function of the compiled library (:mod:`dau_ml.native`), over the</span>
+<span class="sd">integer columns, elementwise, a null wherever a column is null. Its one</span>
+<span class="sd">keyword argument, ``model``, is a dict of plain data, and a serialized plan</span>
+<span class="sd">gives it as the plugin node's ``kwargs["model"]``: ``weights`` (one list per</span>
+<span class="sd">vector), ``bias``, ``op`` (``"score"`` or ``"argmax"``), ``frac_bits``,</span>
+<span class="sd">``offset``, ``feature_bits`` (the unsigned width a staged column must fit)</span>
+<span class="sd">and ``logistic``. ``scorer.model`` is that dict, and</span>
+<span class="sd">:func:`linear_scorer_from_model` builds the scorer back from it.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
@@ -868,13 +888,16 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">dau_ml</span><span class="w"> </span><span class="kn">import</span> <span class="n">native</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dau_ml.dot_product</span><span class="w"> </span><span class="kn">import</span> <span class="n">BIAS_BITS</span><span class="p">,</span> <span class="n">FEATURE_BITS</span><span class="p">,</span> <span class="n">WEIGHT_BITS</span><span class="p">,</span> <span class="n">DotOp</span><span class="p">,</span> <span class="n">DotProductModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dau_ml.encoding</span><span class="w"> </span><span class="kn">import</span> <span class="n">FeatureEncoding</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
+
     <span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"LinearScorer"</span><span class="p">,)</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"LinearScorer"</span><span class="p">,</span> <span class="s2">"linear_scorer_from_model"</span><span class="p">)</span>
 
 <span class="n">_FEATURE_MAX</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="n">FEATURE_BITS</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
 <span class="n">_INT32_MAX</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">31</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
@@ -893,7 +916,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    ``logistic`` maps a score in fixed point with ``frac_bits`` fractional</span>
 <span class="sd">    bits to a probability."""</span>
 
-    <span class="n">model</span><span class="p">:</span> <span class="n">DotProductModel</span>
+    <span class="n">dot_product</span><span class="p">:</span> <span class="n">DotProductModel</span>
     <span class="n">op</span><span class="p">:</span> <span class="n">DotOp</span>
     <span class="n">frac_bits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="n">offset</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
@@ -928,7 +951,7 @@ window.runMermaid = runMermaid;</script>
             <span class="k">if</span> <span class="n">found</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">weights</span><span class="p">,</span> <span class="n">bias</span> <span class="o">=</span> <span class="n">found</span>
                 <span class="n">model</span> <span class="o">=</span> <span class="n">DotProductModel</span><span class="p">(</span><span class="n">weights</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">tuple</span><span class="p">,</span> <span class="n">weights</span><span class="o">.</span><span class="n">tolist</span><span class="p">())),</span> <span class="n">bias</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">bias</span><span class="o">.</span><span class="n">tolist</span><span class="p">()))</span>
-                <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">op</span><span class="o">=</span><span class="n">op</span><span class="p">,</span> <span class="n">frac_bits</span><span class="o">=</span><span class="n">bits</span><span class="p">,</span> <span class="n">logistic</span><span class="o">=</span><span class="n">logistic</span><span class="p">)</span>
+                <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">dot_product</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">op</span><span class="o">=</span><span class="n">op</span><span class="p">,</span> <span class="n">frac_bits</span><span class="o">=</span><span class="n">bits</span><span class="p">,</span> <span class="n">logistic</span><span class="o">=</span><span class="n">logistic</span><span class="p">)</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the coefficients do not fit </span><span class="si">{</span><span class="n">WEIGHT_BITS</span><span class="si">}</span><span class="s2">-bit weights at </span><span class="si">{</span><span class="s1">'any'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">frac_bits</span><span class="w"> </span><span class="ow">is</span><span class="w"> </span><span class="kc">None</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="n">frac_bits</span><span class="si">}</span><span class="s2"> fractional bits"</span><span class="p">)</span></div>
 
 
@@ -961,7 +984,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        columns' units, rounded to integers), the lowest index on ties."""</span>
         <span class="n">c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">atleast_2d</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">centers</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">))),</span> <span class="mi">0</span><span class="p">,</span> <span class="n">_FEATURE_MAX</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
         <span class="n">model</span> <span class="o">=</span> <span class="n">DotProductModel</span><span class="p">(</span><span class="n">weights</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">tuple</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">c</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())),</span> <span class="n">bias</span><span class="o">=</span><span class="nb">tuple</span><span class="p">((</span><span class="o">-</span><span class="p">(</span><span class="n">c</span> <span class="o">*</span> <span class="n">c</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">tolist</span><span class="p">()))</span>
-        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">op</span><span class="o">=</span><span class="n">DotOp</span><span class="o">.</span><span class="n">ARGMAX</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">dot_product</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">op</span><span class="o">=</span><span class="n">DotOp</span><span class="o">.</span><span class="n">ARGMAX</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="LinearScorer.similarity">
@@ -972,7 +995,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        each staged ``offset`` higher; the bias takes the offset back out."""</span>
         <span class="n">q</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
         <span class="n">model</span> <span class="o">=</span> <span class="n">DotProductModel</span><span class="p">(</span><span class="n">weights</span><span class="o">=</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">q</span><span class="o">.</span><span class="n">tolist</span><span class="p">()),),</span> <span class="n">bias</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="n">offset</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">q</span><span class="o">.</span><span class="n">sum</span><span class="p">()),))</span>
-        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">op</span><span class="o">=</span><span class="n">DotOp</span><span class="o">.</span><span class="n">SCORE</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="n">offset</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">dot_product</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">op</span><span class="o">=</span><span class="n">DotOp</span><span class="o">.</span><span class="n">SCORE</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="n">offset</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="LinearScorer.scores">
@@ -981,12 +1004,12 @@ window.runMermaid = runMermaid;</script>
 <span class="w">        </span><span class="sd">"""Every vector's exact score, one row of ``columns`` (rows by</span>
 <span class="sd">        features) at a time."""</span>
         <span class="n">staged</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">columns</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">offset</span>
-        <span class="k">if</span> <span class="n">staged</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">staged</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">features</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"columns are rows of </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">features</span><span class="si">}</span><span class="s2"> features, got shape </span><span class="si">{</span><span class="n">staged</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">staged</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">staged</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dot_product</span><span class="o">.</span><span class="n">features</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"columns are rows of </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">dot_product</span><span class="o">.</span><span class="n">features</span><span class="si">}</span><span class="s2"> features, got shape </span><span class="si">{</span><span class="n">staged</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">staged</span><span class="o">.</span><span class="n">size</span> <span class="ow">and</span> <span class="p">(</span><span class="n">staged</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">staged</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&gt;</span> <span class="n">_FEATURE_MAX</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a column staged </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">offset</span><span class="si">}</span><span class="s2"> higher does not fit </span><span class="si">{</span><span class="n">FEATURE_BITS</span><span class="si">}</span><span class="s2"> unsigned bits"</span><span class="p">)</span>
-        <span class="n">weights</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">weights</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
-        <span class="k">return</span> <span class="p">(</span><span class="n">staged</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span> <span class="o">@</span> <span class="n">weights</span><span class="o">.</span><span class="n">T</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">bias</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span></div>
+        <span class="n">weights</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dot_product</span><span class="o">.</span><span class="n">weights</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">staged</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span> <span class="o">@</span> <span class="n">weights</span><span class="o">.</span><span class="n">T</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dot_product</span><span class="o">.</span><span class="n">bias</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="LinearScorer.values">
@@ -1001,10 +1024,11 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="LinearScorer.probability">
 <a class="viewcode-back" href="../../autoapi/dau_ml/linear_model/index.html#dau_ml.linear_model.LinearScorer.probability">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">probability</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">score</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The probability ``predict`` gives each integer score, computed by</span>
+<span class="sd">        the same compiled code."""</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">logistic</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"only a logistic score has a probability"</span><span class="p">)</span>
-        <span class="c1"># the logistic function, without overflow far from zero</span>
-        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">logaddexp</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">frac_bits</span><span class="p">))</span></div>
+        <span class="k">return</span> <span class="n">native</span><span class="o">.</span><span class="n">linear_probability</span><span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">frac_bits</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="LinearScorer.score_threshold">
@@ -1014,12 +1038,12 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        least ``p``: a filter on the probability keeps exactly the rows at or</span>
 <span class="sd">        above it, so it is the threshold the core loads. Past the reachable</span>
 <span class="sd">        scores it is one beyond them on either side."""</span>
-        <span class="n">weights</span><span class="p">,</span> <span class="n">bias</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">weights</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">bias</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">weights</span><span class="p">,</span> <span class="n">bias</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dot_product</span><span class="o">.</span><span class="n">weights</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="bp">self</span><span class="o">.</span><span class="n">dot_product</span><span class="o">.</span><span class="n">bias</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
         <span class="n">lo</span> <span class="o">=</span> <span class="n">bias</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">weights</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span> <span class="o">*</span> <span class="n">_FEATURE_MAX</span>
         <span class="n">hi</span> <span class="o">=</span> <span class="n">bias</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">weights</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span> <span class="o">*</span> <span class="n">_FEATURE_MAX</span> <span class="o">+</span> <span class="mi">1</span>
         <span class="k">while</span> <span class="n">lo</span> <span class="o">&lt;</span> <span class="n">hi</span><span class="p">:</span>
             <span class="n">mid</span> <span class="o">=</span> <span class="p">(</span><span class="n">lo</span> <span class="o">+</span> <span class="n">hi</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
-            <span class="n">probability</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">probability</span><span class="p">(</span><span class="n">mid</span><span class="p">)</span>
+            <span class="n">probability</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">probability</span><span class="p">(</span><span class="n">mid</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
             <span class="k">if</span> <span class="n">probability</span> <span class="o">&gt;</span> <span class="n">p</span> <span class="ow">or</span> <span class="p">(</span><span class="ow">not</span> <span class="n">strict</span> <span class="ow">and</span> <span class="n">probability</span> <span class="o">==</span> <span class="n">p</span><span class="p">):</span>
                 <span class="n">hi</span> <span class="o">=</span> <span class="n">mid</span>
             <span class="k">else</span><span class="p">:</span>
@@ -1027,26 +1051,40 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="n">lo</span></div>
 
 
-<div class="viewcode-block" id="LinearScorer.__call__">
-<a class="viewcode-back" href="../../autoapi/dau_ml/linear_model/index.html#dau_ml.linear_model.LinearScorer.__call__">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">struct</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">Series</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
-        <span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
-
-        <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">values</span><span class="p">(</span><span class="n">struct</span><span class="o">.</span><span class="n">struct</span><span class="o">.</span><span class="n">unnest</span><span class="p">()</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">logistic</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">probability</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">pl</span><span class="o">.</span><span class="n">Float64</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">pl</span><span class="o">.</span><span class="n">Int64</span><span class="p">)</span></div>
-
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">model</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The plain-data model :func:`dau_ml.predict_linear` takes, and a</span>
+<span class="sd">        plan gives as its plugin node's ``kwargs["model"]``."""</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s2">"weights"</span><span class="p">:</span> <span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="n">vector</span><span class="p">)</span> <span class="k">for</span> <span class="n">vector</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">dot_product</span><span class="o">.</span><span class="n">weights</span><span class="p">],</span>
+            <span class="s2">"bias"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dot_product</span><span class="o">.</span><span class="n">bias</span><span class="p">),</span>
+            <span class="s2">"op"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">op</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span>
+            <span class="s2">"frac_bits"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">frac_bits</span><span class="p">,</span>
+            <span class="s2">"offset"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">offset</span><span class="p">,</span>
+            <span class="s2">"feature_bits"</span><span class="p">:</span> <span class="n">FEATURE_BITS</span><span class="p">,</span>
+            <span class="s2">"logistic"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">logistic</span><span class="p">,</span>
+        <span class="p">}</span>
 
 <div class="viewcode-block" id="LinearScorer.predict">
 <a class="viewcode-back" href="../../autoapi/dau_ml/linear_model/index.html#dau_ml.linear_model.LinearScorer.predict">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">columns</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">Expr</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""The model over ``columns`` as a polars expression: a probability</span>
-<span class="sd">        for a logistic score, else the score or the class."""</span>
-        <span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
-
-        <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">struct</span><span class="p">(</span><span class="o">*</span><span class="n">columns</span><span class="p">)</span><span class="o">.</span><span class="n">map_batches</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">return_dtype</span><span class="o">=</span><span class="n">pl</span><span class="o">.</span><span class="n">Float64</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">logistic</span> <span class="k">else</span> <span class="n">pl</span><span class="o">.</span><span class="n">Int64</span><span class="p">)</span></div>
+<span class="sd">        (``Float64``) for a logistic score, else the score or the class</span>
+<span class="sd">        (``Int64``)."""</span>
+        <span class="k">return</span> <span class="n">native</span><span class="o">.</span><span class="n">predict_linear</span><span class="p">(</span><span class="o">*</span><span class="n">columns</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">)</span></div>
 </div>
+
+
+
+<div class="viewcode-block" id="linear_scorer_from_model">
+<a class="viewcode-back" href="../../autoapi/dau_ml/linear_model/index.html#dau_ml.linear_model.linear_scorer_from_model">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">linear_scorer_from_model</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">LinearScorer</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The scorer whose ``predict`` made a ``predict_linear`` plugin call</span>
+<span class="sd">    with ``model``, the keyword argument as read from a query plan."""</span>
+    <span class="n">vectors</span> <span class="o">=</span> <span class="n">DotProductModel</span><span class="p">(</span><span class="n">weights</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">tuple</span><span class="p">,</span> <span class="n">model</span><span class="p">[</span><span class="s2">"weights"</span><span class="p">])),</span> <span class="n">bias</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">model</span><span class="p">[</span><span class="s2">"bias"</span><span class="p">]))</span>
+    <span class="k">return</span> <span class="n">LinearScorer</span><span class="p">(</span>
+        <span class="n">dot_product</span><span class="o">=</span><span class="n">vectors</span><span class="p">,</span> <span class="n">op</span><span class="o">=</span><span class="n">DotOp</span><span class="p">[</span><span class="n">model</span><span class="p">[</span><span class="s2">"op"</span><span class="p">]</span><span class="o">.</span><span class="n">upper</span><span class="p">()],</span> <span class="n">frac_bits</span><span class="o">=</span><span class="n">model</span><span class="p">[</span><span class="s2">"frac_bits"</span><span class="p">],</span> <span class="n">offset</span><span class="o">=</span><span class="n">model</span><span class="p">[</span><span class="s2">"offset"</span><span class="p">],</span> <span class="n">logistic</span><span class="o">=</span><span class="n">model</span><span class="p">[</span><span class="s2">"logistic"</span><span class="p">]</span>
+    <span class="p">)</span></div>
 
 </pre></div>
 

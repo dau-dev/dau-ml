@@ -213,6 +213,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/native/index.html">
+      <span class="fd-link-text">dau_ml.native</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/dau_ml/row_tree_ensemble/index.html">
       <span class="fd-link-text">dau_ml.row_tree_ensemble</span>
     </a>
@@ -358,6 +363,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_scoring_plugin/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_scoring_plugin</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_tree_ensemble/index.html">
       <span class="fd-link-text">dau_ml.tests.test_tree_ensemble</span>
     </a>
@@ -437,6 +447,9 @@
   <li class="fd-toc-item" data-depth="1">
     <a href="#score-up-to-four-integer-columns-as-a-row-stage">Score up to four integer columns as a row stage</a>
   </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#read-the-model-back-from-a-query-plan">Read the model back from a query plan</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -449,9 +462,12 @@
 <p>A tree ensemble from LightGBM or scikit-learn becomes a <code class="docutils literal notranslate"><span class="pre">Scorer</span></code>
 the same way an XGBoost booster does. Train it on the encoded integer
 columns, convert it, and use <code class="docutils literal notranslate"><span class="pre">scorer.predict(...)</span></code> inside a polars <code class="docutils literal notranslate"><span class="pre">filter</span></code>.
-dau-polars reads the scorer to put the model on a tree-ensemble core.
+<code class="docutils literal notranslate"><span class="pre">scorer.predict(...)</span></code> is a native polars expression, a plugin compiled from
+this repository’s <code class="docutils literal notranslate"><span class="pre">rust/</span></code> directory, so the host scores the rows with no card.
+dau-polars reads the model back from the plugin call in the query plan to put
+it on a tree-ensemble core.
 <a class="reference internal" href="../reference/model-sources.html"><span class="std std-doc">Model sources</span></a> lists the models each
-converter accepts and the shapes the cores take.</p>
+converter accepts, the shapes the cores take and what the plugin call holds.</p>
 <p>LightGBM is an optional dependency:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"dau-ml[lightgbm]"</span>
 </pre></div>
@@ -556,6 +572,30 @@ the <code class="docutils literal notranslate"><span class="pre">row-tree-ensemb
 </pre></div>
 </div>
 </section>
+<section id="read-the-model-back-from-a-query-plan">
+<h2>Read the model back from a query plan<a class="headerlink" href="#read-the-model-back-from-a-query-plan" title="Link to this heading">¶</a></h2>
+<p>In a serialized plan, <code class="docutils literal notranslate"><span class="pre">scorer.predict(...)</span></code> is an <code class="docutils literal notranslate"><span class="pre">FfiPlugin</span></code> node whose
+<code class="docutils literal notranslate"><span class="pre">symbol</span></code> is <code class="docutils literal notranslate"><span class="pre">predict_trees</span></code>. Its <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> are <code class="docutils literal notranslate"><span class="pre">{&quot;model&quot;:</span> <span class="pre">scorer.model}</span></code>, the
+model as plain data, which polars pickles. <code class="docutils literal notranslate"><span class="pre">dau_core.tiles.unpickled_plugins</span></code>
+turns them back into a dict, and <code class="docutils literal notranslate"><span class="pre">scorer_from_model</span></code> rebuilds the scorer from
+the <code class="docutils literal notranslate"><span class="pre">model</span></code> entry:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">dau_core.tiles</span><span class="w"> </span><span class="kn">import</span> <span class="n">unpickled_plugins</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">dau_ml.scorer</span><span class="w"> </span><span class="kn">import</span> <span class="n">scorer_from_model</span>
+
+<span class="n">plan</span> <span class="o">=</span> <span class="n">unpickled_plugins</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">scorer</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">)</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">serialize</span><span class="p">(</span><span class="nb">format</span><span class="o">=</span><span class="s2">"json"</span><span class="p">)))</span>
+<span class="n">call</span> <span class="o">=</span> <span class="n">plan</span><span class="p">[</span><span class="s2">"Function"</span><span class="p">][</span><span class="s2">"function"</span><span class="p">][</span><span class="s2">"FfiPlugin"</span><span class="p">]</span>
+<span class="n">rebuilt</span> <span class="o">=</span> <span class="n">scorer_from_model</span><span class="p">(</span><span class="n">call</span><span class="p">[</span><span class="s2">"kwargs"</span><span class="p">][</span><span class="s2">"model"</span><span class="p">])</span>
+<span class="k">assert</span> <span class="n">call</span><span class="p">[</span><span class="s2">"symbol"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"predict_trees"</span>
+<span class="k">assert</span> <span class="n">rebuilt</span><span class="o">.</span><span class="n">row_tree_ensemble</span> <span class="o">==</span> <span class="n">scorer</span><span class="o">.</span><span class="n">row_tree_ensemble</span>
+<span class="k">assert</span> <span class="n">rebuilt</span><span class="o">.</span><span class="n">margin_threshold</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">==</span> <span class="n">scorer</span><span class="o">.</span><span class="n">margin_threshold</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">dau_ml.predict_trees(&quot;a&quot;,</span> <span class="pre">&quot;b&quot;,</span> <span class="pre">&quot;c&quot;,</span> <span class="pre">model=scorer.model)</span></code> builds the same
+expression as <code class="docutils literal notranslate"><span class="pre">scorer.predict(&quot;a&quot;,</span> <span class="pre">&quot;b&quot;,</span> <span class="pre">&quot;c&quot;)</span></code>.</p>
+</section>
 </section>
 
 
@@ -605,6 +645,9 @@ the <code class="docutils literal notranslate"><span class="pre">row-tree-ensemb
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#score-up-to-four-integer-columns-as-a-row-stage">Score up to four integer columns as a row stage</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#read-the-model-back-from-a-query-plan">Read the model back from a query plan</a>
   </li>
 </ul>
 

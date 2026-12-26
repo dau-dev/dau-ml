@@ -24,6 +24,7 @@ Submodules
    /autoapi/dau_ml/higgs_selection/index
    /autoapi/dau_ml/linear/index
    /autoapi/dau_ml/linear_model/index
+   /autoapi/dau_ml/native/index
    /autoapi/dau_ml/row_tree_ensemble/index
    /autoapi/dau_ml/scorer/index
    /autoapi/dau_ml/tests/index
@@ -31,18 +32,32 @@ Submodules
    /autoapi/dau_ml/tree_ensemble_generator/index
 
 
-Attributes
-----------
+Functions
+---------
 
 .. autoapisummary::
 
-   dau_ml.__version__
+   dau_ml.predict_linear
+   dau_ml.predict_trees
 
 
 Package Contents
 ----------------
 
-.. py:data:: __version__
-   :value: '0.0.0'
+.. py:function:: predict_linear(*columns: str | polars.Expr, model: Any) -> polars.Expr
+
+   A linear model's value for each row of the integer ``columns``: the
+   probability of a logistic score (``Float64``), else the integer score or
+   class (``Int64``), with a null wherever a feature is null. ``model`` is
+   the plain-data model :mod:`dau_ml.linear_model` describes; it is checked
+   when the expression runs.
+
+
+.. py:function:: predict_trees(*columns: str | polars.Expr, model: Any) -> polars.Expr
+
+   A tree ensemble's output (``Float64``) for each row of the integer
+   ``columns``, in the model's feature order, with a null wherever a feature
+   is null. ``model`` is the plain-data model :mod:`dau_ml.scorer`
+   describes; it is checked when the expression runs.
 
 

@@ -213,6 +213,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/native/index.html">
+      <span class="fd-link-text">dau_ml.native</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/dau_ml/row_tree_ensemble/index.html">
       <span class="fd-link-text">dau_ml.row_tree_ensemble</span>
     </a>
@@ -358,6 +363,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_scoring_plugin/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_scoring_plugin</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_tree_ensemble/index.html">
       <span class="fd-link-text">dau_ml.tests.test_tree_ensemble</span>
     </a>
@@ -430,6 +440,12 @@
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#shapes">Shapes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#in-a-query-plan">In a query plan</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#host-throughput">Host throughput</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#quantization-bound">Quantization bound</a>
@@ -568,6 +584,89 @@ the default 18 bits, and so does an isolation forest, whose path lengths fit
 at <code class="docutils literal notranslate"><span class="pre">frac_bits=12</span></code>. A random forest’s leaves are at
 most 1 and fit at the default of 16.</p>
 </section>
+<section id="in-a-query-plan">
+<h2>In a query plan<a class="headerlink" href="#in-a-query-plan" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">scorer.predict(*columns)</span></code> on a <code class="docutils literal notranslate"><span class="pre">Scorer</span></code> or a <code class="docutils literal notranslate"><span class="pre">RowScorer</span></code> is
+<code class="docutils literal notranslate"><span class="pre">dau_ml.predict_trees(*columns,</span> <span class="pre">model=scorer.model)</span></code>, a call of the plugin
+function <code class="docutils literal notranslate"><span class="pre">predict_trees</span></code> from the library compiled out of <code class="docutils literal notranslate"><span class="pre">rust/</span></code>
+(<code class="docutils literal notranslate"><span class="pre">dau_ml/dau_ml.abi3.so</span></code> once built). It is elementwise and returns <code class="docutils literal notranslate"><span class="pre">Float64</span></code>.
+The columns, names or expressions, are its arguments, in the model’s feature
+order, of any integer dtype, and a null in any of them gives a null. Its one
+keyword argument, <code class="docutils literal notranslate"><span class="pre">model</span></code>, is a dict of plain data, which <code class="docutils literal notranslate"><span class="pre">scorer.model</span></code>
+returns. In a serialized plan the call is an <code class="docutils literal notranslate"><span class="pre">FfiPlugin</span></code> node with <code class="docutils literal notranslate"><span class="pre">symbol</span></code>
+<code class="docutils literal notranslate"><span class="pre">predict_trees</span></code> and <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> <code class="docutils literal notranslate"><span class="pre">{&quot;model&quot;:</span> <span class="pre">{...}}</span></code>. The keys of <code class="docutils literal notranslate"><span class="pre">model</span></code>:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Key</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">feature</span></code>, <code class="docutils literal notranslate"><span class="pre">threshold</span></code>, <code class="docutils literal notranslate"><span class="pre">left</span></code>, <code class="docutils literal notranslate"><span class="pre">right</span></code>, <code class="docutils literal notranslate"><span class="pre">leaf</span></code></p></td>
+<td><p>the <code class="docutils literal notranslate"><span class="pre">IntegerEnsemble</span></code> node arrays, one list of integers per tree</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">base</span></code></p></td>
+<td><p>the base margin, an integer</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">depth</span></code></p></td>
+<td><p>the steps from a root to every leaf</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">output</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{&quot;link&quot;,</span> <span class="pre">&quot;frac_bits&quot;,</span> <span class="pre">&quot;divisor&quot;,</span> <span class="pre">&quot;calibrator&quot;}</span></code>: <code class="docutils literal notranslate"><span class="pre">link</span></code> is <code class="docutils literal notranslate"><span class="pre">logistic</span></code>, <code class="docutils literal notranslate"><span class="pre">identity</span></code> or <code class="docutils literal notranslate"><span class="pre">isolation</span></code>, and <code class="docutils literal notranslate"><span class="pre">calibrator</span></code> is null or the isotonic knots <code class="docutils literal notranslate"><span class="pre">{&quot;x&quot;,</span> <span class="pre">&quot;y&quot;,</span> <span class="pre">&quot;frac_bits&quot;}</span></code> of a <code class="docutils literal notranslate"><span class="pre">Calibrator</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">features</span></code></p></td>
+<td><p>the number of columns the model reads: the booster’s feature count for a <code class="docutils literal notranslate"><span class="pre">Scorer</span></code>, one past the highest column it splits on for a <code class="docutils literal notranslate"><span class="pre">RowScorer</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">feature_bits</span></code>, <code class="docutils literal notranslate"><span class="pre">signed</span></code></p></td>
+<td><p>the columns’ integers: unsigned <code class="docutils literal notranslate"><span class="pre">feature_bits</span></code>-bit for a <code class="docutils literal notranslate"><span class="pre">Scorer</span></code>, signed 32-bit (<code class="docutils literal notranslate"><span class="pre">signed</span></code> true) for a <code class="docutils literal notranslate"><span class="pre">RowScorer</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">dau_ml.scorer.scorer_from_model(model)</span></code> returns the <code class="docutils literal notranslate"><span class="pre">Scorer</span></code> or <code class="docutils literal notranslate"><span class="pre">RowScorer</span></code>
+that made the call. <code class="docutils literal notranslate"><span class="pre">LinearScorer.predict(*columns)</span></code> is
+<code class="docutils literal notranslate"><span class="pre">dau_ml.predict_linear(*columns,</span> <span class="pre">model=scorer.model)</span></code>, which returns the
+probability of a logistic score as <code class="docutils literal notranslate"><span class="pre">Float64</span></code> and otherwise the score or the
+class as <code class="docutils literal notranslate"><span class="pre">Int64</span></code>. The keys of its <code class="docutils literal notranslate"><span class="pre">model</span></code> are <code class="docutils literal notranslate"><span class="pre">weights</span></code> (one list per vector),
+<code class="docutils literal notranslate"><span class="pre">bias</span></code>, <code class="docutils literal notranslate"><span class="pre">op</span></code> (<code class="docutils literal notranslate"><span class="pre">score</span></code> or <code class="docutils literal notranslate"><span class="pre">argmax</span></code>), <code class="docutils literal notranslate"><span class="pre">frac_bits</span></code>, <code class="docutils literal notranslate"><span class="pre">offset</span></code>, <code class="docutils literal notranslate"><span class="pre">feature_bits</span></code> and
+<code class="docutils literal notranslate"><span class="pre">logistic</span></code>, and <code class="docutils literal notranslate"><span class="pre">dau_ml.linear_model.linear_scorer_from_model(model)</span></code> returns
+the scorer. <code class="docutils literal notranslate"><span class="pre">LinearScorer.dot_product</span></code> is the <code class="docutils literal notranslate"><span class="pre">DotProductModel</span></code> a dot-product
+core loads.</p>
+<p>Neither function checks <code class="docutils literal notranslate"><span class="pre">model</span></code> in Python: the plugin reads it when the
+expression runs. The <code class="docutils literal notranslate"><span class="pre">score</span></code> and <code class="docutils literal notranslate"><span class="pre">row-score</span></code> tiles declare
+<code class="docutils literal notranslate"><span class="pre">dau_ml.predict_trees(pl.col(&quot;features&quot;),</span> <span class="pre">model=model)</span></code> and the
+<code class="docutils literal notranslate"><span class="pre">linear-model</span></code> tile <code class="docutils literal notranslate"><span class="pre">dau_ml.predict_linear(pl.col(&quot;features&quot;),</span> <span class="pre">model=model)</span></code>,
+importing <code class="docutils literal notranslate"><span class="pre">dau_ml</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">scorer.probability(margin)</span></code>, and so <code class="docutils literal notranslate"><span class="pre">scorer.margin_threshold(p,</span> <span class="pre">strict)</span></code>,
+call the same compiled code as the plugin, so <code class="docutils literal notranslate"><span class="pre">predict(...)</span> <span class="pre">&gt;</span> <span class="pre">p</span></code> on the host
+keeps exactly the rows whose margin is at least <code class="docutils literal notranslate"><span class="pre">margin_threshold(p,</span> <span class="pre">True)</span></code>.
+<code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">dau_ml</span></code> and the converters work without the compiled library. Only
+<code class="docutils literal notranslate"><span class="pre">predict</span></code>, <code class="docutils literal notranslate"><span class="pre">probability</span></code> and <code class="docutils literal notranslate"><span class="pre">margin_threshold</span></code> need it, and they raise
+<code class="docutils literal notranslate"><span class="pre">ImportError</span></code> saying that the native library is not built.</p>
+</section>
+<section id="host-throughput">
+<h2>Host throughput<a class="headerlink" href="#host-throughput" title="Link to this heading">¶</a></h2>
+<p>Scoring 6,000,000 rows of 28 16-bit encoded features with an XGBoost model of
+100 trees of depth 6 (<code class="docutils literal notranslate"><span class="pre">frame.lazy().select(scorer.predict(*columns))</span></code>, best of
+three on an 18-core Apple silicon Mac, polars 2.2):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Engine</p></th>
+<th class="head"><p>ns per row</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>in-memory, one thread</p></td>
+<td><p>492</p></td>
+</tr>
+<tr class="row-odd"><td><p>streaming, one thread</p></td>
+<td><p>499</p></td>
+</tr>
+<tr class="row-even"><td><p>streaming, all 18 threads</p></td>
+<td><p>42.5</p></td>
+</tr>
+</tbody>
+</table>
+</section>
 <section id="quantization-bound">
 <h2>Quantization bound<a class="headerlink" href="#quantization-bound" title="Link to this heading">¶</a></h2>
 <p>Rounding each leaf and the base to <code class="docutils literal notranslate"><span class="pre">frac_bits</span></code> fractional bits moves the
@@ -629,6 +728,12 @@ randomized models from each source.</p>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#shapes">Shapes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#in-a-query-plan">In a query plan</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#host-throughput">Host throughput</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#quantization-bound">Quantization bound</a>

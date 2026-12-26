@@ -35,6 +35,7 @@ Submodules
    /autoapi/dau_ml/tests/test_row_scorer/index
    /autoapi/dau_ml/tests/test_row_tree_ensemble/index
    /autoapi/dau_ml/tests/test_scorer/index
+   /autoapi/dau_ml/tests/test_scoring_plugin/index
    /autoapi/dau_ml/tests/test_tree_ensemble/index
    /autoapi/dau_ml/tests/test_tree_ensemble_core/index
 

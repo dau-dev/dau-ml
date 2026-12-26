@@ -213,6 +213,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../native/index.html">
+      <span class="fd-link-text">dau_ml.native</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../row_tree_ensemble/index.html">
       <span class="fd-link-text">dau_ml.row_tree_ensemble</span>
     </a>
@@ -358,6 +363,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_scoring_plugin/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_scoring_plugin</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../tests/test_tree_ensemble/index.html">
       <span class="fd-link-text">dau_ml.tests.test_tree_ensemble</span>
     </a>
@@ -435,7 +445,10 @@
     <a href="#dau_ml.calibration.Calibrator">Calibrator</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.calibration.Calibrator.isotonic">Calibrator.isotonic</a>
+    <a href="#dau_ml.calibration.Calibrator.x">Calibrator.x</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.calibration.Calibrator.y">Calibrator.y</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.calibration.Calibrator.frac_bits">Calibrator.frac_bits</a>
@@ -482,7 +495,7 @@
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.calibration.Calibrator" title="dau_ml.calibration.Calibrator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Calibrator</span></code></a></p></td>
-<td><p>Isotonic map from a margin to a calibrated probability.</p></td>
+<td><p>Isotonic map from a margin to a calibrated probability: linear between</p></td>
 </tr>
 </tbody>
 </table>
@@ -505,12 +518,19 @@
 <dl class="py class">
 <dt class="sig sig-object py" id="dau_ml.calibration.Calibrator">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_ml.calibration.</span></span><span class="sig-name descname"><span class="pre">Calibrator</span></span><a class="reference internal" href="../../../_modules/dau_ml/calibration.html#Calibrator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.calibration.Calibrator" title="Link to this definition">¶</a></dt>
-<dd><p>Isotonic map from a margin to a calibrated probability.</p>
+<dd><p>Isotonic map from a margin to a calibrated probability: linear between
+the knots <code class="docutils literal notranslate"><span class="pre">(x,</span> <span class="pre">y)</span></code>, <code class="docutils literal notranslate"><span class="pre">x</span></code> increasing and in the margin’s units over
+<code class="docutils literal notranslate"><span class="pre">2**frac_bits</span></code>, and the end knot’s value past either end.</p>
 <p>The map is non-decreasing, so a filter <code class="docutils literal notranslate"><span class="pre">probability</span> <span class="pre">&gt;</span> <span class="pre">p</span></code> is one comparison on the
 integer margin: <code class="docutils literal notranslate"><span class="pre">margin</span> <span class="pre">&gt;=</span> <span class="pre">margin_threshold(p)</span></code>.</p>
 <dl class="py attribute">
-<dt class="sig sig-object py" id="dau_ml.calibration.Calibrator.isotonic">
-<span class="sig-name descname"><span class="pre">isotonic</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">sklearn.isotonic.IsotonicRegression</span></em><a class="headerlink" href="#dau_ml.calibration.Calibrator.isotonic" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="dau_ml.calibration.Calibrator.x">
+<span class="sig-name descname"><span class="pre">x</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#dau_ml.calibration.Calibrator.x" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_ml.calibration.Calibrator.y">
+<span class="sig-name descname"><span class="pre">y</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#dau_ml.calibration.Calibrator.y" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -598,7 +618,10 @@ equal-width bins of <code class="docutils literal notranslate"><span class="pre"
     <a href="#dau_ml.calibration.Calibrator">Calibrator</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.calibration.Calibrator.isotonic">Calibrator.isotonic</a>
+    <a href="#dau_ml.calibration.Calibrator.x">Calibrator.x</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.calibration.Calibrator.y">Calibrator.y</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.calibration.Calibrator.frac_bits">Calibrator.frac_bits</a>

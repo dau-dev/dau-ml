@@ -26,14 +26,20 @@ Module Contents
 
 .. py:class:: Calibrator
 
-   Isotonic map from a margin to a calibrated probability.
+   Isotonic map from a margin to a calibrated probability: linear between
+   the knots ``(x, y)``, ``x`` increasing and in the margin's units over
+   ``2**frac_bits``, and the end knot's value past either end.
 
    The map is non-decreasing, so a filter ``probability > p`` is one comparison on the
    integer margin: ``margin >= margin_threshold(p)``.
 
 
-   .. py:attribute:: isotonic
-      :type:  sklearn.isotonic.IsotonicRegression
+   .. py:attribute:: x
+      :type:  tuple[float, ...]
+
+
+   .. py:attribute:: y
+      :type:  tuple[float, ...]
 
 
    .. py:attribute:: frac_bits

@@ -1,0 +1,168 @@
+dau_ml.tests.test_scoring_plugin
+================================
+
+.. py:module:: dau_ml.tests.test_scoring_plugin
+
+.. autoapi-nested-parse::
+
+   The scorers' polars expression plugins against the integer goldens: the
+   margins they compute, the rows a probability filter keeps, nulls, the plan
+   node a compiler reads, the tile shapes that declare the plugin calls and
+   the error without the compiled library.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_scoring_plugin.pl
+   dau_ml.tests.test_scoring_plugin.SOURCES
+   dau_ml.tests.test_scoring_plugin.ROW_SOURCES
+   dau_ml.tests.test_scoring_plugin.ROW_COLUMNS
+   dau_ml.tests.test_scoring_plugin._BUILT
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_scoring_plugin._lightgbm
+   dau_ml.tests.test_scoring_plugin._rows
+   dau_ml.tests.test_scoring_plugin._scored
+   dau_ml.tests.test_scoring_plugin.scored
+   dau_ml.tests.test_scoring_plugin.any_scored
+   dau_ml.tests.test_scoring_plugin._margin_of
+   dau_ml.tests.test_scoring_plugin._plugin_kwargs
+   dau_ml.tests.test_scoring_plugin._plan
+   dau_ml.tests.test_scoring_plugin._plain
+   dau_ml.tests.test_scoring_plugin.test_the_plugin_margin_is_the_golden_margin
+   dau_ml.tests.test_scoring_plugin.test_the_plugin_output_is_the_probability_of_the_golden_margin
+   dau_ml.tests.test_scoring_plugin.test_the_uncalibrated_probability_is_the_ensembles_link
+   dau_ml.tests.test_scoring_plugin.test_the_calibrated_probability_is_the_calibrators
+   dau_ml.tests.test_scoring_plugin._bounds
+   dau_ml.tests.test_scoring_plugin.test_a_probability_filter_keeps_the_rows_at_or_above_the_margin_threshold
+   dau_ml.tests.test_scoring_plugin.test_a_null_feature_gives_a_null
+   dau_ml.tests.test_scoring_plugin.test_an_empty_frame_gives_an_empty_column
+   dau_ml.tests.test_scoring_plugin.test_any_integer_dtype_scores_the_same
+   dau_ml.tests.test_scoring_plugin.test_a_float_column_is_an_error
+   dau_ml.tests.test_scoring_plugin.test_the_plan_names_the_plugin_and_its_model_rebuilds_the_scorer
+   dau_ml.tests.test_scoring_plugin.linear
+   dau_ml.tests.test_scoring_plugin.test_the_linear_plugin_writes_the_exact_values
+   dau_ml.tests.test_scoring_plugin.test_the_linear_plugin_probability_is_the_scorers
+   dau_ml.tests.test_scoring_plugin.test_the_linear_plugin_nulls_empty_frames_and_range
+   dau_ml.tests.test_scoring_plugin.test_the_linear_plan_names_the_plugin_and_its_model_rebuilds_the_scorer
+   dau_ml.tests.test_scoring_plugin.test_the_scorers_model_is_the_plugin_call
+   dau_ml.tests.test_scoring_plugin.test_the_public_functions_pass_the_model_through_unchecked
+   dau_ml.tests.test_scoring_plugin.test_the_tiles_declare_the_plugin_call
+   dau_ml.tests.test_scoring_plugin.test_without_the_library_the_scorers_say_it_is_not_built
+   dau_ml.tests.test_scoring_plugin.test_the_tiles_load_without_the_library_or_polars
+   dau_ml.tests.test_scoring_plugin.test_importing_and_composing_the_package_does_not_load_the_library
+
+
+Module Contents
+---------------
+
+.. py:data:: pl
+
+.. py:function:: _lightgbm()
+
+.. py:data:: SOURCES
+
+.. py:data:: ROW_SOURCES
+
+.. py:data:: ROW_COLUMNS
+   :value: ['a', 'b', 'c']
+
+
+.. py:function:: _rows(Q: numpy.ndarray, rng: numpy.random.Generator, low: int, high: int) -> numpy.ndarray
+
+   ``Q`` with random rows over ``[low, high]`` and the range's corners.
+
+
+.. py:data:: _BUILT
+   :type:  dict
+
+.. py:function:: _scored(kind: str, name: str, data, encoded)
+
+   A scorer and the same scorer with a calibrator, a frame of rows to
+   score and its columns, built once per module. A scorer's rows are the
+   test rows, random 12-bit rows and the corners of that range, and a row
+   scorer's are three signed columns with random rows up to the int32
+   extremes.
+
+
+.. py:function:: scored(request, data, encoded)
+
+.. py:function:: any_scored(request, data, encoded)
+
+.. py:function:: _margin_of(scorer: dau_ml.scorer.Scorer | dau_ml.scorer.RowScorer, frame: pl, columns: list[str]) -> numpy.ndarray
+
+   The margins the plugin computes: the same model with an output of
+   the margin itself, which a float64 holds exactly.
+
+
+.. py:function:: _plugin_kwargs(built: pl, symbol: str) -> dict
+
+   The keyword arguments of the one plugin call of ``symbol`` in the
+   serialized plan of ``built``: a query, an expression or a plan already
+   read.
+
+
+.. py:function:: _plan(built: pl) -> str
+
+.. py:function:: _plain(value) -> bool
+
+.. py:function:: test_the_plugin_margin_is_the_golden_margin(any_scored)
+
+.. py:function:: test_the_plugin_output_is_the_probability_of_the_golden_margin(any_scored, calibrated)
+
+.. py:function:: test_the_uncalibrated_probability_is_the_ensembles_link(scored)
+
+.. py:function:: test_the_calibrated_probability_is_the_calibrators(scored)
+
+.. py:function:: _bounds(scorer: dau_ml.scorer.Scorer | dau_ml.scorer.RowScorer, margin: numpy.ndarray) -> list[tuple[float, bool]]
+
+   ``(p, strict)`` pairs whose thresholds fall on margins the rows reach:
+   for quantiles of the margins, and of the margins whose probability is
+   above the next lower margin's (so the threshold is that margin), the
+   margin's own probability with ``>=``, the float just below it with ``>``,
+   and the float just above it with both.
+
+
+.. py:function:: test_a_probability_filter_keeps_the_rows_at_or_above_the_margin_threshold(any_scored, calibrated)
+
+.. py:function:: test_a_null_feature_gives_a_null(any_scored)
+
+.. py:function:: test_an_empty_frame_gives_an_empty_column(any_scored)
+
+.. py:function:: test_any_integer_dtype_scores_the_same(scored)
+
+.. py:function:: test_a_float_column_is_an_error(scored)
+
+.. py:function:: test_the_plan_names_the_plugin_and_its_model_rebuilds_the_scorer(any_scored, calibrated)
+
+.. py:function:: linear(data)
+
+.. py:function:: test_the_linear_plugin_writes_the_exact_values(linear, name)
+
+.. py:function:: test_the_linear_plugin_probability_is_the_scorers(linear)
+
+.. py:function:: test_the_linear_plugin_nulls_empty_frames_and_range(linear)
+
+.. py:function:: test_the_linear_plan_names_the_plugin_and_its_model_rebuilds_the_scorer(linear, name)
+
+.. py:function:: test_the_scorers_model_is_the_plugin_call(any_scored, linear)
+
+.. py:function:: test_the_public_functions_pass_the_model_through_unchecked(scored, function)
+
+.. py:function:: test_the_tiles_declare_the_plugin_call(name, symbol)
+
+.. py:function:: test_without_the_library_the_scorers_say_it_is_not_built(scored, linear, monkeypatch, tmp_path)
+
+.. py:function:: test_the_tiles_load_without_the_library_or_polars(setup)
+
+.. py:function:: test_importing_and_composing_the_package_does_not_load_the_library()
+

@@ -213,6 +213,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="native/index.html">
+      <span class="fd-link-text">dau_ml.native</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="row_tree_ensemble/index.html">
       <span class="fd-link-text">dau_ml.row_tree_ensemble</span>
     </a>
@@ -358,6 +363,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="tests/test_scoring_plugin/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_scoring_plugin</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="tests/test_tree_ensemble/index.html">
       <span class="fd-link-text">dau_ml.tests.test_tree_ensemble</span>
     </a>
@@ -426,13 +436,16 @@
     <a href="#submodules">Submodules</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
-    <a href="#attributes">Attributes</a>
+    <a href="#functions">Functions</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#package-contents">Package Contents</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_ml.__version__">__version__</a>
+    <a href="#dau_ml.predict_linear">predict_linear()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.predict_trees">predict_trees()</a>
   </li>
 </ul>
 </div>
@@ -470,6 +483,7 @@
 <li class="toctree-l1"><a class="reference internal" href="higgs_selection/index.html">dau_ml.higgs_selection</a></li>
 <li class="toctree-l1"><a class="reference internal" href="linear/index.html">dau_ml.linear</a></li>
 <li class="toctree-l1"><a class="reference internal" href="linear_model/index.html">dau_ml.linear_model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="native/index.html">dau_ml.native</a></li>
 <li class="toctree-l1"><a class="reference internal" href="row_tree_ensemble/index.html">dau_ml.row_tree_ensemble</a></li>
 <li class="toctree-l1"><a class="reference internal" href="scorer/index.html">dau_ml.scorer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="tests/index.html">dau_ml.tests</a></li>
@@ -478,22 +492,39 @@
 </ul>
 </div>
 </section>
-<section id="attributes">
-<h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">¶</a></h2>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.__version__" title="dau_ml.__version__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__version__</span></code></a></p></td>
-<td><p></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.predict_linear" title="dau_ml.predict_linear"><code class="xref py py-obj docutils literal notranslate"><span class="pre">predict_linear</span></code></a>(*columns, model) → polars.Expr</p></td>
+<td><p>A linear model's value for each row of the integer <code class="docutils literal notranslate"><span class="pre">columns</span></code>: the</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.predict_trees" title="dau_ml.predict_trees"><code class="xref py py-obj docutils literal notranslate"><span class="pre">predict_trees</span></code></a>(*columns, model) → polars.Expr</p></td>
+<td><p>A tree ensemble's output (<code class="docutils literal notranslate"><span class="pre">Float64</span></code>) for each row of the integer</p></td>
 </tr>
 </tbody>
 </table>
 </section>
 <section id="package-contents">
 <h2>Package Contents<a class="headerlink" href="#package-contents" title="Link to this heading">¶</a></h2>
-<dl class="py data">
-<dt class="sig sig-object py" id="dau_ml.__version__">
-<span class="sig-prename descclassname"><span class="pre">dau_ml.</span></span><span class="sig-name descname"><span class="pre">__version__</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'0.0.0'</span></em><a class="headerlink" href="#dau_ml.__version__" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_ml.predict_linear">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.</span></span><span class="sig-name descname"><span class="pre">predict_linear</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">columns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">polars.Expr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">polars.Expr</span></span></span><a class="reference internal" href="../../_modules/dau_ml/native.html#predict_linear"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.predict_linear" title="Link to this definition">¶</a></dt>
+<dd><p>A linear model’s value for each row of the integer <code class="docutils literal notranslate"><span class="pre">columns</span></code>: the
+probability of a logistic score (<code class="docutils literal notranslate"><span class="pre">Float64</span></code>), else the integer score or
+class (<code class="docutils literal notranslate"><span class="pre">Int64</span></code>), with a null wherever a feature is null. <code class="docutils literal notranslate"><span class="pre">model</span></code> is
+the plain-data model <a class="reference internal" href="linear_model/index.html#module-dau_ml.linear_model" title="dau_ml.linear_model"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dau_ml.linear_model</span></code></a> describes; it is checked
+when the expression runs.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_ml.predict_trees">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.</span></span><span class="sig-name descname"><span class="pre">predict_trees</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">columns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">polars.Expr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">polars.Expr</span></span></span><a class="reference internal" href="../../_modules/dau_ml/native.html#predict_trees"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.predict_trees" title="Link to this definition">¶</a></dt>
+<dd><p>A tree ensemble’s output (<code class="docutils literal notranslate"><span class="pre">Float64</span></code>) for each row of the integer
+<code class="docutils literal notranslate"><span class="pre">columns</span></code>, in the model’s feature order, with a null wherever a feature
+is null. <code class="docutils literal notranslate"><span class="pre">model</span></code> is the plain-data model <a class="reference internal" href="scorer/index.html#module-dau_ml.scorer" title="dau_ml.scorer"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dau_ml.scorer</span></code></a>
+describes; it is checked when the expression runs.</p>
+</dd></dl>
 
 </section>
 </section>
@@ -535,13 +566,16 @@
     <a href="#submodules">Submodules</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
-    <a href="#attributes">Attributes</a>
+    <a href="#functions">Functions</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#package-contents">Package Contents</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_ml.__version__">__version__</a>
+    <a href="#dau_ml.predict_linear">predict_linear()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.predict_trees">predict_trees()</a>
   </li>
 </ul>
 

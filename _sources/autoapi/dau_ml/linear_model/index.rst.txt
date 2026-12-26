@@ -8,7 +8,7 @@ dau_ml.linear_model
    Linear models scored exactly on integers: the host form of a dot-product core.
 
    A :class:`LinearScorer` holds the :class:`~dau_ml.dot_product.DotProductModel`
-   a dot-product core loads and what the core writes with it, so the host's
+   a dot-product core loads (``dot_product``) and what the core writes with it, so the host's
    score and the card's are the same integers. Columns are integers; ``offset``
    is added to each to stage it as an unsigned feature (0 for columns encoded
    with :class:`~dau_ml.encoding.FeatureEncoding`, as a tree ensemble's are).
@@ -30,6 +30,16 @@ dau_ml.linear_model
    28 terms, so each sum stays far below 2**53 and float64 matrix products, the
    host's fastest form, are exact.
 
+   :meth:`LinearScorer.predict` is :func:`dau_ml.predict_linear`, the native
+   plugin function of the compiled library (:mod:`dau_ml.native`), over the
+   integer columns, elementwise, a null wherever a column is null. Its one
+   keyword argument, ``model``, is a dict of plain data, and a serialized plan
+   gives it as the plugin node's ``kwargs["model"]``: ``weights`` (one list per
+   vector), ``bias``, ``op`` (``"score"`` or ``"argmax"``), ``frac_bits``,
+   ``offset``, ``feature_bits`` (the unsigned width a staged column must fit)
+   and ``logistic``. ``scorer.model`` is that dict, and
+   :func:`linear_scorer_from_model` builds the scorer back from it.
+
 
 
 Classes
@@ -38,6 +48,14 @@ Classes
 .. autoapisummary::
 
    dau_ml.linear_model.LinearScorer
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.linear_model.linear_scorer_from_model
 
 
 Module Contents
@@ -51,7 +69,7 @@ Module Contents
    bits to a probability.
 
 
-   .. py:attribute:: model
+   .. py:attribute:: dot_product
       :type:  dau_ml.dot_product.DotProductModel
 
 
@@ -139,6 +157,10 @@ Module Contents
 
    .. py:method:: probability(score: Any) -> numpy.ndarray
 
+      The probability ``predict`` gives each integer score, computed by
+      the same compiled code.
+
+
 
    .. py:method:: score_threshold(p: float, strict: bool) -> int
 
@@ -149,13 +171,25 @@ Module Contents
 
 
 
-   .. py:method:: __call__(struct: polars.Series) -> polars.Series
+   .. py:property:: model
+      :type: dict[str, Any]
+
+
+      The plain-data model :func:`dau_ml.predict_linear` takes, and a
+      plan gives as its plugin node's ``kwargs["model"]``.
 
 
    .. py:method:: predict(*columns: str) -> polars.Expr
 
       The model over ``columns`` as a polars expression: a probability
-      for a logistic score, else the score or the class.
+      (``Float64``) for a logistic score, else the score or the class
+      (``Int64``).
 
+
+
+.. py:function:: linear_scorer_from_model(model: collections.abc.Mapping[str, Any]) -> LinearScorer
+
+   The scorer whose ``predict`` made a ``predict_linear`` plugin call
+   with ``model``, the keyword argument as read from a query plan.
 
 

@@ -27,7 +27,7 @@
     <script src="../../../_static/js/custom.js?v=956e5d78"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="dau_ml.row_tree_ensemble" href="../row_tree_ensemble/index.html" />
+    <link rel="next" title="dau_ml.native" href="../native/index.html" />
     <link rel="prev" title="dau_ml.linear" href="../linear/index.html" />
     <script>
       (function () {
@@ -213,6 +213,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../native/index.html">
+      <span class="fd-link-text">dau_ml.native</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../row_tree_ensemble/index.html">
       <span class="fd-link-text">dau_ml.row_tree_ensemble</span>
     </a>
@@ -358,6 +363,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_scoring_plugin/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_scoring_plugin</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../tests/test_tree_ensemble/index.html">
       <span class="fd-link-text">dau_ml.tests.test_tree_ensemble</span>
     </a>
@@ -426,13 +436,16 @@
     <a href="#classes">Classes</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
+    <a href="#functions">Functions</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
     <a href="#module-contents">Module Contents</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.linear_model.LinearScorer">LinearScorer</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.linear_model.LinearScorer.model">LinearScorer.model</a>
+    <a href="#dau_ml.linear_model.LinearScorer.dot_product">LinearScorer.dot_product</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.linear_model.LinearScorer.op">LinearScorer.op</a>
@@ -471,10 +484,13 @@
     <a href="#dau_ml.linear_model.LinearScorer.score_threshold">LinearScorer.score_threshold()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.linear_model.LinearScorer.__call__">LinearScorer.__call__()</a>
+    <a href="#dau_ml.linear_model.LinearScorer.model">LinearScorer.model</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.linear_model.LinearScorer.predict">LinearScorer.predict()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.linear_model.linear_scorer_from_model">linear_scorer_from_model()</a>
   </li>
 </ul>
 </div>
@@ -500,7 +516,7 @@
 <span id="dau-ml-linear-model"></span><h1>dau_ml.linear_model<a class="headerlink" href="#module-dau_ml.linear_model" title="Link to this heading">¶</a></h1>
 <p>Linear models scored exactly on integers: the host form of a dot-product core.</p>
 <p>A <a class="reference internal" href="#dau_ml.linear_model.LinearScorer" title="dau_ml.linear_model.LinearScorer"><code class="xref py py-class docutils literal notranslate"><span class="pre">LinearScorer</span></code></a> holds the <a class="reference internal" href="../dot_product/index.html#dau_ml.dot_product.DotProductModel" title="dau_ml.dot_product.DotProductModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">DotProductModel</span></code></a>
-a dot-product core loads and what the core writes with it, so the host’s
+a dot-product core loads (<code class="docutils literal notranslate"><span class="pre">dot_product</span></code>) and what the core writes with it, so the host’s
 score and the card’s are the same integers. Columns are integers; <code class="docutils literal notranslate"><span class="pre">offset</span></code>
 is added to each to stage it as an unsigned feature (0 for columns encoded
 with <a class="reference internal" href="../encoding/index.html#dau_ml.encoding.FeatureEncoding" title="dau_ml.encoding.FeatureEncoding"><code class="xref py py-class docutils literal notranslate"><span class="pre">FeatureEncoding</span></code></a>, as a tree ensemble’s are).</p>
@@ -521,12 +537,31 @@ a top-k over embeddings.</p></li>
 <p>Every score is exact: features are 16 bits, weights 18 and there are at most
 28 terms, so each sum stays far below 2**53 and float64 matrix products, the
 host’s fastest form, are exact.</p>
+<p><a class="reference internal" href="#dau_ml.linear_model.LinearScorer.predict" title="dau_ml.linear_model.LinearScorer.predict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">LinearScorer.predict()</span></code></a> is <a class="reference internal" href="../index.html#dau_ml.predict_linear" title="dau_ml.predict_linear"><code class="xref py py-func docutils literal notranslate"><span class="pre">dau_ml.predict_linear()</span></code></a>, the native
+plugin function of the compiled library (<a class="reference internal" href="../native/index.html#module-dau_ml.native" title="dau_ml.native"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dau_ml.native</span></code></a>), over the
+integer columns, elementwise, a null wherever a column is null. Its one
+keyword argument, <code class="docutils literal notranslate"><span class="pre">model</span></code>, is a dict of plain data, and a serialized plan
+gives it as the plugin node’s <code class="docutils literal notranslate"><span class="pre">kwargs[&quot;model&quot;]</span></code>: <code class="docutils literal notranslate"><span class="pre">weights</span></code> (one list per
+vector), <code class="docutils literal notranslate"><span class="pre">bias</span></code>, <code class="docutils literal notranslate"><span class="pre">op</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;score&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;argmax&quot;</span></code>), <code class="docutils literal notranslate"><span class="pre">frac_bits</span></code>,
+<code class="docutils literal notranslate"><span class="pre">offset</span></code>, <code class="docutils literal notranslate"><span class="pre">feature_bits</span></code> (the unsigned width a staged column must fit)
+and <code class="docutils literal notranslate"><span class="pre">logistic</span></code>. <code class="docutils literal notranslate"><span class="pre">scorer.model</span></code> is that dict, and
+<a class="reference internal" href="#dau_ml.linear_model.linear_scorer_from_model" title="dau_ml.linear_model.linear_scorer_from_model"><code class="xref py py-func docutils literal notranslate"><span class="pre">linear_scorer_from_model()</span></code></a> builds the scorer back from it.</p>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.linear_model.LinearScorer" title="dau_ml.linear_model.LinearScorer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LinearScorer</span></code></a></p></td>
 <td><p>A dot-product model and what is read from it: vector 0's score</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.linear_model.linear_scorer_from_model" title="dau_ml.linear_model.linear_scorer_from_model"><code class="xref py py-obj docutils literal notranslate"><span class="pre">linear_scorer_from_model</span></code></a>(model) → LinearScorer</p></td>
+<td><p>The scorer whose <code class="docutils literal notranslate"><span class="pre">predict</span></code> made a <code class="docutils literal notranslate"><span class="pre">predict_linear</span></code> plugin call</p></td>
 </tr>
 </tbody>
 </table>
@@ -541,8 +576,8 @@ host’s fastest form, are exact.</p>
 <code class="docutils literal notranslate"><span class="pre">logistic</span></code> maps a score in fixed point with <code class="docutils literal notranslate"><span class="pre">frac_bits</span></code> fractional
 bits to a probability.</p>
 <dl class="py attribute">
-<dt class="sig sig-object py" id="dau_ml.linear_model.LinearScorer.model">
-<span class="sig-name descname"><span class="pre">model</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../dot_product/index.html#dau_ml.dot_product.DotProductModel" title="dau_ml.dot_product.DotProductModel"><span class="pre">dau_ml.dot_product.DotProductModel</span></a></em><a class="headerlink" href="#dau_ml.linear_model.LinearScorer.model" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="dau_ml.linear_model.LinearScorer.dot_product">
+<span class="sig-name descname"><span class="pre">dot_product</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../dot_product/index.html#dau_ml.dot_product.DotProductModel" title="dau_ml.dot_product.DotProductModel"><span class="pre">dau_ml.dot_product.DotProductModel</span></a></em><a class="headerlink" href="#dau_ml.linear_model.LinearScorer.dot_product" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
@@ -618,7 +653,9 @@ the best vector.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="dau_ml.linear_model.LinearScorer.probability">
 <span class="sig-name descname"><span class="pre">probability</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">score</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/linear_model.html#LinearScorer.probability"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.linear_model.LinearScorer.probability" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dd><p>The probability <code class="docutils literal notranslate"><span class="pre">predict</span></code> gives each integer score, computed by
+the same compiled code.</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="dau_ml.linear_model.LinearScorer.score_threshold">
@@ -629,18 +666,28 @@ above it, so it is the threshold the core loads. Past the reachable
 scores it is one beyond them on either side.</p>
 </dd></dl>
 
-<dl class="py method">
-<dt class="sig sig-object py" id="dau_ml.linear_model.LinearScorer.__call__">
-<span class="sig-name descname"><span class="pre">__call__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">struct</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">polars.Series</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">polars.Series</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/linear_model.html#LinearScorer.__call__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.linear_model.LinearScorer.__call__" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="dau_ml.linear_model.LinearScorer.model">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">model</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#dau_ml.linear_model.LinearScorer.model" title="Link to this definition">¶</a></dt>
+<dd><p>The plain-data model <a class="reference internal" href="../index.html#dau_ml.predict_linear" title="dau_ml.predict_linear"><code class="xref py py-func docutils literal notranslate"><span class="pre">dau_ml.predict_linear()</span></code></a> takes, and a
+plan gives as its plugin node’s <code class="docutils literal notranslate"><span class="pre">kwargs[&quot;model&quot;]</span></code>.</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="dau_ml.linear_model.LinearScorer.predict">
 <span class="sig-name descname"><span class="pre">predict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">columns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">polars.Expr</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/linear_model.html#LinearScorer.predict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.linear_model.LinearScorer.predict" title="Link to this definition">¶</a></dt>
 <dd><p>The model over <code class="docutils literal notranslate"><span class="pre">columns</span></code> as a polars expression: a probability
-for a logistic score, else the score or the class.</p>
+(<code class="docutils literal notranslate"><span class="pre">Float64</span></code>) for a logistic score, else the score or the class
+(<code class="docutils literal notranslate"><span class="pre">Int64</span></code>).</p>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_ml.linear_model.linear_scorer_from_model">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.linear_model.</span></span><span class="sig-name descname"><span class="pre">linear_scorer_from_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_ml.linear_model.LinearScorer" title="dau_ml.linear_model.LinearScorer"><span class="pre">LinearScorer</span></a></span></span><a class="reference internal" href="../../../_modules/dau_ml/linear_model.html#linear_scorer_from_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.linear_model.linear_scorer_from_model" title="Link to this definition">¶</a></dt>
+<dd><p>The scorer whose <code class="docutils literal notranslate"><span class="pre">predict</span></code> made a <code class="docutils literal notranslate"><span class="pre">predict_linear</span></code> plugin call
+with <code class="docutils literal notranslate"><span class="pre">model</span></code>, the keyword argument as read from a query plan.</p>
 </dd></dl>
 
 </section>
@@ -656,10 +703,10 @@ for a logistic score, else the score or the class.</p>
       <span class="fd-pagination-title">dau_ml.linear</span>
     </span>
   </a>
-  <a class="fd-pagination-card fd-pagination-next" href="../row_tree_ensemble/index.html" title="Next: dau_ml.row_tree_ensemble">
+  <a class="fd-pagination-card fd-pagination-next" href="../native/index.html" title="Next: dau_ml.native">
     <span class="fd-pagination-text">
       <span class="fd-pagination-label">Next</span>
-      <span class="fd-pagination-title">dau_ml.row_tree_ensemble</span>
+      <span class="fd-pagination-title">dau_ml.native</span>
     </span>
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m9 18 6-6-6-6"/></svg>
   </a>
@@ -683,13 +730,16 @@ for a logistic score, else the score or the class.</p>
     <a href="#classes">Classes</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
+    <a href="#functions">Functions</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
     <a href="#module-contents">Module Contents</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.linear_model.LinearScorer">LinearScorer</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.linear_model.LinearScorer.model">LinearScorer.model</a>
+    <a href="#dau_ml.linear_model.LinearScorer.dot_product">LinearScorer.dot_product</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.linear_model.LinearScorer.op">LinearScorer.op</a>
@@ -728,10 +778,13 @@ for a logistic score, else the score or the class.</p>
     <a href="#dau_ml.linear_model.LinearScorer.score_threshold">LinearScorer.score_threshold()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.linear_model.LinearScorer.__call__">LinearScorer.__call__()</a>
+    <a href="#dau_ml.linear_model.LinearScorer.model">LinearScorer.model</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.linear_model.LinearScorer.predict">LinearScorer.predict()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.linear_model.linear_scorer_from_model">linear_scorer_from_model()</a>
   </li>
 </ul>
 

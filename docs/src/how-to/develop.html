@@ -213,6 +213,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/native/index.html">
+      <span class="fd-link-text">dau_ml.native</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/dau_ml/row_tree_ensemble/index.html">
       <span class="fd-link-text">dau_ml.row_tree_ensemble</span>
     </a>
@@ -358,6 +363,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_scoring_plugin/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_scoring_plugin</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/dau_ml/tests/test_tree_ensemble/index.html">
       <span class="fd-link-text">dau_ml.tests.test_tree_ensemble</span>
     </a>
@@ -454,11 +464,14 @@ Sign off every commit with a Developer Certificate of Origin line
 make<span class="w"> </span>develop
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">develop</span></code> installs the package in editable mode with its development
-dependencies. They include cocotb and <code class="docutils literal notranslate"><span class="pre">dau-sim</span></code> for the benches, and the CPU
-scorers in <code class="docutils literal notranslate"><span class="pre">dau_ml.baselines</span></code> (polars, ONNX Runtime, TL2cgen and Treelite),
-which a user installs with the <code class="docutils literal notranslate"><span class="pre">bench</span></code> extra. <code class="docutils literal notranslate"><span class="pre">make</span></code> with no arguments lists
-the targets.</p>
+<p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">develop</span></code> installs the Rust tools (rustfmt, clippy, cargo-nextest and
+cargo-llvm-cov) and the package in editable mode with its development
+dependencies, and builds the plugin library from <code class="docutils literal notranslate"><span class="pre">rust/</span></code> into
+<code class="docutils literal notranslate"><span class="pre">dau_ml/dau_ml.abi3.so</span></code>. It needs a Rust toolchain on <code class="docutils literal notranslate"><span class="pre">PATH</span></code>. The
+dependencies include cocotb and <code class="docutils literal notranslate"><span class="pre">dau-sim</span></code> for the benches, and the CPU
+scorers in <code class="docutils literal notranslate"><span class="pre">dau_ml.baselines</span></code> (ONNX Runtime, TL2cgen and Treelite), which a
+user installs with the <code class="docutils literal notranslate"><span class="pre">bench</span></code> extra. <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">build</span></code> rebuilds the library after
+a change under <code class="docutils literal notranslate"><span class="pre">rust/</span></code>. <code class="docutils literal notranslate"><span class="pre">make</span></code> with no arguments lists the targets.</p>
 <p>The benches need Verilator on <code class="docutils literal notranslate"><span class="pre">PATH</span></code>, and skip without it. Nothing in this
 repository needs Vivado. Resource points for a core are measured with
 dau-build on a synthesis host, as described in dau-core’s
@@ -471,9 +484,9 @@ locally:</p>
 </section>
 <section id="lint-type-check-test">
 <h2>Lint, type-check, test<a class="headerlink" href="#lint-type-check-test" title="Link to this heading">¶</a></h2>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>make<span class="w"> </span>lint<span class="w">       </span><span class="c1"># ruff, mdformat and codespell</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>make<span class="w"> </span>lint<span class="w">       </span><span class="c1"># clippy, rustfmt, ruff, mdformat and codespell</span>
 make<span class="w"> </span>checks<span class="w">     </span><span class="c1"># distribution check and ty</span>
-make<span class="w"> </span>coverage<span class="w">   </span><span class="c1"># the suite, with coverage</span>
+make<span class="w"> </span>coverage<span class="w">   </span><span class="c1"># the Python and Rust suites, with coverage</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">coverage</span></code> includes the benches when Verilator is installed. CI runs them

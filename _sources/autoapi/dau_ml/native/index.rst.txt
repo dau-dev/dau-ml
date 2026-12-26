@@ -1,0 +1,69 @@
+dau_ml.native
+=============
+
+.. py:module:: dau_ml.native
+
+.. autoapi-nested-parse::
+
+   The compiled library built from ``rust/``: the polars expression
+   functions :func:`predict_trees` and :func:`predict_linear`, and the
+   probabilities they compute, for Python to call.
+
+   A plugin expression runs on the host, with no card and no other dau package.
+   In a query plan it is a plugin node that names its function (``symbol``) and
+   gives its one keyword argument, ``model``, as plain data (``kwargs``), so a
+   compiler that reads the plan can find the model there.
+
+   ``import dau_ml`` works without the compiled library. Only the functions here
+   need it, and they raise ``ImportError`` when it is not built.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.native.library
+   dau_ml.native.predict_trees
+   dau_ml.native.predict_linear
+   dau_ml.native.tree_probability
+   dau_ml.native.linear_probability
+
+
+Module Contents
+---------------
+
+.. py:function:: library() -> pathlib.Path
+
+   The compiled library, built into the package directory.
+
+
+.. py:function:: predict_trees(*columns: str | polars.Expr, model: Any) -> polars.Expr
+
+   A tree ensemble's output (``Float64``) for each row of the integer
+   ``columns``, in the model's feature order, with a null wherever a feature
+   is null. ``model`` is the plain-data model :mod:`dau_ml.scorer`
+   describes; it is checked when the expression runs.
+
+
+.. py:function:: predict_linear(*columns: str | polars.Expr, model: Any) -> polars.Expr
+
+   A linear model's value for each row of the integer ``columns``: the
+   probability of a logistic score (``Float64``), else the integer score or
+   class (``Int64``), with a null wherever a feature is null. ``model`` is
+   the plain-data model :mod:`dau_ml.linear_model` describes; it is checked
+   when the expression runs.
+
+
+.. py:function:: tree_probability(margin: Any, output: collections.abc.Mapping[str, Any]) -> numpy.ndarray
+
+   What ``predict_trees`` gives each integer ``margin``, for the tree
+   ensemble's ``output`` keyword argument.
+
+
+.. py:function:: linear_probability(score: Any, frac_bits: int) -> numpy.ndarray
+
+   What ``predict_linear`` gives each logistic integer ``score``.
+
+
