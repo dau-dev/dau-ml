@@ -39,16 +39,20 @@ from dau_ml.scorer import (
     scorer_from_kwargs,
 )
 
-lgb = pytest.importorskip("lightgbm")
 pl = pytest.importorskip("polars")
+
+
+def _lightgbm():
+    return pytest.importorskip("lightgbm")
+
 
 SOURCES = {
     "xgboost": lambda Q, y: from_xgboost(train(Q, y, trees=20, depth=4), feature_bits=12),
     "lightgbm-classifier": lambda Q, y: from_lightgbm(
-        lgb.LGBMClassifier(n_estimators=20, num_leaves=12, max_depth=5, verbose=-1).fit(Q, y), feature_bits=12
+        _lightgbm().LGBMClassifier(n_estimators=20, num_leaves=12, max_depth=5, verbose=-1).fit(Q, y), feature_bits=12
     ),
     "lightgbm-regressor": lambda Q, y: from_lightgbm(
-        lgb.LGBMRegressor(n_estimators=20, num_leaves=12, max_depth=5, verbose=-1).fit(Q, y), feature_bits=12
+        _lightgbm().LGBMRegressor(n_estimators=20, num_leaves=12, max_depth=5, verbose=-1).fit(Q, y), feature_bits=12
     ),
     "gradient-boosting-classifier": lambda Q, y: from_sklearn(GradientBoostingClassifier(n_estimators=20, max_depth=3).fit(Q, y), feature_bits=12),
     "gradient-boosting-regressor": lambda Q, y: from_sklearn(GradientBoostingRegressor(n_estimators=20, max_depth=3).fit(Q, y), feature_bits=12),
@@ -63,7 +67,7 @@ SOURCES = {
 }
 ROW_SOURCES = {
     "xgboost": lambda Q, y: row_scorer_from_xgboost(train(Q, y, trees=20, depth=3)),
-    "lightgbm": lambda Q, y: row_scorer_from_lightgbm(lgb.LGBMClassifier(n_estimators=20, num_leaves=8, max_depth=3, verbose=-1).fit(Q, y)),
+    "lightgbm": lambda Q, y: row_scorer_from_lightgbm(_lightgbm().LGBMClassifier(n_estimators=20, num_leaves=8, max_depth=3, verbose=-1).fit(Q, y)),
     "gradient-boosting": lambda Q, y: row_scorer_from_sklearn(GradientBoostingClassifier(n_estimators=20, max_depth=3).fit(Q, y)),
     "random-forest": lambda Q, y: row_scorer_from_sklearn(RandomForestClassifier(n_estimators=20, max_depth=4, random_state=0).fit(Q, y)),
     "isolation-forest": lambda Q, y: row_scorer_from_sklearn(IsolationForest(n_estimators=20, max_samples=32, random_state=0).fit(Q), frac_bits=12),

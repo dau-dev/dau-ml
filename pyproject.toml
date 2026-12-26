@@ -61,7 +61,10 @@ develop = [
     "dau-sim",
     "hatch-rs>=0.6.1",
     "hatchling",
-    "lightgbm",
+    # lightgbm, tl2cgen and treelite load libomp on macOS, which a macOS runner
+    # does not have, tl2cgen has no Linux Arm64 wheel and on Windows looks for a
+    # conda Library/bin folder; their tests skip without them
+    "lightgbm; sys_platform != 'darwin'",
     "mdformat",
     "mdformat-myst",
     "mdformat-tables>=1",
@@ -71,8 +74,8 @@ develop = [
     "pytest",
     "pytest-cov",
     "ruff",
-    "tl2cgen",
-    "treelite>=4,<5",
+    "tl2cgen; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "treelite>=4,<5; sys_platform != 'darwin'",
     "twine",
     "ty",
     "uv",
