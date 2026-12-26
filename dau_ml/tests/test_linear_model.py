@@ -37,7 +37,7 @@ def _logistic(data, classes: bool = False):
 
 
 def _golden(scorer: LinearScorer, rows: np.ndarray) -> list[int | None]:
-    return dot_product_outputs(scorer.model, (rows + scorer.offset).tolist(), op=scorer.op)
+    return dot_product_outputs(scorer.dot_product, (rows + scorer.offset).tolist(), op=scorer.op)
 
 
 def test_a_logistic_model_is_a_score_whose_probability_follows_the_float_model(data) -> None:
@@ -59,7 +59,7 @@ def test_a_probability_bound_is_one_integer_threshold(data, p: float, strict: bo
     kept = probability > p if strict else probability >= p
     threshold = scorer.score_threshold(p, strict)
     assert np.array_equal(kept, scores >= threshold)
-    assert dot_product_outputs(scorer.model, Q.tolist(), op=DotOp.SCORE, threshold=threshold) == [
+    assert dot_product_outputs(scorer.dot_product, Q.tolist(), op=DotOp.SCORE, threshold=threshold) == [
         int(s) if k else None for s, k in zip(scores, kept, strict=True)
     ]
 
@@ -74,7 +74,7 @@ def test_a_bound_past_every_score_keeps_nothing_or_everything(data) -> None:
 def test_a_multiclass_model_is_the_argmax_of_its_quantized_scores(data) -> None:
     X, _, Q, _ = data
     estimator, scorer = _logistic(data, classes=True)
-    assert scorer.op is DotOp.ARGMAX and not scorer.logistic and scorer.model.vectors == 3
+    assert scorer.op is DotOp.ARGMAX and not scorer.logistic and scorer.dot_product.vectors == 3
     assert scorer.values(Q).tolist() == _golden(scorer, Q)
     # the encoding and the weights' rounding move only rows on a class boundary
     assert (scorer.values(Q) == estimator.predict(X)).mean() > 0.999
@@ -90,7 +90,7 @@ def test_a_regression_trained_on_the_integers_writes_its_score(encoded) -> None:
 
 
 def test_fixed_point_is_chosen_or_refused() -> None:
-    assert LinearScorer.from_coefficients([0.5, -0.25], 1.0, frac_bits=2).model.weights == ((2, -1),)
+    assert LinearScorer.from_coefficients([0.5, -0.25], 1.0, frac_bits=2).dot_product.weights == ((2, -1),)
     with pytest.raises(ValueError, match="at 20 fractional bits"):
         LinearScorer.from_coefficients([1.0], 0.0, frac_bits=20)
     with pytest.raises(ValueError, match="at any fractional bits"):

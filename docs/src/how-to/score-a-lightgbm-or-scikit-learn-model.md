@@ -124,21 +124,25 @@ print(quad.filter(scorer.predict("a", "b", "c") > 0.5).height, "rows above 0.5")
 ## Read the model back from a query plan
 
 In a serialized plan, `scorer.predict(...)` is an `FfiPlugin` node whose
-`symbol` is `predict_trees`. Its `kwargs` hold the model as plain data, which
-polars pickles. `dau_core.tiles.unpickled_plugins` turns them back into a
-dict, and `scorer_from_kwargs` rebuilds the scorer from it:
+`symbol` is `predict_trees`. Its `kwargs` are `{"model": scorer.model}`, the
+model as plain data, which polars pickles. `dau_core.tiles.unpickled_plugins`
+turns them back into a dict, and `scorer_from_model` rebuilds the scorer from
+the `model` entry:
 
 ```python
 import json
 
 from dau_core.tiles import unpickled_plugins
 
-from dau_ml.scorer import scorer_from_kwargs
+from dau_ml.scorer import scorer_from_model
 
 plan = unpickled_plugins(json.loads(scorer.predict("a", "b", "c").meta.serialize(format="json")))
 call = plan["Function"]["function"]["FfiPlugin"]
-rebuilt = scorer_from_kwargs(call["kwargs"])
+rebuilt = scorer_from_model(call["kwargs"]["model"])
 assert call["symbol"] == "predict_trees"
 assert rebuilt.row_tree_ensemble == scorer.row_tree_ensemble
 assert rebuilt.margin_threshold(0.5, strict=True) == scorer.margin_threshold(0.5, strict=True)
 ```
+
+`dau_ml.predict_trees("a", "b", "c", model=scorer.model)` builds the same
+expression as `scorer.predict("a", "b", "c")`.

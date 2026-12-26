@@ -94,13 +94,15 @@ most 1 and fit at the default of 16.
 
 ## In a query plan
 
-`scorer.predict(*columns)` on a `Scorer` or a `RowScorer` is a call of the
-plugin function `predict_trees` from the library compiled out of `rust/`
+`scorer.predict(*columns)` on a `Scorer` or a `RowScorer` is
+`dau_ml.predict_trees(*columns, model=scorer.model)`, a call of the plugin
+function `predict_trees` from the library compiled out of `rust/`
 (`dau_ml/dau_ml.abi3.so` once built). It is elementwise and returns `Float64`.
-The columns are its arguments, in the model's feature order, of any integer
-dtype, and a null in any of them gives a null. In a serialized plan it is an
-`FfiPlugin` node with `symbol` `predict_trees`, and its `kwargs` are plain
-data:
+The columns, names or expressions, are its arguments, in the model's feature
+order, of any integer dtype, and a null in any of them gives a null. Its one
+keyword argument, `model`, is a dict of plain data, which `scorer.model`
+returns. In a serialized plan the call is an `FfiPlugin` node with `symbol`
+`predict_trees` and `kwargs` `{"model": {...}}`. The keys of `model`:
 
 | Key                                             | Value                                                                                                                                                                                         |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -108,16 +110,24 @@ data:
 | `base`                                          | the base margin, an integer                                                                                                                                                                   |
 | `depth`                                         | the steps from a root to every leaf                                                                                                                                                           |
 | `output`                                        | `{"link", "frac_bits", "divisor", "calibrator"}`: `link` is `logistic`, `identity` or `isolation`, and `calibrator` is null or the isotonic knots `{"x", "y", "frac_bits"}` of a `Calibrator` |
-| `features`                                      | the number of columns the model reads                                                                                                                                                         |
+| `features`                                      | the number of columns the model reads: the booster's feature count for a `Scorer`, one past the highest column it splits on for a `RowScorer`                                                 |
 | `feature_bits`, `signed`                        | the columns' integers: unsigned `feature_bits`-bit for a `Scorer`, signed 32-bit (`signed` true) for a `RowScorer`                                                                            |
 
-`dau_ml.scorer.scorer_from_kwargs(kwargs)` returns the `Scorer` or
-`RowScorer` that made the call. `LinearScorer.predict(*columns)` is a call of
-`predict_linear`, which returns the probability of a logistic score as
-`Float64` and otherwise the score or the class as `Int64`. Its `kwargs` are
-`weights` (one list per vector), `bias`, `op` (`score` or `argmax`),
-`frac_bits`, `offset`, `feature_bits` and `logistic`, and
-`dau_ml.linear_model.linear_scorer_from_kwargs(kwargs)` returns the scorer.
+`dau_ml.scorer.scorer_from_model(model)` returns the `Scorer` or `RowScorer`
+that made the call. `LinearScorer.predict(*columns)` is
+`dau_ml.predict_linear(*columns, model=scorer.model)`, which returns the
+probability of a logistic score as `Float64` and otherwise the score or the
+class as `Int64`. The keys of its `model` are `weights` (one list per vector),
+`bias`, `op` (`score` or `argmax`), `frac_bits`, `offset`, `feature_bits` and
+`logistic`, and `dau_ml.linear_model.linear_scorer_from_model(model)` returns
+the scorer. `LinearScorer.dot_product` is the `DotProductModel` a dot-product
+core loads.
+
+Neither function checks `model` in Python: the plugin reads it when the
+expression runs. The `score` and `row-score` tiles declare
+`dau_ml.predict_trees(pl.col("features"), model=model)` and the
+`linear-model` tile `dau_ml.predict_linear(pl.col("features"), model=model)`,
+importing `dau_ml`.
 
 `scorer.probability(margin)`, and so `scorer.margin_threshold(p, strict)`,
 call the same compiled code as the plugin, so `predict(...) > p` on the host

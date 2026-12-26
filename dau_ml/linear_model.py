@@ -1,7 +1,7 @@
 """Linear models scored exactly on integers: the host form of a dot-product core.
 
 A :class:`LinearScorer` holds the :class:`~dau_ml.dot_product.DotProductModel`
-a dot-product core loads and what the core writes with it, so the host's
+a dot-product core loads (``dot_product``) and what the core writes with it, so the host's
 score and the card's are the same integers. Columns are integers; ``offset``
 is added to each to stage it as an unsigned feature (0 for columns encoded
 with :class:`~dau_ml.encoding.FeatureEncoding`, as a tree ensemble's are).
@@ -23,14 +23,15 @@ Every score is exact: features are 16 bits, weights 18 and there are at most
 28 terms, so each sum stays far below 2**53 and float64 matrix products, the
 host's fastest form, are exact.
 
-:meth:`LinearScorer.predict` is the native plugin function ``predict_linear``
-of the compiled library (:mod:`dau_ml.native`) over the integer columns,
-elementwise, a null wherever a column is null. Its keyword arguments, as a
-serialized plan holds them, are plain data: ``weights`` (one list per
+:meth:`LinearScorer.predict` is :func:`dau_ml.predict_linear`, the native
+plugin function of the compiled library (:mod:`dau_ml.native`), over the
+integer columns, elementwise, a null wherever a column is null. Its one
+keyword argument, ``model``, is a dict of plain data, and a serialized plan
+gives it as the plugin node's ``kwargs["model"]``: ``weights`` (one list per
 vector), ``bias``, ``op`` (``"score"`` or ``"argmax"``), ``frac_bits``,
 ``offset``, ``feature_bits`` (the unsigned width a staged column must fit)
-and ``logistic``. :func:`linear_scorer_from_kwargs` builds the scorer back
-from them.
+and ``logistic``. ``scorer.model`` is that dict, and
+:func:`linear_scorer_from_model` builds the scorer back from it.
 """
 
 from __future__ import annotations
@@ -49,7 +50,7 @@ if TYPE_CHECKING:
 
     import polars as pl
 
-__all__ = ("LinearScorer", "linear_scorer_from_kwargs")
+__all__ = ("LinearScorer", "linear_scorer_from_model")
 
 _FEATURE_MAX = (1 << FEATURE_BITS) - 1
 _INT32_MAX = (1 << 31) - 1
@@ -66,7 +67,7 @@ class LinearScorer:
     ``logistic`` maps a score in fixed point with ``frac_bits`` fractional
     bits to a probability."""
 
-    model: DotProductModel
+    dot_product: DotProductModel
     op: DotOp
     frac_bits: int = 0
     offset: int = 0
@@ -99,7 +100,7 @@ class LinearScorer:
             if found is not None:
                 weights, bias = found
                 model = DotProductModel(weights=tuple(map(tuple, weights.tolist())), bias=tuple(bias.tolist()))
-                return cls(model=model, op=op, frac_bits=bits, logistic=logistic)
+                return cls(dot_product=model, op=op, frac_bits=bits, logistic=logistic)
         raise ValueError(f"the coefficients do not fit {WEIGHT_BITS}-bit weights at {'any' if frac_bits is None else frac_bits} fractional bits")
 
     @classmethod
@@ -126,7 +127,7 @@ class LinearScorer:
         columns' units, rounded to integers), the lowest index on ties."""
         c = np.clip(np.round(np.atleast_2d(np.asarray(centers, dtype=np.float64))), 0, _FEATURE_MAX).astype(np.int64)
         model = DotProductModel(weights=tuple(map(tuple, (2 * c).tolist())), bias=tuple((-(c * c).sum(axis=1)).tolist()))
-        return cls(model=model, op=DotOp.ARGMAX)
+        return cls(dot_product=model, op=DotOp.ARGMAX)
 
     @classmethod
     def similarity(cls, query: Any, offset: int = 1 << (FEATURE_BITS - 1)) -> LinearScorer:
@@ -134,18 +135,18 @@ class LinearScorer:
         each staged ``offset`` higher; the bias takes the offset back out."""
         q = np.asarray(query, dtype=np.int64)
         model = DotProductModel(weights=(tuple(q.tolist()),), bias=(-offset * int(q.sum()),))
-        return cls(model=model, op=DotOp.SCORE, offset=offset)
+        return cls(dot_product=model, op=DotOp.SCORE, offset=offset)
 
     def scores(self, columns: Any) -> np.ndarray:
         """Every vector's exact score, one row of ``columns`` (rows by
         features) at a time."""
         staged = np.asarray(columns, dtype=np.int64) + self.offset
-        if staged.ndim != 2 or staged.shape[1] != self.model.features:
-            raise ValueError(f"columns are rows of {self.model.features} features, got shape {staged.shape}")
+        if staged.ndim != 2 or staged.shape[1] != self.dot_product.features:
+            raise ValueError(f"columns are rows of {self.dot_product.features} features, got shape {staged.shape}")
         if staged.size and (staged.min() < 0 or staged.max() > _FEATURE_MAX):
             raise ValueError(f"a column staged {self.offset} higher does not fit {FEATURE_BITS} unsigned bits")
-        weights = np.asarray(self.model.weights, dtype=np.float64)
-        return (staged.astype(np.float64) @ weights.T).astype(np.int64) + np.asarray(self.model.bias, dtype=np.int64)
+        weights = np.asarray(self.dot_product.weights, dtype=np.float64)
+        return (staged.astype(np.float64) @ weights.T).astype(np.int64) + np.asarray(self.dot_product.bias, dtype=np.int64)
 
     def values(self, columns: Any) -> np.ndarray:
         """What the core writes per row: vector 0's score, or the index of
@@ -165,7 +166,7 @@ class LinearScorer:
         least ``p``: a filter on the probability keeps exactly the rows at or
         above it, so it is the threshold the core loads. Past the reachable
         scores it is one beyond them on either side."""
-        weights, bias = np.asarray(self.model.weights[0]), self.model.bias[0]
+        weights, bias = np.asarray(self.dot_product.weights[0]), self.dot_product.bias[0]
         lo = bias + int(np.minimum(weights, 0).sum()) * _FEATURE_MAX
         hi = bias + int(np.maximum(weights, 0).sum()) * _FEATURE_MAX + 1
         while lo < hi:
@@ -177,26 +178,31 @@ class LinearScorer:
                 lo = mid + 1
         return lo
 
-    def predict(self, *columns: str) -> pl.Expr:
-        """The model over ``columns`` as a polars expression: a probability
-        (``Float64``) for a logistic score, else the score or the class
-        (``Int64``)."""
-        kwargs = {
-            "weights": [list(vector) for vector in self.model.weights],
-            "bias": list(self.model.bias),
+    @property
+    def model(self) -> dict[str, Any]:
+        """The plain-data model :func:`dau_ml.predict_linear` takes, and a
+        plan gives as its plugin node's ``kwargs["model"]``."""
+        return {
+            "weights": [list(vector) for vector in self.dot_product.weights],
+            "bias": list(self.dot_product.bias),
             "op": self.op.name.lower(),
             "frac_bits": self.frac_bits,
             "offset": self.offset,
             "feature_bits": FEATURE_BITS,
             "logistic": self.logistic,
         }
-        return native.predict("predict_linear", columns, kwargs)
+
+    def predict(self, *columns: str) -> pl.Expr:
+        """The model over ``columns`` as a polars expression: a probability
+        (``Float64``) for a logistic score, else the score or the class
+        (``Int64``)."""
+        return native.predict_linear(*columns, model=self.model)
 
 
-def linear_scorer_from_kwargs(kwargs: Mapping[str, Any]) -> LinearScorer:
+def linear_scorer_from_model(model: Mapping[str, Any]) -> LinearScorer:
     """The scorer whose ``predict`` made a ``predict_linear`` plugin call
-    with ``kwargs``, as read from a query plan."""
-    model = DotProductModel(weights=tuple(map(tuple, kwargs["weights"])), bias=tuple(kwargs["bias"]))
+    with ``model``, the keyword argument as read from a query plan."""
+    vectors = DotProductModel(weights=tuple(map(tuple, model["weights"])), bias=tuple(model["bias"]))
     return LinearScorer(
-        model=model, op=DotOp[kwargs["op"].upper()], frac_bits=kwargs["frac_bits"], offset=kwargs["offset"], logistic=kwargs["logistic"]
+        dot_product=vectors, op=DotOp[model["op"].upper()], frac_bits=model["frac_bits"], offset=model["offset"], logistic=model["logistic"]
     )

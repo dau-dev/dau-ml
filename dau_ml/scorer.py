@@ -1,9 +1,10 @@
 """Tree ensembles as polars expressions: :class:`Scorer` and :class:`RowScorer`.
 
-``scorer.predict("f0", "f1", ...)`` is the native plugin function
-``predict_trees`` of the compiled library (:mod:`dau_ml.native`) over the
-feature columns: elementwise, ``Float64``, a null wherever a feature is
-null. Its keyword arguments, as a serialized plan holds them, are plain data:
+``scorer.predict("f0", "f1", ...)`` is :func:`dau_ml.predict_trees`, the
+native plugin function of the compiled library (:mod:`dau_ml.native`), over
+the feature columns: elementwise, ``Float64``, a null wherever a feature is
+null. Its one keyword argument, ``model``, is a dict of plain data, and a
+serialized plan gives it as the plugin node's ``kwargs["model"]``:
 
 - ``feature``, ``threshold``, ``left``, ``right`` and ``leaf``: the
   :class:`~dau_ml.golden.IntegerEnsemble` node arrays, one list per tree;
@@ -12,11 +13,14 @@ null. Its keyword arguments, as a serialized plan holds them, are plain data:
 - ``output``: what the margin maps to, ``{"link", "frac_bits", "divisor",
   "calibrator"}``, with ``calibrator`` null or the isotonic knots
   ``{"x", "y", "frac_bits"}`` of a :class:`~dau_ml.calibration.Calibrator`;
-- ``features``, ``feature_bits`` and ``signed``: the columns, unsigned
-  ``feature_bits``-bit integers for a :class:`Scorer`, signed 32-bit
-  integers for a :class:`RowScorer`.
+- ``features``, ``feature_bits`` and ``signed``: the columns, the
+  booster's ``features`` unsigned ``feature_bits``-bit integers for a
+  :class:`Scorer`, signed 32-bit integers for a :class:`RowScorer`, of
+  which it reads at least ``features`` (one past the highest it splits on).
 
-:func:`scorer_from_kwargs` builds the scorer back from them.
+``scorer.model`` is that dict, so ``dau_ml.predict_trees("f0", "f1",
+model=scorer.model)`` is ``scorer.predict("f0", "f1")``, and
+:func:`scorer_from_model` builds the scorer back from it.
 """
 
 from dataclasses import dataclass
@@ -47,7 +51,7 @@ __all__ = (
     "row_scorer_from_lightgbm",
     "row_scorer_from_sklearn",
     "row_scorer_from_xgboost",
-    "scorer_from_kwargs",
+    "scorer_from_model",
 )
 
 #: Signed 32-bit integers, the columns of a :class:`RowScorer`.
@@ -60,8 +64,9 @@ def _output(ensemble: IntegerEnsemble, calibrator: Calibrator | None) -> dict[st
     return {"link": ensemble.link, "frac_bits": ensemble.frac_bits, "divisor": float(ensemble.divisor), "calibrator": knots}
 
 
-def _predict(ensemble: IntegerEnsemble, calibrator: Calibrator | None, columns: tuple[str, ...], **features: Any) -> "pl.Expr":
-    kwargs = {
+def _model(ensemble: IntegerEnsemble, calibrator: Calibrator | None, **columns: Any) -> dict[str, Any]:
+    """The plain-data ``model`` keyword argument of ``predict_trees``."""
+    return {
         "feature": ensemble.feature.tolist(),
         "threshold": ensemble.threshold.tolist(),
         "left": ensemble.left.tolist(),
@@ -70,9 +75,8 @@ def _predict(ensemble: IntegerEnsemble, calibrator: Calibrator | None, columns: 
         "base": int(ensemble.base),
         "depth": int(ensemble.depth),
         "output": _output(ensemble, calibrator),
-        **features,
+        **columns,
     }
-    return native.predict("predict_trees", columns, kwargs)
 
 
 def _margin_threshold(probability: "Callable[[np.ndarray], np.ndarray]", leaves: "Sequence[Sequence[int]]", p: float, strict: bool) -> int:
@@ -96,8 +100,8 @@ class Scorer:
 
     ``scorer.predict("f0", "f1", ...) > 0.9`` inside ``filter`` scores the rows on
     the CPU through the ``predict_trees`` plugin, and dau-polars reads the model
-    back from the plugin's keyword arguments (:func:`scorer_from_kwargs`) to put
-    it on the card: ``tree_ensemble`` is the model the card loads and
+    back from the plugin's ``model`` keyword argument (:func:`scorer_from_model`)
+    to put it on the card: ``tree_ensemble`` is the model the card loads and
     ``margin_threshold`` turns the probability bound into one integer compare on
     the margin. The columns are the encoded unsigned integers the booster was
     trained on, in the booster's feature order.
@@ -119,9 +123,15 @@ class Scorer:
         reachable margins it is one beyond them on either side."""
         return _margin_threshold(self.probability, self.tree_ensemble.leaf, p, strict)
 
-    def predict(self, *columns: str) -> "pl.Expr":
+    @property
+    def model(self) -> dict[str, Any]:
+        """The plain-data model :func:`dau_ml.predict_trees` takes, and a plan
+        gives as its plugin node's ``kwargs["model"]``."""
         shape = self.tree_ensemble.shape
-        return _predict(self.ensemble, self.calibrator, columns, features=shape.features, feature_bits=shape.feature_bits, signed=False)
+        return _model(self.ensemble, self.calibrator, features=shape.features, feature_bits=shape.feature_bits, signed=False)
+
+    def predict(self, *columns: str) -> "pl.Expr":
+        return native.predict_trees(*columns, model=self.model)
 
 
 @dataclass(frozen=True)
@@ -132,8 +142,8 @@ class RowScorer:
 
     ``scorer.predict("a", "b", "c") > 0.9`` inside ``filter`` scores the rows
     on the CPU through the ``predict_trees`` plugin, and dau-polars reads the
-    model back from the plugin's keyword arguments (:func:`scorer_from_kwargs`)
-    to put it on the card as a row stage: ``row_tree_ensemble`` is the model
+    model back from the plugin's ``model`` keyword argument
+    (:func:`scorer_from_model`) to put it on the card as a row stage: ``row_tree_ensemble`` is the model
     the card loads, its node features indexing the predicted columns in order,
     and ``margin_threshold`` turns the probability bound into one integer
     compare on the margin. The columns are signed 32-bit integers and every
@@ -163,32 +173,41 @@ class RowScorer:
         the row with the columns in fields 0 to ``k - 1``."""
         return self.ensemble.margin(np.asarray(columns, dtype=np.int64))
 
+    @property
+    def model(self) -> dict[str, Any]:
+        """The plain-data model :func:`dau_ml.predict_trees` takes, and a plan
+        gives as its plugin node's ``kwargs["model"]``. Its ``features`` is
+        the fewest columns the model reads: one past the highest it splits
+        on."""
+        features = 1 + max(map(max, self.row_tree_ensemble.feature))
+        return _model(self.ensemble, self.calibrator, features=features, feature_bits=_ROW_FEATURE_BITS, signed=True)
+
     def predict(self, *columns: str) -> "pl.Expr":
-        return _predict(self.ensemble, self.calibrator, columns, features=len(columns), feature_bits=_ROW_FEATURE_BITS, signed=True)
+        return native.predict_trees(*columns, model=self.model)
 
 
-def scorer_from_kwargs(kwargs: "Mapping[str, Any]") -> Scorer | RowScorer:
+def scorer_from_model(model: "Mapping[str, Any]") -> Scorer | RowScorer:
     """The scorer whose ``predict`` made a ``predict_trees`` plugin call with
-    ``kwargs``, as read from a query plan: a :class:`RowScorer` for signed
-    columns, else a :class:`Scorer`."""
-    output = kwargs["output"]
+    ``model``, the keyword argument as read from a query plan: a
+    :class:`RowScorer` for signed columns, else a :class:`Scorer`."""
+    output = model["output"]
     ensemble = IntegerEnsemble(
-        feature=np.asarray(kwargs["feature"], dtype=np.int32),
-        threshold=np.asarray(kwargs["threshold"], dtype=np.int64),
-        left=np.asarray(kwargs["left"], dtype=np.int32),
-        right=np.asarray(kwargs["right"], dtype=np.int32),
-        leaf=np.asarray(kwargs["leaf"], dtype=np.int64),
-        base=int(kwargs["base"]),
+        feature=np.asarray(model["feature"], dtype=np.int32),
+        threshold=np.asarray(model["threshold"], dtype=np.int64),
+        left=np.asarray(model["left"], dtype=np.int32),
+        right=np.asarray(model["right"], dtype=np.int32),
+        leaf=np.asarray(model["leaf"], dtype=np.int64),
+        base=int(model["base"]),
         frac_bits=int(output["frac_bits"]),
-        depth=int(kwargs["depth"]),
+        depth=int(model["depth"]),
         link=output["link"],
         divisor=float(output["divisor"]),
     )
     knots = output["calibrator"]
     calibrator = None if knots is None else Calibrator(tuple(knots["x"]), tuple(knots["y"]), int(knots["frac_bits"]))
-    if kwargs["signed"]:
-        return RowScorer(ensemble, ensemble.row_tree_ensemble(int(kwargs["features"])), calibrator)
-    return Scorer(ensemble, ensemble.tree_ensemble(int(kwargs["features"]), int(kwargs["feature_bits"])), calibrator)
+    if model["signed"]:
+        return RowScorer(ensemble, ensemble.row_tree_ensemble(int(model["features"])), calibrator)
+    return Scorer(ensemble, ensemble.tree_ensemble(int(model["features"]), int(model["feature_bits"])), calibrator)
 
 
 def from_xgboost(booster: xgb.Booster, calibrator: Calibrator | None = None, feature_bits: int = 16, frac_bits: int = 16) -> Scorer:

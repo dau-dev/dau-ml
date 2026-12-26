@@ -14,7 +14,7 @@ struct CalibratorKwargs {
     frac_bits: i32,
 }
 
-/// What a tree ensemble's margin maps to, as `kwargs["output"]` holds it.
+/// What a tree ensemble's margin maps to, as `model["output"]` gives it.
 #[derive(Deserialize, FromPyObject)]
 #[pyo3(from_item_all)]
 struct OutputKwargs {
@@ -39,8 +39,9 @@ impl OutputKwargs {
     }
 }
 
+/// A tree ensemble, the plain-data `model` keyword argument of `predict_trees`.
 #[derive(Deserialize)]
-struct TreeKwargs {
+struct TreeModel {
     feature: Vec<Vec<i64>>,
     threshold: Vec<Vec<i64>>,
     left: Vec<Vec<i64>>,
@@ -51,8 +52,9 @@ struct TreeKwargs {
     output: OutputKwargs,
 }
 
+/// A linear model, the plain-data `model` keyword argument of `predict_linear`.
 #[derive(Deserialize)]
-struct LinearKwargs {
+struct LinearModelKwargs {
     weights: Vec<Vec<i64>>,
     bias: Vec<i64>,
     op: String,
@@ -60,6 +62,12 @@ struct LinearKwargs {
     offset: i64,
     feature_bits: u32,
     logistic: bool,
+}
+
+/// A plugin's keyword arguments: one, `model`.
+#[derive(Deserialize)]
+struct Kwargs<T> {
+    model: T,
 }
 
 fn invalid(function: &str, error: String) -> PolarsError {
@@ -127,8 +135,9 @@ where
 /// The output of a tree ensemble for each row of the inputs, the feature
 /// columns in the model's order. A null in any feature gives a null.
 #[polars_expr(output_type = Float64)]
-fn predict_trees(inputs: &[Series], kwargs: TreeKwargs) -> PolarsResult<Series> {
+fn predict_trees(inputs: &[Series], kwargs: Kwargs<TreeModel>) -> PolarsResult<Series> {
     let error = |error| invalid("predict_trees", error);
+    let kwargs = kwargs.model;
     let ensemble = TreeEnsemble::new(
         &kwargs.feature,
         &kwargs.threshold,
@@ -158,8 +167,8 @@ fn predict_trees(inputs: &[Series], kwargs: TreeKwargs) -> PolarsResult<Series> 
     Ok(masked::<Float64Type>(values, valid, inputs[0].name()))
 }
 
-fn linear_dtype(_inputs: &[Field], kwargs: LinearKwargs) -> PolarsResult<Field> {
-    let dtype = if kwargs.logistic {
+fn linear_dtype(_inputs: &[Field], kwargs: Kwargs<LinearModelKwargs>) -> PolarsResult<Field> {
+    let dtype = if kwargs.model.logistic {
         DataType::Float64
     } else {
         DataType::Int64
@@ -171,8 +180,9 @@ fn linear_dtype(_inputs: &[Field], kwargs: LinearKwargs) -> PolarsResult<Field> 
 /// a logistic score, else vector 0's score or the best vector's index. A
 /// null in any feature gives a null.
 #[polars_expr(output_type_func_with_kwargs = linear_dtype)]
-fn predict_linear(inputs: &[Series], kwargs: LinearKwargs) -> PolarsResult<Series> {
+fn predict_linear(inputs: &[Series], kwargs: Kwargs<LinearModelKwargs>) -> PolarsResult<Series> {
     let error = |error| invalid("predict_linear", error);
+    let kwargs = kwargs.model;
     let op = match kwargs.op.as_str() {
         "score" => LinearOp::Score,
         "argmax" => LinearOp::Argmax,
@@ -237,7 +247,7 @@ fn probabilities(values: PySeries, map: impl Fn(i64) -> f64) -> PyResult<PySerie
     Ok(PySeries(out.into_series()))
 }
 
-/// The output `predict_trees` gives each margin, for `kwargs["output"]`.
+/// The output `predict_trees` gives each margin, for `model["output"]`.
 #[pyfunction]
 fn tree_probability(margin: PySeries, output: OutputKwargs) -> PyResult<PySeries> {
     let output = output

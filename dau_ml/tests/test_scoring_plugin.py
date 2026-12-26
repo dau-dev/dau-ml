@@ -1,6 +1,7 @@
 """The scorers' polars expression plugins against the integer goldens: the
 margins they compute, the rows a probability filter keeps, nulls, the plan
-node a compiler reads and the error without the compiled library."""
+node a compiler reads, the tile shapes that declare the plugin calls and
+the error without the compiled library."""
 
 import dataclasses
 import json
@@ -22,10 +23,11 @@ from sklearn.ensemble import (
 )
 from sklearn.linear_model import LogisticRegression
 
+import dau_ml
 from dau_ml import native
 from dau_ml.calibration import Calibrator
 from dau_ml.data import train
-from dau_ml.linear_model import LinearScorer, linear_scorer_from_kwargs
+from dau_ml.linear_model import LinearScorer, linear_scorer_from_model
 from dau_ml.row_tree_ensemble import INT32_MAX, INT32_MIN
 from dau_ml.scorer import (
     RowScorer,
@@ -36,7 +38,7 @@ from dau_ml.scorer import (
     row_scorer_from_lightgbm,
     row_scorer_from_sklearn,
     row_scorer_from_xgboost,
-    scorer_from_kwargs,
+    scorer_from_model,
 )
 
 pl = pytest.importorskip("polars")
@@ -125,9 +127,10 @@ def _margin_of(scorer: Scorer | RowScorer, frame: "pl.DataFrame", columns: list[
     return frame.select(dataclasses.replace(scorer, ensemble=identity, calibrator=None).predict(*columns))[columns[0]].to_numpy()
 
 
-def _plugin_kwargs(built: "pl.Expr | pl.LazyFrame", symbol: str) -> dict:
+def _plugin_kwargs(built: "pl.Expr | pl.LazyFrame | dict", symbol: str) -> dict:
     """The keyword arguments of the one plugin call of ``symbol`` in the
-    serialized plan of ``built``, a query or an expression."""
+    serialized plan of ``built``: a query, an expression or a plan already
+    read."""
     found = []
 
     def visit(node):
@@ -141,12 +144,20 @@ def _plugin_kwargs(built: "pl.Expr | pl.LazyFrame", symbol: str) -> dict:
             for value in node:
                 visit(value)
 
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")  # the JSON plan format is deprecated upstream
-        text = built.serialize(format="json") if isinstance(built, pl.LazyFrame) else built.meta.serialize(format="json")
-    visit(unpickled_plugins(json.loads(text)))
+    if not isinstance(built, dict):
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")  # the JSON plan format is deprecated upstream
+            text = built.serialize(format="json") if isinstance(built, pl.LazyFrame) else built.meta.serialize(format="json")
+        built = unpickled_plugins(json.loads(text))
+    visit(built)
     (kwargs,) = found
     return kwargs
+
+
+def _plan(built: "pl.Expr") -> str:
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")  # the JSON plan format is deprecated upstream
+        return built.meta.serialize(format="json")
 
 
 def _plain(value) -> bool:
@@ -251,12 +262,12 @@ def test_a_float_column_is_an_error(scored):
 
 
 @pytest.mark.parametrize("calibrated", [False, True])
-def test_the_plan_names_the_plugin_and_its_kwargs_rebuild_the_scorer(any_scored, calibrated):
+def test_the_plan_names_the_plugin_and_its_model_rebuilds_the_scorer(any_scored, calibrated):
     plain, calibrated_scorer, frame, columns = any_scored
     scorer = calibrated_scorer if calibrated else plain
     kwargs = _plugin_kwargs(frame.lazy().filter(scorer.predict(*columns) > 0.5), "predict_trees")
-    assert _plain(kwargs)
-    rebuilt = scorer_from_kwargs(kwargs)
+    assert list(kwargs) == ["model"] and _plain(kwargs)
+    rebuilt = scorer_from_model(kwargs["model"])
     assert type(rebuilt) is type(scorer)
     if isinstance(scorer, Scorer):
         assert isinstance(rebuilt, Scorer) and rebuilt.tree_ensemble == scorer.tree_ensemble
@@ -318,12 +329,49 @@ def test_the_linear_plugin_nulls_empty_frames_and_range(linear):
 
 
 @pytest.mark.parametrize("name", ["logistic", "score", "multiclass", "centroid", "similarity"])
-def test_the_linear_plan_names_the_plugin_and_its_kwargs_rebuild_the_scorer(linear, name):
+def test_the_linear_plan_names_the_plugin_and_its_model_rebuilds_the_scorer(linear, name):
     scorers, _, columns = linear
     scorer = scorers[name]
     kwargs = _plugin_kwargs(scorer.predict(*columns), "predict_linear")
-    assert _plain(kwargs)
-    assert linear_scorer_from_kwargs(kwargs) == scorer
+    assert list(kwargs) == ["model"] and _plain(kwargs)
+    assert linear_scorer_from_model(kwargs["model"]) == scorer
+
+
+def test_the_scorers_model_is_the_plugin_call(any_scored, linear):
+    plain, calibrated, _, columns = any_scored
+    for scorer in (plain, calibrated):
+        assert _plan(dau_ml.predict_trees(*columns, model=scorer.model)) == _plan(scorer.predict(*columns))
+        rebuilt = scorer_from_model(scorer.model)
+        assert rebuilt.model == scorer.model and rebuilt.calibrator == scorer.calibrator
+        if isinstance(scorer, Scorer):
+            assert isinstance(rebuilt, Scorer) and rebuilt.tree_ensemble == scorer.tree_ensemble
+        else:
+            assert isinstance(rebuilt, RowScorer) and rebuilt.row_tree_ensemble == scorer.row_tree_ensemble
+    scorers, _, linear_columns = linear
+    for scorer in scorers.values():
+        assert _plan(dau_ml.predict_linear(*linear_columns, model=scorer.model)) == _plan(scorer.predict(*linear_columns))
+        assert linear_scorer_from_model(scorer.model) == scorer
+
+
+@pytest.mark.parametrize("function", [dau_ml.predict_trees, dau_ml.predict_linear])
+def test_the_public_functions_pass_the_model_through_unchecked(scored, function):
+    scorer, _, frame, columns = scored
+    model = scorer.model
+    assert _plugin_kwargs(dau_ml.predict_trees(*columns, model=model), "predict_trees") == {"model": model}
+    assert frame.select(dau_ml.predict_trees(*[pl.col(name) for name in columns], model=model)).equals(frame.select(scorer.predict(*columns)))
+    built = function(pl.col("features"), model=2)
+    assert _plugin_kwargs(built, function.__name__) == {"model": 2}
+    with pytest.raises(pl.exceptions.ComputeError):
+        pl.DataFrame({"features": [1, 2]}).select(built)
+
+
+@pytest.mark.parametrize(("name", "symbol"), [("score", "predict_trees"), ("row-score", "predict_trees"), ("linear-model", "predict_linear")])
+def test_the_tiles_declare_the_plugin_call(name, symbol):
+    from dau_core.registry import tile
+
+    (shape,) = tile(name).expressions
+    assert shape.imports == ("dau_ml",)
+    assert _plugin_kwargs(shape.plan_json(("model",)), symbol) == {"model": 2}
 
 
 def test_without_the_library_the_scorers_say_it_is_not_built(scored, linear, monkeypatch, tmp_path):
@@ -338,6 +386,25 @@ def test_without_the_library_the_scorers_say_it_is_not_built(scored, linear, mon
     ):
         with pytest.raises(ImportError, match="native library is not built"):
             call()
+
+
+@pytest.mark.parametrize(
+    "setup",
+    [
+        pytest.param("import dau_ml.native\ndef missing(): raise ImportError('not built')\ndau_ml.native.library = missing\n", id="no-library"),
+        pytest.param("import sys\nsys.modules['polars'] = None\n", id="no-polars"),
+    ],
+)
+def test_the_tiles_load_without_the_library_or_polars(setup):
+    code = setup + (
+        "import dau_ml\n"
+        "from dau_core.config import load_config\n"
+        "from dau_core.registry import tile\n"
+        "load_config(['+dau-ml=cores'])\n"
+        "for name in ('score', 'row-score', 'linear-model'):\n"
+        "    assert tile(name).expressions[0].imports == ('dau_ml',)\n"
+    )
+    subprocess.run([sys.executable, "-c", code], check=True)
 
 
 def test_importing_and_composing_the_package_does_not_load_the_library():
