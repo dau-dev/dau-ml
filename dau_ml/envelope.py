@@ -30,8 +30,8 @@ Developers' Forum, 2024-06-12). The memory-backed figures are a structural count
 primitives and are unverified until a core is synthesized.
 
 Rate: rows/s is ``min(clock x rows/cycle, link bytes/s / packed row bytes)`` plus a fixed cost per
-job. The defaults are an XC7K325T card (150 MHz, 3.36 GB/s measured host-to-card, 9.6 GB/s for a
-512-bit read at 150 MHz from resident DDR3, 0.36 ms per job).
+job. Every fact of the part and the card comes from a platform option (:func:`card_facts`); this
+module holds none.
 """
 
 import argparse
@@ -41,15 +41,14 @@ from dataclasses import asdict, dataclass
 
 __all__ = (
     "CONIFER",
-    "DPV2",
     "TREELUT",
-    "XC7K325T",
     "Card",
     "Ensemble",
     "Part",
     "PublishedPoint",
     "Resources",
     "baked",
+    "card_facts",
     "card_rows_per_s",
     "conifer_lut",
     "main",
@@ -93,29 +92,46 @@ Table 4 prints 1616 and 55)."""
 
 @dataclass(frozen=True)
 class Part:
-    """Device resources. Defaults: XC7K325T (DS180); ``lutram`` is the SLICEM LUTs that can be
-    distributed RAM (4,000 Kb / 64 bits)."""
+    """What a design may place: the platform's budget. ``lutram`` is how many of the LUTs can be
+    distributed RAM."""
 
-    name: str = "xc7k325t"
-    lut: int = 203_800
-    ff: int = 407_600
-    lutram: int = 64_000
-    bram36: int = 445
-    dsp: int = 840
+    lut: int
+    ff: int
+    lutram: int
 
 
 @dataclass(frozen=True)
 class Card:
-    """Link and job facts. The defaults are the XC7K325T card's."""
+    """Clock, link and job facts of a card in a host."""
 
-    clock_mhz: float = 150.0
-    streamed_gb_s: float = 3.36
-    resident_gb_s: float = 9.6
-    fixed_s: float = 0.36e-3
+    clock_mhz: float
+    streamed_gb_s: float
+    resident_gb_s: float
+    fixed_s: float
 
 
-XC7K325T = Part()
-DPV2 = Card()
+def card_facts(platform) -> tuple[Part, Card]:
+    """The part and card a platform option states (a ``dau_build.platforms.PlatformDefinition``,
+    or anything shaped like one): its budget, its fastest job clock, the host-to-card rate and the
+    cost of one job measured on its host, and the read rate of its memory (the lesser of its
+    bandwidth and one widest beat a cycle). A fact the option does not state is an error naming
+    it."""
+    budget, link, memory = platform.budget, platform.host_link, platform.memory
+    stated = {
+        "budget.lutram": budget.lutram,
+        "host_link.h2c_bytes_per_s": link.h2c_bytes_per_s,
+        "host_link.job_tail_seconds": link.job_tail_seconds,
+        f"storage tier {memory.name!r} bandwidth_bytes_per_s": memory.bandwidth_bytes_per_s,
+    }
+    missing = [name for name, value in stated.items() if value is None]
+    if missing:
+        raise ValueError(f"platform {platform.name!r} states no {', '.join(missing)}; compose an option that does")
+    clock_mhz = max(platform.job_clock_tiers_mhz, default=platform.effective_job_clock_mhz())
+    resident = min(memory.bandwidth_bytes_per_s, max(platform.width_tiers) / 8 * clock_mhz * 1e6)
+    return (
+        Part(lut=budget.lut, ff=budget.ff, lutram=budget.lutram),
+        Card(clock_mhz, link.h2c_bytes_per_s / 1e9, resident / 1e9, link.job_tail_seconds),
+    )
 
 
 @dataclass(frozen=True)
@@ -201,13 +217,13 @@ def screen(
     rows: int,
     budgets: dict[str, int],
     ensembles: list[Ensemble],
-    part: Part = XC7K325T,
-    card: Card = DPV2,
+    part: Part,
+    card: Card,
     extra_bits: int = 64,
 ) -> list[dict]:
     """One line per ensemble, engine, budget and posture. ``host_rows_per_s`` maps depth to the
-    host's best rows/s for the full query; ``budgets`` maps a name to the LUT already used
-    beside the scorer. A line passes when the engine fits (LUT, and LUTRAM for the memory-backed
+    host's best rows/s for the full query; ``budgets`` maps a name to the LUT of ``part`` already
+    used beside the scorer. A line passes when the engine fits (LUT, and LUTRAM for the memory-backed
     engine) and the best card plus host split beats the host alone."""
     out = []
     for e in ensembles:
@@ -247,39 +263,37 @@ def best_host_rows_per_s(reports: list[dict]) -> dict[int, float]:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("timing", help="JSON written by python -m dau_ml.bench --json")
+    parser.add_argument("--platform", required=True, help="platform option the card's facts come from, e.g. platforms/example/probe")
+    parser.add_argument("--config-dir", help="config directory holding platform options of your own")
     parser.add_argument("--rows", type=int, default=1 << 24, help="rows per query")
     parser.add_argument("--trees", type=int, nargs="+", default=[100])
     parser.add_argument("--feature-bits", type=int, nargs="+", default=[16, 8])
     parser.add_argument("--leaf-bits", type=int, default=18)
     parser.add_argument("--features", type=int, default=28)
-    parser.add_argument("--part-lut", type=int, default=Part.lut)
-    parser.add_argument("--clock-mhz", type=float, default=Card.clock_mhz)
-    parser.add_argument("--streamed-gb-s", type=float, default=Card.streamed_gb_s)
-    parser.add_argument("--resident-gb-s", type=float, default=Card.resident_gb_s)
-    parser.add_argument("--fixed-ms", type=float, default=Card.fixed_s * 1e3)
     parser.add_argument(
         "--budget",
         nargs=2,
         action="append",
         metavar=("NAME", "LUT"),
-        help="LUT already used beside the scorer; default a shell plus one wide scan lane (42,485, the q6 design) "
-        "and a shell plus the four-query personality (117,339 and 156,897)",
+        help="LUT of the platform's budget a design already uses beside the scorer; default none",
     )
     args = parser.parse_args(argv)
+    from dau_build.config import resolve_platform
+
+    platform = resolve_platform(args.platform, config_dir=args.config_dir)
 
     with open(args.timing) as f:
         host = best_host_rows_per_s(json.load(f))
-    budgets = (
-        {name: int(lut) for name, lut in args.budget}
-        if args.budget
-        else {"scan-lane": 42_485, "personality-117k": 117_339, "personality-157k": 156_897}
-    )
+    budgets = {name: int(lut) for name, lut in args.budget} if args.budget else {"scorer-only": 0}
     ensembles = [
         Ensemble(trees, depth, args.features, bits, args.leaf_bits) for trees in args.trees for depth in sorted(host) for bits in args.feature_bits
     ]
-    part = Part(lut=args.part_lut)
-    card = Card(args.clock_mhz, args.streamed_gb_s, args.resident_gb_s, args.fixed_ms / 1e3)
+    part, card = card_facts(platform)
     lines = screen(host, args.rows, budgets, ensembles, part, card)
+    print(
+        f"{platform.name}: {part.lut:,d} LUT, {part.lutram:,d} LUTRAM, {card.clock_mhz:g} MHz, {card.streamed_gb_s:g} GB/s streamed, "
+        f"{card.resident_gb_s:g} GB/s resident, {card.fixed_s * 1e3:g} ms per job"
+    )
     print("calibration: published LUT against conifer's slope at the point's mean width")
     for p in (CONIFER, *TREELUT):
         print(f"  {p.source:42s} {p.lut:>7,d} LUT, conifer {conifer_lut(p.trees, p.depth, (p.feature_bits + p.leaf_bits) / 2):>9,.0f}")
