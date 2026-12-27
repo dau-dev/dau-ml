@@ -37,8 +37,8 @@ dau_ml.envelope
    primitives and are unverified until a core is synthesized.
 
    Rate: rows/s is ``min(clock x rows/cycle, link bytes/s / packed row bytes)`` plus a fixed cost per
-   job. The defaults are an XC7K325T card (150 MHz, 3.36 GB/s measured host-to-card, 9.6 GB/s for a
-   512-bit read at 150 MHz from resident DDR3, 0.36 ms per job).
+   job. Every fact of the part and the card comes from a platform option (:func:`card_facts`); this
+   module holds none.
 
 
 
@@ -49,8 +49,6 @@ Attributes
 
    dau_ml.envelope.CONIFER
    dau_ml.envelope.TREELUT
-   dau_ml.envelope.XC7K325T
-   dau_ml.envelope.DPV2
 
 
 Classes
@@ -70,6 +68,7 @@ Functions
 
 .. autoapisummary::
 
+   dau_ml.envelope.card_facts
    dau_ml.envelope.conifer_lut
    dau_ml.envelope.treelut_lut
    dau_ml.envelope.baked
@@ -123,78 +122,51 @@ Module Contents
 
 .. py:class:: Part
 
-   Device resources. Defaults: XC7K325T (DS180); ``lutram`` is the SLICEM LUTs that can be
-   distributed RAM (4,000 Kb / 64 bits).
-
-
-   .. py:attribute:: name
-      :type:  str
-      :value: 'xc7k325t'
-
+   What a design may place: the platform's budget. ``lutram`` is how many of the LUTs can be
+   distributed RAM.
 
 
    .. py:attribute:: lut
       :type:  int
-      :value: 203800
-
 
 
    .. py:attribute:: ff
       :type:  int
-      :value: 407600
-
 
 
    .. py:attribute:: lutram
       :type:  int
-      :value: 64000
-
-
-
-   .. py:attribute:: bram36
-      :type:  int
-      :value: 445
-
-
-
-   .. py:attribute:: dsp
-      :type:  int
-      :value: 840
-
 
 
 .. py:class:: Card
 
-   Link and job facts. The defaults are the XC7K325T card's.
+   Clock, link and job facts of a card in a host.
 
 
    .. py:attribute:: clock_mhz
       :type:  float
-      :value: 150.0
-
 
 
    .. py:attribute:: streamed_gb_s
       :type:  float
-      :value: 3.36
-
 
 
    .. py:attribute:: resident_gb_s
       :type:  float
-      :value: 9.6
-
 
 
    .. py:attribute:: fixed_s
       :type:  float
-      :value: 0.00036
 
 
+.. py:function:: card_facts(platform) -> tuple[Part, Card]
 
-.. py:data:: XC7K325T
+   The part and card a platform option states (a ``dau_build.platforms.PlatformDefinition``,
+   or anything shaped like one): its budget, its fastest job clock, the host-to-card rate and the
+   cost of one job measured on its host, and the read rate of its memory (the lesser of its
+   bandwidth and one widest beat a cycle). A fact the option does not state is an error naming
+   it.
 
-.. py:data:: DPV2
 
 .. py:class:: Ensemble
 
@@ -299,11 +271,11 @@ Module Contents
    both finish together; the card pays ``fixed_s`` per job. Host alone when that is faster.
 
 
-.. py:function:: screen(host_rows_per_s: dict[int, float], rows: int, budgets: dict[str, int], ensembles: list[Ensemble], part: Part = XC7K325T, card: Card = DPV2, extra_bits: int = 64) -> list[dict]
+.. py:function:: screen(host_rows_per_s: dict[int, float], rows: int, budgets: dict[str, int], ensembles: list[Ensemble], part: Part, card: Card, extra_bits: int = 64) -> list[dict]
 
    One line per ensemble, engine, budget and posture. ``host_rows_per_s`` maps depth to the
-   host's best rows/s for the full query; ``budgets`` maps a name to the LUT already used
-   beside the scorer. A line passes when the engine fits (LUT, and LUTRAM for the memory-backed
+   host's best rows/s for the full query; ``budgets`` maps a name to the LUT of ``part`` already
+   used beside the scorer. A line passes when the engine fits (LUT, and LUTRAM for the memory-backed
    engine) and the best card plus host split beats the host alone.
 
 

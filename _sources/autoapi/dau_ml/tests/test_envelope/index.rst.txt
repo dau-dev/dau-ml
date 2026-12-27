@@ -15,6 +15,9 @@ Functions
    dau_ml.tests.test_envelope.test_rate_is_the_slower_of_engine_and_link
    dau_ml.tests.test_envelope.test_split_finishes_together
    dau_ml.tests.test_envelope.test_screen_stops_when_nothing_fits
+   dau_ml.tests.test_envelope._platform
+   dau_ml.tests.test_envelope.test_card_facts_come_from_the_platform
+   dau_ml.tests.test_envelope.test_card_facts_name_what_the_platform_does_not_state
    dau_ml.tests.test_envelope.test_main_reads_bench_json
 
 
@@ -32,6 +35,12 @@ Module Contents
 .. py:function:: test_split_finishes_together()
 
 .. py:function:: test_screen_stops_when_nothing_fits()
+
+.. py:function:: _platform(**link)
+
+.. py:function:: test_card_facts_come_from_the_platform()
+
+.. py:function:: test_card_facts_name_what_the_platform_does_not_state()
 
 .. py:function:: test_main_reads_bench_json(tmp_path, capsys)
 

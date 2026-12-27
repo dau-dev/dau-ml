@@ -478,9 +478,6 @@
     <a href="#dau_ml.envelope.Part">Part</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.envelope.Part.name">Part.name</a>
-  </li>
-  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.envelope.Part.lut">Part.lut</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -488,12 +485,6 @@
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.envelope.Part.lutram">Part.lutram</a>
-  </li>
-  <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.envelope.Part.bram36">Part.bram36</a>
-  </li>
-  <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.envelope.Part.dsp">Part.dsp</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.envelope.Card">Card</a>
@@ -511,10 +502,7 @@
     <a href="#dau_ml.envelope.Card.fixed_s">Card.fixed_s</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_ml.envelope.XC7K325T">XC7K325T</a>
-  </li>
-  <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_ml.envelope.DPV2">DPV2</a>
+    <a href="#dau_ml.envelope.card_facts">card_facts()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.envelope.Ensemble">Ensemble</a>
@@ -631,8 +619,8 @@ models without a rebuild but walks one node per three cycles per tree engine (S.
 Developers’ Forum, 2024-06-12). The memory-backed figures are a structural count of 7-series
 primitives and are unverified until a core is synthesized.</p>
 <p>Rate: rows/s is <code class="docutils literal notranslate"><span class="pre">min(clock</span> <span class="pre">x</span> <span class="pre">rows/cycle,</span> <span class="pre">link</span> <span class="pre">bytes/s</span> <span class="pre">/</span> <span class="pre">packed</span> <span class="pre">row</span> <span class="pre">bytes)</span></code> plus a fixed cost per
-job. The defaults are an XC7K325T card (150 MHz, 3.36 GB/s measured host-to-card, 9.6 GB/s for a
-512-bit read at 150 MHz from resident DDR3, 0.36 ms per job).</p>
+job. Every fact of the part and the card comes from a platform option (<a class="reference internal" href="#dau_ml.envelope.card_facts" title="dau_ml.envelope.card_facts"><code class="xref py py-func docutils literal notranslate"><span class="pre">card_facts()</span></code></a>); this
+module holds none.</p>
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
@@ -642,12 +630,6 @@ job. The defaults are an XC7K325T card (150 MHz, 3.36 GB/s measured host-to-card
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.envelope.TREELUT" title="dau_ml.envelope.TREELUT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TREELUT</span></code></a></p></td>
 <td><p>Table 5 rows; trees are classes x n_estimators from Table 2 (JSC has 16 features and 5 classes;</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.envelope.XC7K325T" title="dau_ml.envelope.XC7K325T"><code class="xref py py-obj docutils literal notranslate"><span class="pre">XC7K325T</span></code></a></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.envelope.DPV2" title="dau_ml.envelope.DPV2"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DPV2</span></code></a></p></td>
-<td><p></p></td>
 </tr>
 </tbody>
 </table>
@@ -660,10 +642,10 @@ job. The defaults are an XC7K325T card (150 MHz, 3.36 GB/s measured host-to-card
 <td><p></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.envelope.Part" title="dau_ml.envelope.Part"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Part</span></code></a></p></td>
-<td><p>Device resources. Defaults: XC7K325T (DS180); <code class="docutils literal notranslate"><span class="pre">lutram</span></code> is the SLICEM LUTs that can be</p></td>
+<td><p>What a design may place: the platform's budget. <code class="docutils literal notranslate"><span class="pre">lutram</span></code> is how many of the LUTs can be</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.envelope.Card" title="dau_ml.envelope.Card"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Card</span></code></a></p></td>
-<td><p>Link and job facts. The defaults are the XC7K325T card's.</p></td>
+<td><p>Clock, link and job facts of a card in a host.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.envelope.Ensemble" title="dau_ml.envelope.Ensemble"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Ensemble</span></code></a></p></td>
 <td><p>A binary ensemble of full trees. <code class="docutils literal notranslate"><span class="pre">feature_bits</span></code> is the width of an encoded feature and of</p></td>
@@ -678,31 +660,34 @@ job. The defaults are an XC7K325T card (150 MHz, 3.36 GB/s measured host-to-card
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.envelope.conifer_lut" title="dau_ml.envelope.conifer_lut"><code class="xref py py-obj docutils literal notranslate"><span class="pre">conifer_lut</span></code></a>(trees, depth[, bits]) → float</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.envelope.card_facts" title="dau_ml.envelope.card_facts"><code class="xref py py-obj docutils literal notranslate"><span class="pre">card_facts</span></code></a>(platform) → tuple[Part, Card]</p></td>
+<td><p>The part and card a platform option states (a <code class="docutils literal notranslate"><span class="pre">dau_build.platforms.PlatformDefinition</span></code>,</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.envelope.conifer_lut" title="dau_ml.envelope.conifer_lut"><code class="xref py py-obj docutils literal notranslate"><span class="pre">conifer_lut</span></code></a>(trees, depth[, bits]) → float</p></td>
 <td><p>conifer's fit per tree (a fifth of an estimator), scaled linearly in bit width.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.envelope.treelut_lut" title="dau_ml.envelope.treelut_lut"><code class="xref py py-obj docutils literal notranslate"><span class="pre">treelut_lut</span></code></a>(trees, depth) → float</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.envelope.treelut_lut" title="dau_ml.envelope.treelut_lut"><code class="xref py py-obj docutils literal notranslate"><span class="pre">treelut_lut</span></code></a>(trees, depth) → float</p></td>
 <td><p>The largest LUTs per leaf slot among TreeLUT's points, times <code class="docutils literal notranslate"><span class="pre">trees</span> <span class="pre">x</span> <span class="pre">2^depth</span></code>. Holds only</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.envelope.baked" title="dau_ml.envelope.baked"><code class="xref py py-obj docutils literal notranslate"><span class="pre">baked</span></code></a>(e[, rows_per_cycle]) → Resources</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.envelope.baked" title="dau_ml.envelope.baked"><code class="xref py py-obj docutils literal notranslate"><span class="pre">baked</span></code></a>(e[, rows_per_cycle]) → Resources</p></td>
 <td><p>conifer's slope at the mean of the feature and leaf widths (conifer varied them together).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.envelope.memory_backed" title="dau_ml.envelope.memory_backed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">memory_backed</span></code></a>(e[, rows_per_cycle]) → Resources</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.envelope.memory_backed" title="dau_ml.envelope.memory_backed"><code class="xref py py-obj docutils literal notranslate"><span class="pre">memory_backed</span></code></a>(e[, rows_per_cycle]) → Resources</p></td>
 <td><p>Count primitives per tree and level: a <code class="docutils literal notranslate"><span class="pre">features</span></code>-to-1 mux per feature bit (one LUT6 per</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.envelope.row_bytes" title="dau_ml.envelope.row_bytes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">row_bytes</span></code></a>(e[, extra_bits]) → int</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.envelope.row_bytes" title="dau_ml.envelope.row_bytes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">row_bytes</span></code></a>(e[, extra_bits]) → int</p></td>
 <td><p>Packed row: every feature at <code class="docutils literal notranslate"><span class="pre">feature_bits</span></code> plus <code class="docutils literal notranslate"><span class="pre">extra_bits</span></code> for the columns the query</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.envelope.card_rows_per_s" title="dau_ml.envelope.card_rows_per_s"><code class="xref py py-obj docutils literal notranslate"><span class="pre">card_rows_per_s</span></code></a>(e, card, resident[, rows_per_cycle, ...]) → float</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.envelope.card_rows_per_s" title="dau_ml.envelope.card_rows_per_s"><code class="xref py py-obj docutils literal notranslate"><span class="pre">card_rows_per_s</span></code></a>(e, card, resident[, rows_per_cycle, ...]) → float</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.envelope.split_rows_per_s" title="dau_ml.envelope.split_rows_per_s"><code class="xref py py-obj docutils literal notranslate"><span class="pre">split_rows_per_s</span></code></a>(rows, card_rate, host_rate, fixed_s) → float</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.envelope.split_rows_per_s" title="dau_ml.envelope.split_rows_per_s"><code class="xref py py-obj docutils literal notranslate"><span class="pre">split_rows_per_s</span></code></a>(rows, card_rate, host_rate, fixed_s) → float</p></td>
 <td><p>Rows/s for <code class="docutils literal notranslate"><span class="pre">rows</span></code> split between the card and the host running at once, the split chosen so</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.envelope.screen" title="dau_ml.envelope.screen"><code class="xref py py-obj docutils literal notranslate"><span class="pre">screen</span></code></a>(host_rows_per_s, rows, budgets, ensembles[, ...]) → list[dict]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.envelope.screen" title="dau_ml.envelope.screen"><code class="xref py py-obj docutils literal notranslate"><span class="pre">screen</span></code></a>(host_rows_per_s, rows, budgets, ensembles, ...) → list[dict]</p></td>
 <td><p>One line per ensemble, engine, budget and posture. <code class="docutils literal notranslate"><span class="pre">host_rows_per_s</span></code> maps depth to the</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.envelope.main" title="dau_ml.envelope.main"><code class="xref py py-obj docutils literal notranslate"><span class="pre">main</span></code></a>([argv]) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.envelope.main" title="dau_ml.envelope.main"><code class="xref py py-obj docutils literal notranslate"><span class="pre">main</span></code></a>([argv]) → None</p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -765,36 +750,21 @@ Table 4 prints 1616 and 55).</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="dau_ml.envelope.Part">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_ml.envelope.</span></span><span class="sig-name descname"><span class="pre">Part</span></span><a class="reference internal" href="../../../_modules/dau_ml/envelope.html#Part"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.envelope.Part" title="Link to this definition">¶</a></dt>
-<dd><p>Device resources. Defaults: XC7K325T (DS180); <code class="docutils literal notranslate"><span class="pre">lutram</span></code> is the SLICEM LUTs that can be
-distributed RAM (4,000 Kb / 64 bits).</p>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="dau_ml.envelope.Part.name">
-<span class="sig-name descname"><span class="pre">name</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'xc7k325t'</span></em><a class="headerlink" href="#dau_ml.envelope.Part.name" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
-
+<dd><p>What a design may place: the platform’s budget. <code class="docutils literal notranslate"><span class="pre">lutram</span></code> is how many of the LUTs can be
+distributed RAM.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dau_ml.envelope.Part.lut">
-<span class="sig-name descname"><span class="pre">lut</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">203800</span></em><a class="headerlink" href="#dau_ml.envelope.Part.lut" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">lut</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_ml.envelope.Part.lut" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dau_ml.envelope.Part.ff">
-<span class="sig-name descname"><span class="pre">ff</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">407600</span></em><a class="headerlink" href="#dau_ml.envelope.Part.ff" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">ff</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_ml.envelope.Part.ff" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dau_ml.envelope.Part.lutram">
-<span class="sig-name descname"><span class="pre">lutram</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">64000</span></em><a class="headerlink" href="#dau_ml.envelope.Part.lutram" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="dau_ml.envelope.Part.bram36">
-<span class="sig-name descname"><span class="pre">bram36</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">445</span></em><a class="headerlink" href="#dau_ml.envelope.Part.bram36" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="dau_ml.envelope.Part.dsp">
-<span class="sig-name descname"><span class="pre">dsp</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">840</span></em><a class="headerlink" href="#dau_ml.envelope.Part.dsp" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">lutram</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_ml.envelope.Part.lutram" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -802,38 +772,38 @@ distributed RAM (4,000 Kb / 64 bits).</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="dau_ml.envelope.Card">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_ml.envelope.</span></span><span class="sig-name descname"><span class="pre">Card</span></span><a class="reference internal" href="../../../_modules/dau_ml/envelope.html#Card"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.envelope.Card" title="Link to this definition">¶</a></dt>
-<dd><p>Link and job facts. The defaults are the XC7K325T card’s.</p>
+<dd><p>Clock, link and job facts of a card in a host.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dau_ml.envelope.Card.clock_mhz">
-<span class="sig-name descname"><span class="pre">clock_mhz</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">150.0</span></em><a class="headerlink" href="#dau_ml.envelope.Card.clock_mhz" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">clock_mhz</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#dau_ml.envelope.Card.clock_mhz" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dau_ml.envelope.Card.streamed_gb_s">
-<span class="sig-name descname"><span class="pre">streamed_gb_s</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3.36</span></em><a class="headerlink" href="#dau_ml.envelope.Card.streamed_gb_s" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">streamed_gb_s</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#dau_ml.envelope.Card.streamed_gb_s" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dau_ml.envelope.Card.resident_gb_s">
-<span class="sig-name descname"><span class="pre">resident_gb_s</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">9.6</span></em><a class="headerlink" href="#dau_ml.envelope.Card.resident_gb_s" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">resident_gb_s</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#dau_ml.envelope.Card.resident_gb_s" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dau_ml.envelope.Card.fixed_s">
-<span class="sig-name descname"><span class="pre">fixed_s</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.00036</span></em><a class="headerlink" href="#dau_ml.envelope.Card.fixed_s" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">fixed_s</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#dau_ml.envelope.Card.fixed_s" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
-<dl class="py data">
-<dt class="sig sig-object py" id="dau_ml.envelope.XC7K325T">
-<span class="sig-prename descclassname"><span class="pre">dau_ml.envelope.</span></span><span class="sig-name descname"><span class="pre">XC7K325T</span></span><a class="headerlink" href="#dau_ml.envelope.XC7K325T" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="py data">
-<dt class="sig sig-object py" id="dau_ml.envelope.DPV2">
-<span class="sig-prename descclassname"><span class="pre">dau_ml.envelope.</span></span><span class="sig-name descname"><span class="pre">DPV2</span></span><a class="headerlink" href="#dau_ml.envelope.DPV2" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_ml.envelope.card_facts">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.envelope.</span></span><span class="sig-name descname"><span class="pre">card_facts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">platform</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#dau_ml.envelope.Part" title="dau_ml.envelope.Part"><span class="pre">Part</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#dau_ml.envelope.Card" title="dau_ml.envelope.Card"><span class="pre">Card</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_ml/envelope.html#card_facts"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.envelope.card_facts" title="Link to this definition">¶</a></dt>
+<dd><p>The part and card a platform option states (a <code class="docutils literal notranslate"><span class="pre">dau_build.platforms.PlatformDefinition</span></code>,
+or anything shaped like one): its budget, its fastest job clock, the host-to-card rate and the
+cost of one job measured on its host, and the read rate of its memory (the lesser of its
+bandwidth and one widest beat a cycle). A fact the option does not state is an error naming
+it.</p>
+</dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="dau_ml.envelope.Ensemble">
@@ -947,10 +917,10 @@ both finish together; the card pays <code class="docutils literal notranslate"><
 
 <dl class="py function">
 <dt class="sig sig-object py" id="dau_ml.envelope.screen">
-<span class="sig-prename descclassname"><span class="pre">dau_ml.envelope.</span></span><span class="sig-name descname"><span class="pre">screen</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host_rows_per_s</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">budgets</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ensembles</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#dau_ml.envelope.Ensemble" title="dau_ml.envelope.Ensemble"><span class="pre">Ensemble</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">part</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#dau_ml.envelope.Part" title="dau_ml.envelope.Part"><span class="pre">Part</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">XC7K325T</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">card</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#dau_ml.envelope.Card" title="dau_ml.envelope.Card"><span class="pre">Card</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">DPV2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">64</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_ml/envelope.html#screen"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.envelope.screen" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">dau_ml.envelope.</span></span><span class="sig-name descname"><span class="pre">screen</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host_rows_per_s</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">budgets</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ensembles</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#dau_ml.envelope.Ensemble" title="dau_ml.envelope.Ensemble"><span class="pre">Ensemble</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">part</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#dau_ml.envelope.Part" title="dau_ml.envelope.Part"><span class="pre">Part</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">card</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#dau_ml.envelope.Card" title="dau_ml.envelope.Card"><span class="pre">Card</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">64</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_ml/envelope.html#screen"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.envelope.screen" title="Link to this definition">¶</a></dt>
 <dd><p>One line per ensemble, engine, budget and posture. <code class="docutils literal notranslate"><span class="pre">host_rows_per_s</span></code> maps depth to the
-host’s best rows/s for the full query; <code class="docutils literal notranslate"><span class="pre">budgets</span></code> maps a name to the LUT already used
-beside the scorer. A line passes when the engine fits (LUT, and LUTRAM for the memory-backed
+host’s best rows/s for the full query; <code class="docutils literal notranslate"><span class="pre">budgets</span></code> maps a name to the LUT of <code class="docutils literal notranslate"><span class="pre">part</span></code> already
+used beside the scorer. A line passes when the engine fits (LUT, and LUTRAM for the memory-backed
 engine) and the best card plus host split beats the host alone.</p>
 </dd></dl>
 
@@ -1041,9 +1011,6 @@ engine) and the best card plus host split beats the host alone.</p>
     <a href="#dau_ml.envelope.Part">Part</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.envelope.Part.name">Part.name</a>
-  </li>
-  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.envelope.Part.lut">Part.lut</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -1051,12 +1018,6 @@ engine) and the best card plus host split beats the host alone.</p>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.envelope.Part.lutram">Part.lutram</a>
-  </li>
-  <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.envelope.Part.bram36">Part.bram36</a>
-  </li>
-  <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_ml.envelope.Part.dsp">Part.dsp</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.envelope.Card">Card</a>
@@ -1074,10 +1035,7 @@ engine) and the best card plus host split beats the host alone.</p>
     <a href="#dau_ml.envelope.Card.fixed_s">Card.fixed_s</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_ml.envelope.XC7K325T">XC7K325T</a>
-  </li>
-  <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_ml.envelope.DPV2">DPV2</a>
+    <a href="#dau_ml.envelope.card_facts">card_facts()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.envelope.Ensemble">Ensemble</a>

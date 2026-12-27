@@ -877,8 +877,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">primitives and are unverified until a core is synthesized.</span>
 
 <span class="sd">Rate: rows/s is ``min(clock x rows/cycle, link bytes/s / packed row bytes)`` plus a fixed cost per</span>
-<span class="sd">job. The defaults are an XC7K325T card (150 MHz, 3.36 GB/s measured host-to-card, 9.6 GB/s for a</span>
-<span class="sd">512-bit read at 150 MHz from resident DDR3, 0.36 ms per job).</span>
+<span class="sd">job. Every fact of the part and the card comes from a platform option (:func:`card_facts`); this</span>
+<span class="sd">module holds none.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
@@ -888,15 +888,14 @@ window.runMermaid = runMermaid;</script>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span>
     <span class="s2">"CONIFER"</span><span class="p">,</span>
-    <span class="s2">"DPV2"</span><span class="p">,</span>
     <span class="s2">"TREELUT"</span><span class="p">,</span>
-    <span class="s2">"XC7K325T"</span><span class="p">,</span>
     <span class="s2">"Card"</span><span class="p">,</span>
     <span class="s2">"Ensemble"</span><span class="p">,</span>
     <span class="s2">"Part"</span><span class="p">,</span>
     <span class="s2">"PublishedPoint"</span><span class="p">,</span>
     <span class="s2">"Resources"</span><span class="p">,</span>
     <span class="s2">"baked"</span><span class="p">,</span>
+    <span class="s2">"card_facts"</span><span class="p">,</span>
     <span class="s2">"card_rows_per_s"</span><span class="p">,</span>
     <span class="s2">"conifer_lut"</span><span class="p">,</span>
     <span class="s2">"main"</span><span class="p">,</span>
@@ -945,15 +944,12 @@ window.runMermaid = runMermaid;</script>
 <a class="viewcode-back" href="../../autoapi/dau_ml/envelope/index.html#dau_ml.envelope.Part">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Part</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Device resources. Defaults: XC7K325T (DS180); ``lutram`` is the SLICEM LUTs that can be</span>
-<span class="sd">    distributed RAM (4,000 Kb / 64 bits)."""</span>
+<span class="w">    </span><span class="sd">"""What a design may place: the platform's budget. ``lutram`` is how many of the LUTs can be</span>
+<span class="sd">    distributed RAM."""</span>
 
-    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"xc7k325t"</span>
-    <span class="n">lut</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">203_800</span>
-    <span class="n">ff</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">407_600</span>
-    <span class="n">lutram</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">64_000</span>
-    <span class="n">bram36</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">445</span>
-    <span class="n">dsp</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">840</span></div>
+    <span class="n">lut</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">ff</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">lutram</span><span class="p">:</span> <span class="nb">int</span></div>
 
 
 
@@ -961,17 +957,40 @@ window.runMermaid = runMermaid;</script>
 <a class="viewcode-back" href="../../autoapi/dau_ml/envelope/index.html#dau_ml.envelope.Card">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Card</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Link and job facts. The defaults are the XC7K325T card's."""</span>
+<span class="w">    </span><span class="sd">"""Clock, link and job facts of a card in a host."""</span>
 
-    <span class="n">clock_mhz</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">150.0</span>
-    <span class="n">streamed_gb_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">3.36</span>
-    <span class="n">resident_gb_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">9.6</span>
-    <span class="n">fixed_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.36e-3</span></div>
+    <span class="n">clock_mhz</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">streamed_gb_s</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">resident_gb_s</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">fixed_s</span><span class="p">:</span> <span class="nb">float</span></div>
 
 
 
-<span class="n">XC7K325T</span> <span class="o">=</span> <span class="n">Part</span><span class="p">()</span>
-<span class="n">DPV2</span> <span class="o">=</span> <span class="n">Card</span><span class="p">()</span>
+<div class="viewcode-block" id="card_facts">
+<a class="viewcode-back" href="../../autoapi/dau_ml/envelope/index.html#dau_ml.envelope.card_facts">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">card_facts</span><span class="p">(</span><span class="n">platform</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Part</span><span class="p">,</span> <span class="n">Card</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The part and card a platform option states (a ``dau_build.platforms.PlatformDefinition``,</span>
+<span class="sd">    or anything shaped like one): its budget, its fastest job clock, the host-to-card rate and the</span>
+<span class="sd">    cost of one job measured on its host, and the read rate of its memory (the lesser of its</span>
+<span class="sd">    bandwidth and one widest beat a cycle). A fact the option does not state is an error naming</span>
+<span class="sd">    it."""</span>
+    <span class="n">budget</span><span class="p">,</span> <span class="n">link</span><span class="p">,</span> <span class="n">memory</span> <span class="o">=</span> <span class="n">platform</span><span class="o">.</span><span class="n">budget</span><span class="p">,</span> <span class="n">platform</span><span class="o">.</span><span class="n">host_link</span><span class="p">,</span> <span class="n">platform</span><span class="o">.</span><span class="n">memory</span>
+    <span class="n">stated</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"budget.lutram"</span><span class="p">:</span> <span class="n">budget</span><span class="o">.</span><span class="n">lutram</span><span class="p">,</span>
+        <span class="s2">"host_link.h2c_bytes_per_s"</span><span class="p">:</span> <span class="n">link</span><span class="o">.</span><span class="n">h2c_bytes_per_s</span><span class="p">,</span>
+        <span class="s2">"host_link.job_tail_seconds"</span><span class="p">:</span> <span class="n">link</span><span class="o">.</span><span class="n">job_tail_seconds</span><span class="p">,</span>
+        <span class="sa">f</span><span class="s2">"storage tier </span><span class="si">{</span><span class="n">memory</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> bandwidth_bytes_per_s"</span><span class="p">:</span> <span class="n">memory</span><span class="o">.</span><span class="n">bandwidth_bytes_per_s</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="n">missing</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">stated</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"platform </span><span class="si">{</span><span class="n">platform</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> states no </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span><span class="si">}</span><span class="s2">; compose an option that does"</span><span class="p">)</span>
+    <span class="n">clock_mhz</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">platform</span><span class="o">.</span><span class="n">job_clock_tiers_mhz</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">platform</span><span class="o">.</span><span class="n">effective_job_clock_mhz</span><span class="p">())</span>
+    <span class="n">resident</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">memory</span><span class="o">.</span><span class="n">bandwidth_bytes_per_s</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">platform</span><span class="o">.</span><span class="n">width_tiers</span><span class="p">)</span> <span class="o">/</span> <span class="mi">8</span> <span class="o">*</span> <span class="n">clock_mhz</span> <span class="o">*</span> <span class="mf">1e6</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">Part</span><span class="p">(</span><span class="n">lut</span><span class="o">=</span><span class="n">budget</span><span class="o">.</span><span class="n">lut</span><span class="p">,</span> <span class="n">ff</span><span class="o">=</span><span class="n">budget</span><span class="o">.</span><span class="n">ff</span><span class="p">,</span> <span class="n">lutram</span><span class="o">=</span><span class="n">budget</span><span class="o">.</span><span class="n">lutram</span><span class="p">),</span>
+        <span class="n">Card</span><span class="p">(</span><span class="n">clock_mhz</span><span class="p">,</span> <span class="n">link</span><span class="o">.</span><span class="n">h2c_bytes_per_s</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span> <span class="n">resident</span> <span class="o">/</span> <span class="mf">1e9</span><span class="p">,</span> <span class="n">link</span><span class="o">.</span><span class="n">job_tail_seconds</span><span class="p">),</span>
+    <span class="p">)</span></div>
+
 
 
 <div class="viewcode-block" id="Ensemble">
@@ -1086,13 +1105,13 @@ window.runMermaid = runMermaid;</script>
     <span class="n">rows</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
     <span class="n">budgets</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
     <span class="n">ensembles</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Ensemble</span><span class="p">],</span>
-    <span class="n">part</span><span class="p">:</span> <span class="n">Part</span> <span class="o">=</span> <span class="n">XC7K325T</span><span class="p">,</span>
-    <span class="n">card</span><span class="p">:</span> <span class="n">Card</span> <span class="o">=</span> <span class="n">DPV2</span><span class="p">,</span>
+    <span class="n">part</span><span class="p">:</span> <span class="n">Part</span><span class="p">,</span>
+    <span class="n">card</span><span class="p">:</span> <span class="n">Card</span><span class="p">,</span>
     <span class="n">extra_bits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">64</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""One line per ensemble, engine, budget and posture. ``host_rows_per_s`` maps depth to the</span>
-<span class="sd">    host's best rows/s for the full query; ``budgets`` maps a name to the LUT already used</span>
-<span class="sd">    beside the scorer. A line passes when the engine fits (LUT, and LUTRAM for the memory-backed</span>
+<span class="sd">    host's best rows/s for the full query; ``budgets`` maps a name to the LUT of ``part`` already</span>
+<span class="sd">    used beside the scorer. A line passes when the engine fits (LUT, and LUTRAM for the memory-backed</span>
 <span class="sd">    engine) and the best card plus host split beats the host alone."""</span>
     <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">ensembles</span><span class="p">:</span>
@@ -1135,39 +1154,37 @@ window.runMermaid = runMermaid;</script>
 <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">argv</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
     <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="vm">__doc__</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()[</span><span class="mi">0</span><span class="p">])</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"timing"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"JSON written by python -m dau_ml.bench --json"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--platform"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"platform option the card's facts come from, e.g. platforms/example/probe"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--config-dir"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"config directory holding platform options of your own"</span><span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--rows"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">24</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"rows per query"</span><span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--trees"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=</span><span class="s2">"+"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="p">[</span><span class="mi">100</span><span class="p">])</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--feature-bits"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=</span><span class="s2">"+"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="p">[</span><span class="mi">16</span><span class="p">,</span> <span class="mi">8</span><span class="p">])</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--leaf-bits"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">18</span><span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--features"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">28</span><span class="p">)</span>
-    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--part-lut"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">Part</span><span class="o">.</span><span class="n">lut</span><span class="p">)</span>
-    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--clock-mhz"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">Card</span><span class="o">.</span><span class="n">clock_mhz</span><span class="p">)</span>
-    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--streamed-gb-s"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">Card</span><span class="o">.</span><span class="n">streamed_gb_s</span><span class="p">)</span>
-    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--resident-gb-s"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">Card</span><span class="o">.</span><span class="n">resident_gb_s</span><span class="p">)</span>
-    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--fixed-ms"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">Card</span><span class="o">.</span><span class="n">fixed_s</span> <span class="o">*</span> <span class="mf">1e3</span><span class="p">)</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
         <span class="s2">"--budget"</span><span class="p">,</span>
         <span class="n">nargs</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="n">action</span><span class="o">=</span><span class="s2">"append"</span><span class="p">,</span>
         <span class="n">metavar</span><span class="o">=</span><span class="p">(</span><span class="s2">"NAME"</span><span class="p">,</span> <span class="s2">"LUT"</span><span class="p">),</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">"LUT already used beside the scorer; default a shell plus one wide scan lane (42,485, the q6 design) "</span>
-        <span class="s2">"and a shell plus the four-query personality (117,339 and 156,897)"</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="s2">"LUT of the platform's budget a design already uses beside the scorer; default none"</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">(</span><span class="n">argv</span><span class="p">)</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">dau_build.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">resolve_platform</span>
+
+    <span class="n">platform</span> <span class="o">=</span> <span class="n">resolve_platform</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">platform</span><span class="p">,</span> <span class="n">config_dir</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">config_dir</span><span class="p">)</span>
 
     <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">timing</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
         <span class="n">host</span> <span class="o">=</span> <span class="n">best_host_rows_per_s</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
-    <span class="n">budgets</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">lut</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">lut</span> <span class="ow">in</span> <span class="n">args</span><span class="o">.</span><span class="n">budget</span><span class="p">}</span>
-        <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">budget</span>
-        <span class="k">else</span> <span class="p">{</span><span class="s2">"scan-lane"</span><span class="p">:</span> <span class="mi">42_485</span><span class="p">,</span> <span class="s2">"personality-117k"</span><span class="p">:</span> <span class="mi">117_339</span><span class="p">,</span> <span class="s2">"personality-157k"</span><span class="p">:</span> <span class="mi">156_897</span><span class="p">}</span>
-    <span class="p">)</span>
+    <span class="n">budgets</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">lut</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">lut</span> <span class="ow">in</span> <span class="n">args</span><span class="o">.</span><span class="n">budget</span><span class="p">}</span> <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">budget</span> <span class="k">else</span> <span class="p">{</span><span class="s2">"scorer-only"</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
     <span class="n">ensembles</span> <span class="o">=</span> <span class="p">[</span>
         <span class="n">Ensemble</span><span class="p">(</span><span class="n">trees</span><span class="p">,</span> <span class="n">depth</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">features</span><span class="p">,</span> <span class="n">bits</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">leaf_bits</span><span class="p">)</span> <span class="k">for</span> <span class="n">trees</span> <span class="ow">in</span> <span class="n">args</span><span class="o">.</span><span class="n">trees</span> <span class="k">for</span> <span class="n">depth</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">host</span><span class="p">)</span> <span class="k">for</span> <span class="n">bits</span> <span class="ow">in</span> <span class="n">args</span><span class="o">.</span><span class="n">feature_bits</span>
     <span class="p">]</span>
-    <span class="n">part</span> <span class="o">=</span> <span class="n">Part</span><span class="p">(</span><span class="n">lut</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">part_lut</span><span class="p">)</span>
-    <span class="n">card</span> <span class="o">=</span> <span class="n">Card</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">clock_mhz</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">streamed_gb_s</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">resident_gb_s</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">fixed_ms</span> <span class="o">/</span> <span class="mf">1e3</span><span class="p">)</span>
+    <span class="n">part</span><span class="p">,</span> <span class="n">card</span> <span class="o">=</span> <span class="n">card_facts</span><span class="p">(</span><span class="n">platform</span><span class="p">)</span>
     <span class="n">lines</span> <span class="o">=</span> <span class="n">screen</span><span class="p">(</span><span class="n">host</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">rows</span><span class="p">,</span> <span class="n">budgets</span><span class="p">,</span> <span class="n">ensembles</span><span class="p">,</span> <span class="n">part</span><span class="p">,</span> <span class="n">card</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">platform</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">part</span><span class="o">.</span><span class="n">lut</span><span class="si">:</span><span class="s2">,d</span><span class="si">}</span><span class="s2"> LUT, </span><span class="si">{</span><span class="n">part</span><span class="o">.</span><span class="n">lutram</span><span class="si">:</span><span class="s2">,d</span><span class="si">}</span><span class="s2"> LUTRAM, </span><span class="si">{</span><span class="n">card</span><span class="o">.</span><span class="n">clock_mhz</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> MHz, </span><span class="si">{</span><span class="n">card</span><span class="o">.</span><span class="n">streamed_gb_s</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> GB/s streamed, "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">card</span><span class="o">.</span><span class="n">resident_gb_s</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> GB/s resident, </span><span class="si">{</span><span class="n">card</span><span class="o">.</span><span class="n">fixed_s</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1e3</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> ms per job"</span>
+    <span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="s2">"calibration: published LUT against conifer's slope at the point's mean width"</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">(</span><span class="n">CONIFER</span><span class="p">,</span> <span class="o">*</span><span class="n">TREELUT</span><span class="p">):</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">p</span><span class="o">.</span><span class="n">source</span><span class="si">:</span><span class="s2">42s</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">p</span><span class="o">.</span><span class="n">lut</span><span class="si">:</span><span class="s2">&gt;7,d</span><span class="si">}</span><span class="s2"> LUT, conifer </span><span class="si">{</span><span class="n">conifer_lut</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">trees</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="o">.</span><span class="n">depth</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">feature_bits</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">p</span><span class="o">.</span><span class="n">leaf_bits</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="si">:</span><span class="s2">&gt;9,.0f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
