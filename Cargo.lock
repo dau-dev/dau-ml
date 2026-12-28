@@ -396,11 +396,11 @@ dependencies = [
 
 [[package]]
 name = "dau_ml"
-version = "0.0.0"
+version = "0.0.1"
 
 [[package]]
 name = "dau_ml_py"
-version = "0.0.0"
+version = "0.0.1"
 dependencies = [
  "dau_ml",
  "polars",
