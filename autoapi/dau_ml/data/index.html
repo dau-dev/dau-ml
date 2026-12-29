@@ -78,6 +78,11 @@
       
 <ul class="fd-tree">
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../../docs/src/tutorial/flag-failing-machines.html">
+      <span class="fd-link-text">Tutorial: flag failing machines</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../../docs/src/tutorial/follow-a-core-end-to-end.html">
       <span class="fd-link-text">Tutorial: follow a core end to end</span>
     </a>
@@ -213,6 +218,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../machine_failures/index.html">
+      <span class="fd-link-text">dau_ml.machine_failures</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../native/index.html">
       <span class="fd-link-text">dau_ml.native</span>
     </a>
@@ -293,6 +303,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_data/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_data</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../tests/test_dot_product/index.html">
       <span class="fd-link-text">dau_ml.tests.test_dot_product</span>
     </a>
@@ -340,6 +355,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../tests/test_linear_model/index.html">
       <span class="fd-link-text">dau_ml.tests.test_linear_model</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_machine_failures/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_machine_failures</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -448,10 +468,16 @@
     <a href="#dau_ml.data.HIGGS_URL">HIGGS_URL</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.data.DRIVE_STATS_URL">DRIVE_STATS_URL</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.data.load_higgs">load_higgs()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.data.load_higgs_events">load_higgs_events()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.data.load_drive_readings">load_drive_readings()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.data.split">split()</a>
@@ -491,6 +517,9 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.data.HIGGS_URL" title="dau_ml.data.HIGGS_URL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">HIGGS_URL</span></code></a></p></td>
 <td><p>11,000,000 simulated events, the label then 28 float features.</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.data.DRIVE_STATS_URL" title="dau_ml.data.DRIVE_STATS_URL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DRIVE_STATS_URL</span></code></a></p></td>
+<td><p>a daily reading of each hard drive in its data center. Free to</p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -504,10 +533,13 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.data.load_higgs_events" title="dau_ml.data.load_higgs_events"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_higgs_events</span></code></a>([data_home]) → tuple[numpy.ndarray, numpy.ndarray]</p></td>
 <td><p>All 11,000,000 events of UCI HIGGS as <code class="docutils literal notranslate"><span class="pre">(X,</span> <span class="pre">y)</span></code> in file order (the last 500,000 are the</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.data.split" title="dau_ml.data.split"><code class="xref py py-obj docutils literal notranslate"><span class="pre">split</span></code></a>(n, seed[, fractions]) → tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.data.load_drive_readings" title="dau_ml.data.load_drive_readings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_drive_readings</span></code></a>([data_home]) → polars.DataFrame</p></td>
+<td><p>The daily readings of Backblaze's hard drives from April to December 2013, sorted by drive</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.data.split" title="dau_ml.data.split"><code class="xref py py-obj docutils literal notranslate"><span class="pre">split</span></code></a>(n, seed[, fractions]) → tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]</p></td>
 <td><p>Shuffled row indices for train, calibration and test.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.data.train" title="dau_ml.data.train"><code class="xref py py-obj docutils literal notranslate"><span class="pre">train</span></code></a>(X, y, trees, depth[, seed, nthread]) → xgboost.Booster</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.data.train" title="dau_ml.data.train"><code class="xref py py-obj docutils literal notranslate"><span class="pre">train</span></code></a>(X, y, trees, depth[, seed, nthread]) → xgboost.Booster</p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -537,6 +569,19 @@
 </dl>
 </dd></dl>
 
+<dl class="py data">
+<dt class="sig sig-object py" id="dau_ml.data.DRIVE_STATS_URL">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.data.</span></span><span class="sig-name descname"><span class="pre">DRIVE_STATS_URL</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'https://f001.backblazeb2.com/file/Backblaze-Hard-Drive-Data/data_2013.zip'</span></em><a class="headerlink" href="#dau_ml.data.DRIVE_STATS_URL" title="Link to this definition">¶</a></dt>
+<dd><p>a daily reading of each hard drive in its data center. Free to
+use with Backblaze cited as the source; the data itself may not be sold
+(<a class="reference external" href="https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data">https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data</a>).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Backblaze’s Drive Stats for 2013</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="dau_ml.data.load_higgs">
 <span class="sig-prename descclassname"><span class="pre">dau_ml.data.</span></span><span class="sig-name descname"><span class="pre">load_higgs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_home</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_ml/data.html#load_higgs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.data.load_higgs" title="Link to this definition">¶</a></dt>
@@ -550,6 +595,18 @@
 dataset’s test set). The first call downloads the archive (2.8 GB) into <code class="docutils literal notranslate"><span class="pre">data_home</span></code>
 (<code class="docutils literal notranslate"><span class="pre">~/dau_ml_data</span></code> by default), or reads <code class="docutils literal notranslate"><span class="pre">HIGGS.csv.gz</span></code> placed there by hand, and keeps the
 events as <code class="docutils literal notranslate"><span class="pre">HIGGS.parquet</span></code> for the next.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_ml.data.load_drive_readings">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.data.</span></span><span class="sig-name descname"><span class="pre">load_drive_readings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_home</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">polars.DataFrame</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/data.html#load_drive_readings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.data.load_drive_readings" title="Link to this definition">¶</a></dt>
+<dd><p>The daily readings of Backblaze’s hard drives from April to December 2013, sorted by drive
+and day: <code class="docutils literal notranslate"><span class="pre">machine</span></code> (the serial number), <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">failed</span></code> (true on the drive’s last day
+before it failed) and four SMART counters, <code class="docutils literal notranslate"><span class="pre">reallocated</span></code> sectors (5), <code class="docutils literal notranslate"><span class="pre">power_on_hours</span></code> (9),
+<code class="docutils literal notranslate"><span class="pre">temperature</span></code> in degrees Celsius (194) and sectors <code class="docutils literal notranslate"><span class="pre">pending</span></code> reallocation (197). The first
+call downloads the archive (81 MB) into <code class="docutils literal notranslate"><span class="pre">data_home</span></code> (<code class="docutils literal notranslate"><span class="pre">~/dau_ml_data</span></code> by default), or reads
+<code class="docutils literal notranslate"><span class="pre">data_2013.zip</span></code> placed there by hand, and keeps the readings as <code class="docutils literal notranslate"><span class="pre">drives_2013.parquet</span></code> for
+the next.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -615,10 +672,16 @@ events as <code class="docutils literal notranslate"><span class="pre">HIGGS.par
     <a href="#dau_ml.data.HIGGS_URL">HIGGS_URL</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.data.DRIVE_STATS_URL">DRIVE_STATS_URL</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.data.load_higgs">load_higgs()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.data.load_higgs_events">load_higgs_events()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.data.load_drive_readings">load_drive_readings()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_ml.data.split">split()</a>

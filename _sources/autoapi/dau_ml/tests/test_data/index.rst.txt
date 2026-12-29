@@ -1,0 +1,19 @@
+dau_ml.tests.test_data
+======================
+
+.. py:module:: dau_ml.tests.test_data
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_data.test_drive_readings_are_read_from_an_archive_placed_by_hand
+
+
+Module Contents
+---------------
+
+.. py:function:: test_drive_readings_are_read_from_an_archive_placed_by_hand(tmp_path)
+

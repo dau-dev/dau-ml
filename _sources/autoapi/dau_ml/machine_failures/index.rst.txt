@@ -1,0 +1,131 @@
+dau_ml.machine_failures
+=======================
+
+.. py:module:: dau_ml.machine_failures
+
+.. autoapi-nested-parse::
+
+   Flag failing machines from their sensor readings: rolling features of each machine's readings,
+   computed with polars expressions, feed a small gradient-boosted classifier, and a filter keeps the
+   readings it scores above a threshold.
+
+   Readings are a frame with a ``machine`` column, a ``time`` column (a date or a datetime), one
+   column per sensor and, for training, a boolean ``failed`` that is true on the reading a machine
+   failed at. :func:`machine_features` adds the features, at most four signed 32-bit integers, which
+   is what a :class:`~dau_ml.scorer.RowScorer` scores. :func:`flagged` keeps the readings above the
+   threshold and :func:`flagged_machines` lists them per machine.
+
+   Everything here runs on the host. The scoring filter over the four feature columns is the one a
+   row-tree-ensemble core answers. The count per machine needs the group table, which reads whole
+   beats of rows and cannot follow that core, so on a card that query would give one total
+   (``flagged(...).select(pl.len())``) and no count per machine.
+
+   python -m dau_ml.machine_failures
+
+   runs it on the hard drives of Backblaze's Drive Stats for 2013
+   (:func:`dau_ml.data.load_drive_readings`): it trains on 60% of the drives, picks the threshold on
+   20%, compares the model with simpler rules on the other 20%, and lists the drives of those it
+   flags in their last week of readings.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_ml.machine_failures.DRIVE_SENSORS
+   dau_ml.machine_failures.DRIVE_FEATURES
+   dau_ml.machine_failures.HORIZON
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.machine_failures.machine_features
+   dau_ml.machine_failures.label_failures
+   dau_ml.machine_failures.split_machines
+   dau_ml.machine_failures.train_failures
+   dau_ml.machine_failures.flagged
+   dau_ml.machine_failures.flagged_machines
+   dau_ml.machine_failures.best_threshold
+   dau_ml.machine_failures.compare
+   dau_ml.machine_failures.main
+
+
+Module Contents
+---------------
+
+.. py:data:: DRIVE_SENSORS
+   :value: ['reallocated', 'power_on_hours', 'temperature', 'pending']
+
+
+   The sensors of :func:`~dau_ml.data.load_drive_readings`.
+
+.. py:data:: DRIVE_FEATURES
+
+   the most sectors pending reallocation, the
+   sectors reallocated since the first of the eight, the sectors reallocated so far and its age.
+
+   :type: A hard drive's features over its last eight readings
+
+.. py:data:: HORIZON
+
+.. py:function:: machine_features(readings: polars.LazyFrame, features: collections.abc.Mapping[str, polars.Expr]) -> polars.LazyFrame
+
+   ``readings`` sorted by machine and time with each of ``features`` evaluated over its
+   machine's readings, as ``Int32``. A value outside 32 bits raises when the frame is collected.
+   Windows count readings, and a feature is null until its window is full.
+
+
+.. py:function:: label_failures(readings: polars.LazyFrame, horizon: datetime.timedelta) -> polars.LazyFrame
+
+   ``readings`` with ``failing``: whether the machine fails within ``horizon`` of the reading.
+   It is null after a failure, and where the machine's readings stop within ``horizon`` without
+   one, since the outcome is unknown.
+
+
+.. py:function:: split_machines(rows: polars.DataFrame, seed: int) -> tuple[polars.DataFrame, polars.DataFrame, polars.DataFrame]
+
+   The rows of 60%, 20% and 20% of the machines, to train on, to pick a threshold on and to
+   test on. A machine's readings are never divided between them.
+
+
+.. py:function:: train_failures(rows: polars.DataFrame, columns: collections.abc.Sequence[str], nthread: int = 1) -> xgboost.Booster
+
+   A booster for ``failing`` over the integer ``columns``, on the rows where all are known. Few
+   machines fail, so the trees are shallow, learn slowly and need many rows behind a leaf.
+
+
+.. py:function:: flagged(scorer: dau_ml.scorer.RowScorer, rows: polars.LazyFrame, columns: collections.abc.Sequence[str], p: float) -> polars.LazyFrame
+
+   The readings the model gives a probability of failing above ``p``. A reading with a null
+   feature has no probability and is not kept.
+
+
+.. py:function:: flagged_machines(scorer: dau_ml.scorer.RowScorer, rows: polars.LazyFrame, columns: collections.abc.Sequence[str], p: float) -> polars.LazyFrame
+
+   Each machine with flagged readings: how many, the first and last of them and the highest
+   probability, the most likely to fail first.
+
+
+.. py:function:: best_threshold(score: numpy.ndarray, failing: numpy.ndarray) -> float
+
+   The ``t`` for which ``score > t`` has the highest F1 against ``failing``.
+
+
+.. py:function:: compare(scorer: dau_ml.scorer.RowScorer, tune: polars.DataFrame, test: polars.DataFrame, columns: collections.abc.Sequence[str], sensors: collections.abc.Sequence[str]) -> polars.DataFrame
+
+   The model against simpler rules on the machines of ``test``: calling every reading normal, a
+   threshold on the best single one of ``sensors`` and one on the best single one of ``columns``.
+   The best sensor, the best feature and every threshold are picked on ``tune``.
+
+   ``average_precision``, ``precision`` and ``recall`` count readings. ``failing_flagged`` counts
+   the failing machines flagged within the horizon before they fail, and ``healthy_flagged`` the
+   machines that do not fail and are flagged at least once.
+
+
+.. py:function:: main(argv: list[str] | None = None) -> None
+

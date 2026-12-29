@@ -11,6 +11,7 @@ Attributes
 
    dau_ml.data.HIGGS_OPENML_ID
    dau_ml.data.HIGGS_URL
+   dau_ml.data.DRIVE_STATS_URL
 
 
 Functions
@@ -20,6 +21,7 @@ Functions
 
    dau_ml.data.load_higgs
    dau_ml.data.load_higgs_events
+   dau_ml.data.load_drive_readings
    dau_ml.data.split
    dau_ml.data.train
 
@@ -43,6 +45,16 @@ Module Contents
 
    :type: The full UCI HIGGS dataset
 
+.. py:data:: DRIVE_STATS_URL
+   :value: 'https://f001.backblazeb2.com/file/Backblaze-Hard-Drive-Data/data_2013.zip'
+
+
+   a daily reading of each hard drive in its data center. Free to
+   use with Backblaze cited as the source; the data itself may not be sold
+   (https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data).
+
+   :type: Backblaze's Drive Stats for 2013
+
 .. py:function:: load_higgs(data_home: str | None = None) -> tuple[numpy.ndarray, numpy.ndarray]
 
    Download (once, into ``data_home``) and return ``(X, y)``, dropping rows with missing values.
@@ -54,6 +66,17 @@ Module Contents
    dataset's test set). The first call downloads the archive (2.8 GB) into ``data_home``
    (``~/dau_ml_data`` by default), or reads ``HIGGS.csv.gz`` placed there by hand, and keeps the
    events as ``HIGGS.parquet`` for the next.
+
+
+.. py:function:: load_drive_readings(data_home: str | None = None) -> polars.DataFrame
+
+   The daily readings of Backblaze's hard drives from April to December 2013, sorted by drive
+   and day: ``machine`` (the serial number), ``time``, ``failed`` (true on the drive's last day
+   before it failed) and four SMART counters, ``reallocated`` sectors (5), ``power_on_hours`` (9),
+   ``temperature`` in degrees Celsius (194) and sectors ``pending`` reallocation (197). The first
+   call downloads the archive (81 MB) into ``data_home`` (``~/dau_ml_data`` by default), or reads
+   ``data_2013.zip`` placed there by hand, and keeps the readings as ``drives_2013.parquet`` for
+   the next.
 
 
 .. py:function:: split(n: int, seed: int, fractions: tuple[float, float] = (0.6, 0.2)) -> tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]

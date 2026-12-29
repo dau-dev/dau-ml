@@ -1,0 +1,86 @@
+dau_ml.tests.test_machine_failures
+==================================
+
+.. py:module:: dau_ml.tests.test_machine_failures
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_machine_failures.COLUMNS
+   dau_ml.tests.test_machine_failures.HORIZON
+   dau_ml.tests.test_machine_failures.START
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.tests.test_machine_failures._readings
+   dau_ml.tests.test_machine_failures.readings
+   dau_ml.tests.test_machine_failures.trained
+   dau_ml.tests.test_machine_failures._expected_features
+   dau_ml.tests.test_machine_failures._features
+   dau_ml.tests.test_machine_failures.test_features_of_shuffled_readings_with_gaps_equal_a_loop_over_each_machine
+   dau_ml.tests.test_machine_failures.test_features_are_int32_and_a_reading_outside_it_is_refused
+   dau_ml.tests.test_machine_failures.test_features_do_not_read_later_readings_or_other_machines
+   dau_ml.tests.test_machine_failures.test_a_machine_with_fewer_readings_than_the_window_is_never_flagged
+   dau_ml.tests.test_machine_failures.test_a_reading_is_failing_within_the_horizon_and_unknown_where_the_readings_stop_first
+   dau_ml.tests.test_machine_failures.test_the_split_shares_no_machine_and_keeps_every_reading
+   dau_ml.tests.test_machine_failures.test_flagged_readings_are_the_ones_xgboost_scores_above_the_threshold
+   dau_ml.tests.test_machine_failures.test_the_best_threshold_has_the_highest_f1_of_every_cut
+   dau_ml.tests.test_machine_failures.test_the_comparison_measures_each_rule_on_the_test_machines
+   dau_ml.tests.test_machine_failures.test_the_command_prints_the_comparison_and_the_flagged_drives
+
+
+Module Contents
+---------------
+
+.. py:data:: COLUMNS
+   :value: ['pending_max', 'reallocated_growth', 'reallocated_now', 'hours']
+
+
+.. py:data:: HORIZON
+
+.. py:data:: START
+
+.. py:function:: _readings(machines: int, seed: int) -> polars.DataFrame
+
+   Drive-shaped readings: 40 days per machine, a third of which fail with
+   their sector counts climbing over the last ten days.
+
+
+.. py:function:: readings()
+
+.. py:function:: trained(readings)
+
+.. py:function:: _expected_features(readings: polars.DataFrame) -> dict
+
+   The drive features one machine and one reading at a time, from lists.
+
+
+.. py:function:: _features(readings: polars.DataFrame) -> dict
+
+.. py:function:: test_features_of_shuffled_readings_with_gaps_equal_a_loop_over_each_machine(readings)
+
+.. py:function:: test_features_are_int32_and_a_reading_outside_it_is_refused(readings)
+
+.. py:function:: test_features_do_not_read_later_readings_or_other_machines(readings)
+
+.. py:function:: test_a_machine_with_fewer_readings_than_the_window_is_never_flagged(trained)
+
+.. py:function:: test_a_reading_is_failing_within_the_horizon_and_unknown_where_the_readings_stop_first()
+
+.. py:function:: test_the_split_shares_no_machine_and_keeps_every_reading(trained, readings)
+
+.. py:function:: test_flagged_readings_are_the_ones_xgboost_scores_above_the_threshold(trained)
+
+.. py:function:: test_the_best_threshold_has_the_highest_f1_of_every_cut()
+
+.. py:function:: test_the_comparison_measures_each_rule_on_the_test_machines(trained)
+
+.. py:function:: test_the_command_prints_the_comparison_and_the_flagged_drives(readings, monkeypatch, capsys)
+

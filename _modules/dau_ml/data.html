@@ -482,6 +482,11 @@ window.runMermaid = runMermaid;</script>
       
 <ul class="fd-tree">
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../docs/src/tutorial/flag-failing-machines.html">
+      <span class="fd-link-text">Tutorial: flag failing machines</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../docs/src/tutorial/follow-a-core-end-to-end.html">
       <span class="fd-link-text">Tutorial: follow a core end to end</span>
     </a>
@@ -617,6 +622,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_ml/machine_failures/index.html">
+      <span class="fd-link-text">dau_ml.machine_failures</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_ml/native/index.html">
       <span class="fd-link-text">dau_ml.native</span>
     </a>
@@ -697,6 +707,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_ml/tests/test_data/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_data</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_ml/tests/test_dot_product/index.html">
       <span class="fd-link-text">dau_ml.tests.test_dot_product</span>
     </a>
@@ -744,6 +759,11 @@ window.runMermaid = runMermaid;</script>
   <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_ml/tests/test_linear_model/index.html">
       <span class="fd-link-text">dau_ml.tests.test_linear_model</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_ml/tests/test_machine_failures/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_machine_failures</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -847,17 +867,25 @@ window.runMermaid = runMermaid;</script>
   <h1>Source code for dau_ml.data</h1><div class="highlight"><pre>
 <span></span><span class="kn">import</span><span class="w"> </span><span class="nn">zipfile</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">urllib.request</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlretrieve</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">xgboost</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xgb</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"HIGGS_OPENML_ID"</span><span class="p">,</span> <span class="s2">"HIGGS_URL"</span><span class="p">,</span> <span class="s2">"load_higgs"</span><span class="p">,</span> <span class="s2">"load_higgs_events"</span><span class="p">,</span> <span class="s2">"split"</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"DRIVE_STATS_URL"</span><span class="p">,</span> <span class="s2">"HIGGS_OPENML_ID"</span><span class="p">,</span> <span class="s2">"HIGGS_URL"</span><span class="p">,</span> <span class="s2">"load_drive_readings"</span><span class="p">,</span> <span class="s2">"load_higgs"</span><span class="p">,</span> <span class="s2">"load_higgs_events"</span><span class="p">,</span> <span class="s2">"split"</span><span class="p">,</span> <span class="s2">"train"</span><span class="p">)</span>
 
 <span class="n">HIGGS_OPENML_ID</span> <span class="o">=</span> <span class="mi">23512</span>
 <span class="sd">"""OpenML's 98,050-row subset of the UCI HIGGS dataset: 28 float features, binary label."""</span>
 <span class="n">HIGGS_URL</span> <span class="o">=</span> <span class="s2">"https://archive.ics.uci.edu/static/public/280/higgs.zip"</span>
 <span class="sd">"""The full UCI HIGGS dataset: 11,000,000 simulated events, the label then 28 float features."""</span>
+<span class="n">DRIVE_STATS_URL</span> <span class="o">=</span> <span class="s2">"https://f001.backblazeb2.com/file/Backblaze-Hard-Drive-Data/data_2013.zip"</span>
+<span class="sd">"""Backblaze's Drive Stats for 2013: a daily reading of each hard drive in its data center. Free to</span>
+<span class="sd">use with Backblaze cited as the source; the data itself may not be sold</span>
+<span class="sd">(https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data)."""</span>
 
 
 <div class="viewcode-block" id="load_higgs">
@@ -899,6 +927,40 @@ window.runMermaid = runMermaid;</script>
         <span class="n">pl</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">csv</span><span class="p">,</span> <span class="n">has_header</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">schema</span><span class="o">=</span><span class="n">schema</span><span class="p">)</span><span class="o">.</span><span class="n">write_parquet</span><span class="p">(</span><span class="n">cached</span><span class="p">)</span>
     <span class="n">events</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">cached</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">ascontiguousarray</span><span class="p">(</span><span class="n">events</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">:]),</span> <span class="n">events</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="load_drive_readings">
+<a class="viewcode-back" href="../../autoapi/dau_ml/data/index.html#dau_ml.data.load_drive_readings">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_drive_readings</span><span class="p">(</span><span class="n">data_home</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"pl.DataFrame"</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The daily readings of Backblaze's hard drives from April to December 2013, sorted by drive</span>
+<span class="sd">    and day: ``machine`` (the serial number), ``time``, ``failed`` (true on the drive's last day</span>
+<span class="sd">    before it failed) and four SMART counters, ``reallocated`` sectors (5), ``power_on_hours`` (9),</span>
+<span class="sd">    ``temperature`` in degrees Celsius (194) and sectors ``pending`` reallocation (197). The first</span>
+<span class="sd">    call downloads the archive (81 MB) into ``data_home`` (``~/dau_ml_data`` by default), or reads</span>
+<span class="sd">    ``data_2013.zip`` placed there by hand, and keeps the readings as ``drives_2013.parquet`` for</span>
+<span class="sd">    the next."""</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
+
+    <span class="n">home</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">data_home</span> <span class="ow">or</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"dau_ml_data"</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span>
+    <span class="n">cached</span> <span class="o">=</span> <span class="n">home</span> <span class="o">/</span> <span class="s2">"drives_2013.parquet"</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">cached</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="n">home</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">archive</span> <span class="o">=</span> <span class="n">home</span> <span class="o">/</span> <span class="s2">"data_2013.zip"</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">archive</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+            <span class="n">urlretrieve</span><span class="p">(</span><span class="n">DRIVE_STATS_URL</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
+        <span class="n">smart</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"reallocated"</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span> <span class="s2">"power_on_hours"</span><span class="p">:</span> <span class="mi">9</span><span class="p">,</span> <span class="s2">"temperature"</span><span class="p">:</span> <span class="mi">194</span><span class="p">,</span> <span class="s2">"pending"</span><span class="p">:</span> <span class="mi">197</span><span class="p">}</span>
+        <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"serial_number"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"machine"</span><span class="p">),</span>
+            <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"date"</span><span class="p">)</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">to_date</span><span class="p">()</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"time"</span><span class="p">),</span>
+            <span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"failure"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"1"</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"failed"</span><span class="p">),</span>
+            <span class="o">*</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="sa">f</span><span class="s2">"smart_</span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2">_raw"</span><span class="p">)</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">Int64</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">number</span> <span class="ow">in</span> <span class="n">smart</span><span class="o">.</span><span class="n">items</span><span class="p">()),</span>
+        <span class="p">]</span>
+        <span class="k">with</span> <span class="n">zipfile</span><span class="o">.</span><span class="n">ZipFile</span><span class="p">(</span><span class="n">archive</span><span class="p">)</span> <span class="k">as</span> <span class="n">opened</span><span class="p">:</span>
+            <span class="n">days</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">opened</span><span class="o">.</span><span class="n">namelist</span><span class="p">()</span> <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"2013/"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".csv"</span><span class="p">)]</span>
+            <span class="n">readings</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">pl</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">opened</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">day</span><span class="p">),</span> <span class="n">infer_schema</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">columns</span><span class="p">)</span> <span class="k">for</span> <span class="n">day</span> <span class="ow">in</span> <span class="n">days</span><span class="p">])</span>
+        <span class="n">readings</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="s2">"machine"</span><span class="p">,</span> <span class="s2">"time"</span><span class="p">)</span><span class="o">.</span><span class="n">write_parquet</span><span class="p">(</span><span class="n">cached</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">cached</span><span class="p">)</span></div>
 
 
 

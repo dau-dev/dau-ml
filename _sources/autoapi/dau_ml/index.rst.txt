@@ -24,6 +24,7 @@ Submodules
    /autoapi/dau_ml/higgs_selection/index
    /autoapi/dau_ml/linear/index
    /autoapi/dau_ml/linear_model/index
+   /autoapi/dau_ml/machine_failures/index
    /autoapi/dau_ml/native/index
    /autoapi/dau_ml/row_tree_ensemble/index
    /autoapi/dau_ml/scorer/index

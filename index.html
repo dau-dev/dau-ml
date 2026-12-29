@@ -27,7 +27,7 @@
     <script src="_static/js/custom.js?v=956e5d78"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Tutorial: follow a core end to end" href="docs/src/tutorial/follow-a-core-end-to-end.html" />
+    <link rel="next" title="Tutorial: flag failing machines" href="docs/src/tutorial/flag-failing-machines.html" />
     <script>
       (function () {
         var root = document.documentElement;
@@ -76,6 +76,11 @@
     <div class="fd-sidebar-group">
       
 <ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="docs/src/tutorial/flag-failing-machines.html">
+      <span class="fd-link-text">Tutorial: flag failing machines</span>
+    </a>
+  </li>
   <li class="fd-tree-item">
     <a class="fd-link" href="docs/src/tutorial/follow-a-core-end-to-end.html">
       <span class="fd-link-text">Tutorial: follow a core end to end</span>
@@ -212,6 +217,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_ml/machine_failures/index.html">
+      <span class="fd-link-text">dau_ml.machine_failures</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/dau_ml/native/index.html">
       <span class="fd-link-text">dau_ml.native</span>
     </a>
@@ -292,6 +302,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_ml/tests/test_data/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_data</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/dau_ml/tests/test_dot_product/index.html">
       <span class="fd-link-text">dau_ml.tests.test_dot_product</span>
     </a>
@@ -339,6 +354,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/dau_ml/tests/test_linear_model/index.html">
       <span class="fd-link-text">dau_ml.tests.test_linear_model</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_ml/tests/test_machine_failures/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_machine_failures</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -473,6 +493,7 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_ml.bench</span></code> downloads OpenML’s Higgs subset (dataset 23512), reports the golden’s agreement and calibration, and measures rows per second per scorer and thread count.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">dau_ml.higgs_selection</span></code> is a query over all of UCI HIGGS (<code class="docutils literal notranslate"><span class="pre">dau_ml.data.load_higgs_events</span></code>, 11 million events): a booster trained on the first million scores the other ten million in a polars <code class="docutils literal notranslate"><span class="pre">filter</span></code>, and the selected events’ m_bb histogram with their signal count is the answer. <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_ml.higgs_selection</span> <span class="pre">--trees</span> <span class="pre">512</span></code> times the host’s forms of it (the query as written on polars’ in-memory and streaming engines, the exact integer scorer of dau-polars, XGBoost, TL2cgen, and ONNX Runtime with <code class="docutils literal notranslate"><span class="pre">--onnx</span></code>) on all threads.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">dau_ml.higgs_row_selection</span></code> is the same selection in a quad row: a 32-tree booster over the m_bb bin, m_wbb and m_wwbb counts the events in the m_bb window from 0.70 to 1.00 scored above a cut, and <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_ml.higgs_row_selection</span></code> times the host’s forms of it.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dau_ml.machine_failures</span></code> flags failing machines from their sensor readings on the host: polars expressions compute up to four rolling features per machine, a <code class="docutils literal notranslate"><span class="pre">RowScorer</span></code> scores them, and the flagged readings are listed per machine. <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_ml.machine_failures</span></code> runs it on the 2013 hard drive readings of <a class="reference external" href="https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data">Backblaze’s Drive Stats</a> and compares the model with single-sensor thresholds on drives it was not trained on. A model trained on one year can lose to a single-sensor threshold later, so retrain it and repeat the comparison.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">dau_ml.envelope</span></code> estimates LUTs for a baked and a memory-backed one-row-per-cycle engine from conifer’s fit and TreeLUT’s published points, the card’s rows per second from clock, link and fixed cost, and whether any ensemble fits the card and beats the host’s best form. The part and the card are a platform option’s (<code class="docutils literal notranslate"><span class="pre">dau_ml.envelope.card_facts</span></code>), so no board is written into the model: <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_ml.envelope</span> <span class="pre">timing.json</span> <span class="pre">--platform</span> <span class="pre">platforms/example/probe</span></code> runs the screen on the output of <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_ml.bench</span> <span class="pre">--json</span> <span class="pre">timing.json</span></code> (it needs <code class="docutils literal notranslate"><span class="pre">dau-build</span></code>, which resolves the option; <code class="docutils literal notranslate"><span class="pre">--config-dir</span></code> adds options of your own, and <code class="docutils literal notranslate"><span class="pre">--budget</span> <span class="pre">NAME</span> <span class="pre">LUT</span></code> the LUT a design already uses).</p></li>
 </ul>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -509,7 +530,9 @@
 <p>The full documentation is at
 <a class="reference external" href="https://dau-dev.github.io/dau-ml/">dau-dev.github.io/dau-ml</a>.</p>
 <ul class="simple">
-<li><p><strong>Tutorial</strong>: <a class="reference internal" href="docs/src/tutorial/follow-a-core-end-to-end.html"><span class="std std-doc">Follow a core end to end</span></a>
+<li><p><strong>Tutorials</strong>: <a class="reference internal" href="docs/src/tutorial/flag-failing-machines.html"><span class="std std-doc">Flag failing machines</span></a>
+trains a model on hard drive readings and lists the drives about to fail ·
+<a class="reference internal" href="docs/src/tutorial/follow-a-core-end-to-end.html"><span class="std std-doc">Follow a core end to end</span></a>
 takes <code class="docutils literal notranslate"><span class="pre">linear-score</span></code> from its registry entry through its golden and polars
 shape to its simulation.</p></li>
 <li><p><strong>How-to guides</strong>: <a class="reference internal" href="docs/src/how-to/add-a-core.html"><span class="std std-doc">Add a core</span></a>, checked in
@@ -545,10 +568,10 @@ pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </s
 
       </div>
 <nav class="fd-pagination" aria-label="Pagination"><span></span>
-  <a class="fd-pagination-card fd-pagination-next" href="docs/src/tutorial/follow-a-core-end-to-end.html" title="Next: Tutorial: follow a core end to end">
+  <a class="fd-pagination-card fd-pagination-next" href="docs/src/tutorial/flag-failing-machines.html" title="Next: Tutorial: flag failing machines">
     <span class="fd-pagination-text">
       <span class="fd-pagination-label">Next</span>
-      <span class="fd-pagination-title">Tutorial: follow a core end to end</span>
+      <span class="fd-pagination-title">Tutorial: flag failing machines</span>
     </span>
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m9 18 6-6-6-6"/></svg>
   </a>

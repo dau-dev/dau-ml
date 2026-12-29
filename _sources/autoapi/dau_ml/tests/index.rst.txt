@@ -21,6 +21,7 @@ Submodules
    /autoapi/dau_ml/tests/test_bench/index
    /autoapi/dau_ml/tests/test_benches/index
    /autoapi/dau_ml/tests/test_calibration/index
+   /autoapi/dau_ml/tests/test_data/index
    /autoapi/dau_ml/tests/test_dot_product/index
    /autoapi/dau_ml/tests/test_encoding/index
    /autoapi/dau_ml/tests/test_envelope/index
@@ -31,6 +32,7 @@ Submodules
    /autoapi/dau_ml/tests/test_lightgbm_and_sklearn_scorers/index
    /autoapi/dau_ml/tests/test_linear/index
    /autoapi/dau_ml/tests/test_linear_model/index
+   /autoapi/dau_ml/tests/test_machine_failures/index
    /autoapi/dau_ml/tests/test_registry/index
    /autoapi/dau_ml/tests/test_row_scorer/index
    /autoapi/dau_ml/tests/test_row_tree_ensemble/index
