@@ -247,6 +247,7 @@ section-order = [
 title = "dau ml"
 root = "README.md"
 pages = [
+    "docs/src/tutorial/flag-failing-machines.md",
     "docs/src/tutorial/follow-a-core-end-to-end.md",
     "docs/src/how-to/add-a-core.md",
     "docs/src/how-to/test-a-core.md",
