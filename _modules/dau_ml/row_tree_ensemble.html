@@ -892,7 +892,8 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClassVar</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">dau_core.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">CheckedModel</span>
 
@@ -953,6 +954,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    0 to 3) and ``threshold`` for each internal node and ``leaf`` for each</span>
 <span class="sd">    leaf."""</span>
 
+    <span class="n">score_tile</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"row-score"</span>
     <span class="n">shape</span><span class="p">:</span> <span class="n">RowTreeEnsembleShape</span>
     <span class="n">feature</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span>
     <span class="n">threshold</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span>
@@ -986,6 +988,38 @@ window.runMermaid = runMermaid;</script>
             <span class="n">threshold</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="n">INT32_MIN</span><span class="p">,</span> <span class="n">INT32_MAX</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">shape</span><span class="o">.</span><span class="n">nodes</span><span class="p">))</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">shape</span><span class="o">.</span><span class="n">trees</span><span class="p">)),</span>
             <span class="n">leaf</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">randrange</span><span class="p">(</span><span class="o">-</span><span class="n">top</span><span class="p">,</span> <span class="n">top</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">shape</span><span class="o">.</span><span class="n">leaves</span><span class="p">))</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">shape</span><span class="o">.</span><span class="n">trees</span><span class="p">)),</span>
         <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="RowTreeEnsembleModel.lower_score">
+<a class="viewcode-back" href="../../autoapi/dau_ml/row_tree_ensemble/index.html#dau_ml.row_tree_ensemble.RowTreeEnsembleModel.lower_score">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">lower_score</span><span class="p">[</span><span class="n">Field</span><span class="p">:</span> <span class="nb">int</span><span class="p">](</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">columns</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">integer_fields</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Field</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">free</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Field</span><span class="p">],</span> <span class="n">reusable</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Field</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">Field</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Bind model inputs to unscaled fields and choose a margin destination.</span>
+
+<span class="sd">        The core reads all inputs before writing the margin. If the row is</span>
+<span class="sd">        full, it may overwrite an input after its last use.</span>
+<span class="sd">        """</span>
+        <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">tree</span><span class="p">)</span> <span class="k">for</span> <span class="n">tree</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">leaf</span><span class="p">),</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">tree</span><span class="p">)</span> <span class="k">for</span> <span class="n">tree</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">leaf</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">low</span> <span class="o">&lt;</span> <span class="n">INT32_MIN</span> <span class="ow">or</span> <span class="n">high</span> <span class="o">&gt;</span> <span class="n">INT32_MAX</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">OverflowError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the model's margin spans [</span><span class="si">{</span><span class="n">low</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">high</span><span class="si">}</span><span class="s2">], outside the int32 field it is written to"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">column</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">integer_fields</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the core compares </span><span class="si">{</span><span class="n">column</span><span class="si">}</span><span class="s2">'s values, and the scan does not stage it as its own integers in a field"</span><span class="p">)</span>
+        <span class="n">fields</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">integer_fields</span><span class="p">[</span><span class="n">column</span><span class="p">]</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">free</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">fields</span><span class="p">,</span> <span class="n">free</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">reusable</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">fields</span><span class="p">,</span> <span class="n">integer_fields</span><span class="p">[</span><span class="n">column</span><span class="p">]</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"the staged columns fill the quad row and the query reads each of the model's columns again, so the margin needs a field"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="RowTreeEnsembleModel.placed">
+<a class="viewcode-back" href="../../autoapi/dau_ml/row_tree_ensemble/index.html#dau_ml.row_tree_ensemble.RowTreeEnsembleModel.placed">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">placed</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fields</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">RowTreeEnsembleModel</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Replace model feature indices with the corresponding hardware fields."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">feature</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">fields</span><span class="p">[</span><span class="n">feature</span><span class="p">])</span> <span class="k">for</span> <span class="n">feature</span> <span class="ow">in</span> <span class="n">tree</span><span class="p">)</span> <span class="k">for</span> <span class="n">tree</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">feature</span><span class="p">))</span></div>
 
 
 <div class="viewcode-block" id="RowTreeEnsembleModel.padded">

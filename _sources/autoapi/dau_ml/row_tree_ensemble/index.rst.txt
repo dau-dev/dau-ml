@@ -113,6 +113,12 @@ Module Contents
    `self` is explicitly positional-only to allow `self` as a field name.
 
 
+   .. py:attribute:: score_tile
+      :type:  ClassVar[str]
+      :value: 'row-score'
+
+
+
    .. py:attribute:: shape
       :type:  RowTreeEnsembleShape
 
@@ -142,6 +148,21 @@ Module Contents
 
       Uniform random fields, thresholds and leaves, the leaves small
       enough that every margin fits int32: a stand-in model for benches.
+
+
+
+   .. py:method:: lower_score[Field: int](columns: collections.abc.Sequence[str], integer_fields: collections.abc.Mapping[str, Field], *, free: collections.abc.Sequence[Field], reusable: set[str]) -> tuple[tuple[Field, ...], Field]
+
+      Bind model inputs to unscaled fields and choose a margin destination.
+
+      The core reads all inputs before writing the margin. If the row is
+      full, it may overwrite an input after its last use.
+
+
+
+   .. py:method:: placed(fields: collections.abc.Sequence[int]) -> RowTreeEnsembleModel
+
+      Replace model feature indices with the corresponding hardware fields.
 
 
 

@@ -496,6 +496,9 @@
     <a href="#dau_ml.row_tree_ensemble.RowTreeEnsembleModel">RowTreeEnsembleModel</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.row_tree_ensemble.RowTreeEnsembleModel.score_tile">RowTreeEnsembleModel.score_tile</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.row_tree_ensemble.RowTreeEnsembleModel.shape">RowTreeEnsembleModel.shape</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -512,6 +515,12 @@
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.row_tree_ensemble.RowTreeEnsembleModel.random">RowTreeEnsembleModel.random()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.row_tree_ensemble.RowTreeEnsembleModel.lower_score">RowTreeEnsembleModel.lower_score()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.row_tree_ensemble.RowTreeEnsembleModel.placed">RowTreeEnsembleModel.placed()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.row_tree_ensemble.RowTreeEnsembleModel.padded">RowTreeEnsembleModel.padded()</a>
@@ -646,6 +655,11 @@ leaf.</p>
 validated to form a valid model.</p>
 <p><cite>self</cite> is explicitly positional-only to allow <cite>self</cite> as a field name.</p>
 <dl class="py attribute">
+<dt class="sig sig-object py" id="dau_ml.row_tree_ensemble.RowTreeEnsembleModel.score_tile">
+<span class="sig-name descname"><span class="pre">score_tile</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'row-score'</span></em><a class="headerlink" href="#dau_ml.row_tree_ensemble.RowTreeEnsembleModel.score_tile" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="dau_ml.row_tree_ensemble.RowTreeEnsembleModel.shape">
 <span class="sig-name descname"><span class="pre">shape</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#dau_ml.row_tree_ensemble.RowTreeEnsembleShape" title="dau_ml.row_tree_ensemble.RowTreeEnsembleShape"><span class="pre">RowTreeEnsembleShape</span></a></em><a class="headerlink" href="#dau_ml.row_tree_ensemble.RowTreeEnsembleModel.shape" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
@@ -677,6 +691,20 @@ This is useful if you want to do some validation that requires the entire model 
 <em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">random</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">shape</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#dau_ml.row_tree_ensemble.RowTreeEnsembleShape" title="dau_ml.row_tree_ensemble.RowTreeEnsembleShape"><span class="pre">RowTreeEnsembleShape</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_ml.row_tree_ensemble.RowTreeEnsembleModel" title="dau_ml.row_tree_ensemble.RowTreeEnsembleModel"><span class="pre">RowTreeEnsembleModel</span></a></span></span><a class="reference internal" href="../../../_modules/dau_ml/row_tree_ensemble.html#RowTreeEnsembleModel.random"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.row_tree_ensemble.RowTreeEnsembleModel.random" title="Link to this definition">¶</a></dt>
 <dd><p>Uniform random fields, thresholds and leaves, the leaves small
 enough that every margin fits int32: a stand-in model for benches.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_ml.row_tree_ensemble.RowTreeEnsembleModel.lower_score">
+<span class="sig-name descname"><span class="pre">lower_score</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">Field</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">columns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">integer_fields</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Field</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">free</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">Field</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reusable</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Field</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Field</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_ml/row_tree_ensemble.html#RowTreeEnsembleModel.lower_score"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.row_tree_ensemble.RowTreeEnsembleModel.lower_score" title="Link to this definition">¶</a></dt>
+<dd><p>Bind model inputs to unscaled fields and choose a margin destination.</p>
+<p>The core reads all inputs before writing the margin. If the row is
+full, it may overwrite an input after its last use.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_ml.row_tree_ensemble.RowTreeEnsembleModel.placed">
+<span class="sig-name descname"><span class="pre">placed</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fields</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_ml.row_tree_ensemble.RowTreeEnsembleModel" title="dau_ml.row_tree_ensemble.RowTreeEnsembleModel"><span class="pre">RowTreeEnsembleModel</span></a></span></span><a class="reference internal" href="../../../_modules/dau_ml/row_tree_ensemble.html#RowTreeEnsembleModel.placed"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.row_tree_ensemble.RowTreeEnsembleModel.placed" title="Link to this definition">¶</a></dt>
+<dd><p>Replace model feature indices with the corresponding hardware fields.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -781,6 +809,9 @@ low half of the image’s 64-bit word <code class="docutils literal notranslate"
     <a href="#dau_ml.row_tree_ensemble.RowTreeEnsembleModel">RowTreeEnsembleModel</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.row_tree_ensemble.RowTreeEnsembleModel.score_tile">RowTreeEnsembleModel.score_tile</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.row_tree_ensemble.RowTreeEnsembleModel.shape">RowTreeEnsembleModel.shape</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -797,6 +828,12 @@ low half of the image’s 64-bit word <code class="docutils literal notranslate"
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.row_tree_ensemble.RowTreeEnsembleModel.random">RowTreeEnsembleModel.random()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.row_tree_ensemble.RowTreeEnsembleModel.lower_score">RowTreeEnsembleModel.lower_score()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.row_tree_ensemble.RowTreeEnsembleModel.placed">RowTreeEnsembleModel.placed()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_ml.row_tree_ensemble.RowTreeEnsembleModel.padded">RowTreeEnsembleModel.padded()</a>

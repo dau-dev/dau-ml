@@ -15,6 +15,7 @@ Functions
 
 .. autoapisummary::
 
+   dau_ml.tests.test_row_tree_ensemble.test_lower_score_binds_feature_order_and_reuses_only_dead_inputs
    dau_ml.tests.test_row_tree_ensemble._numpy_margins
    dau_ml.tests.test_row_tree_ensemble.test_the_golden_writes_the_margin_into_one_field_and_forwards_the_rest
    dau_ml.tests.test_row_tree_ensemble.test_a_threshold_sends_a_row_equal_to_it_right
@@ -28,6 +29,8 @@ Functions
 
 Module Contents
 ---------------
+
+.. py:function:: test_lower_score_binds_feature_order_and_reuses_only_dead_inputs()
 
 .. py:function:: _numpy_margins(model: dau_ml.row_tree_ensemble.RowTreeEnsembleModel, rows: numpy.ndarray) -> numpy.ndarray
 
