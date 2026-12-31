@@ -9,6 +9,17 @@ import pytest
 from dau_ml.row_tree_ensemble import INT32_MAX, INT32_MIN, RowTreeEnsembleModel, RowTreeEnsembleShape, row_tree_ensemble_rows
 
 
+def test_lower_score_binds_feature_order_and_reuses_only_dead_inputs():
+    model = RowTreeEnsembleModel(shape=RowTreeEnsembleShape(trees=1, depth=1), feature=((1,),), threshold=((5,),), leaf=((2, 3),))
+    fields, dst = model.lower_score(("b", "a"), {"a": 2, "b": 1}, free=(), reusable={"a"})
+    assert fields == (1, 2) and dst == 2
+    assert model.placed(fields).margin([0, 1, 6, 0]) == 3
+    with pytest.raises(ValueError, match="margin needs a field"):
+        model.lower_score(("b", "a"), {"a": 2, "b": 1}, free=(), reusable=set())
+    with pytest.raises(ValueError, match="a"):
+        model.lower_score(("b", "a"), {"b": 1}, free=(3,), reusable=set())
+
+
 def _numpy_margins(model: RowTreeEnsembleModel, rows: np.ndarray) -> np.ndarray:
     feature, threshold, leaf = (np.array(t, dtype=np.int64) for t in (model.feature, model.threshold, model.leaf))
     total = np.zeros(len(rows), dtype=np.int64)

@@ -20,6 +20,7 @@ def test_dau_polars_captures_the_scorer_as_a_model_and_a_margin_compare(encoded)
     (score,) = plan.scores
     (comparison,) = plan.filters
     assert score.model == scorer.tree_ensemble and score.columns == tuple(columns)
+    assert isinstance(comparison, capture.Comparison)
     assert (comparison.column, comparison.value) == (score.name, scorer.margin_threshold(0.7, strict=True))
 
 

@@ -15,7 +15,8 @@ exact sum of the leaves reached; one outside int32 cannot be written, raises
 from __future__ import annotations
 
 import random
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from typing import ClassVar
 
 from dau_core.models import CheckedModel
 
@@ -68,6 +69,7 @@ class RowTreeEnsembleModel(CheckedModel):
     0 to 3) and ``threshold`` for each internal node and ``leaf`` for each
     leaf."""
 
+    score_tile: ClassVar[str] = "row-score"
     shape: RowTreeEnsembleShape
     feature: tuple[tuple[int, ...], ...]
     threshold: tuple[tuple[int, ...], ...]
@@ -96,6 +98,32 @@ class RowTreeEnsembleModel(CheckedModel):
             threshold=tuple(tuple(rng.randint(INT32_MIN, INT32_MAX) for _ in range(shape.nodes)) for _ in range(shape.trees)),
             leaf=tuple(tuple(rng.randrange(-top, top) for _ in range(shape.leaves)) for _ in range(shape.trees)),
         )
+
+    def lower_score[Field: int](
+        self, columns: Sequence[str], integer_fields: Mapping[str, Field], *, free: Sequence[Field], reusable: set[str]
+    ) -> tuple[tuple[Field, ...], Field]:
+        """Bind model inputs to unscaled fields and choose a margin destination.
+
+        The core reads all inputs before writing the margin. If the row is
+        full, it may overwrite an input after its last use.
+        """
+        low, high = sum(min(tree) for tree in self.leaf), sum(max(tree) for tree in self.leaf)
+        if low < INT32_MIN or high > INT32_MAX:
+            raise OverflowError(f"the model's margin spans [{low}, {high}], outside the int32 field it is written to")
+        for column in columns:
+            if column not in integer_fields:
+                raise ValueError(f"the core compares {column}'s values, and the scan does not stage it as its own integers in a field")
+        fields = tuple(integer_fields[column] for column in columns)
+        if free:
+            return fields, free[0]
+        for column in columns:
+            if column in reusable:
+                return fields, integer_fields[column]
+        raise ValueError("the staged columns fill the quad row and the query reads each of the model's columns again, so the margin needs a field")
+
+    def placed(self, fields: Sequence[int]) -> RowTreeEnsembleModel:
+        """Replace model feature indices with the corresponding hardware fields."""
+        return self.replace(feature=tuple(tuple(int(fields[feature]) for feature in tree) for tree in self.feature))
 
     def padded(self, shape: RowTreeEnsembleShape) -> RowTreeEnsembleModel:
         """This model at a shape at least as large in both dimensions, with
