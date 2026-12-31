@@ -1,3 +1,4 @@
+import json
 import shutil
 from pathlib import Path
 
@@ -7,6 +8,7 @@ import pytest
 from dau_ml import cloud_cover
 from dau_ml.cloud_cover import BANDS, CLOUD_CLASSES, Scene, cover_frame, cover_query, host_record, load_scene, train_student
 from dau_ml.scorer import from_xgboost
+from dau_ml.tree_ensemble import tree_ensemble_margins
 
 pl = pytest.importorskip("polars")
 
@@ -63,6 +65,21 @@ def test_the_host_record_times_the_query_as_written_on_both_polars_engines(scene
     assert {"polars", "polars-streaming", "integer", "xgboost"} <= set(record["forms"])
     assert all(record["forms"][name]["exact"] for name in ("polars", "polars-streaming", "integer"))
     assert record["host_best_exact_form"] in record["forms"]
+
+
+def test_the_command_prints_the_record_and_writes_the_golden(scene, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(cloud_cover, "load_scene", lambda acquisition, data_home=None: scene)
+    # the integer form is dau-polars' compiled scorer; this package's own golden stands in for it
+    monkeypatch.setattr(cloud_cover, "_integer_margins", lambda model, features: np.array(tree_ensemble_margins(model, features.tolist())))
+    written = tmp_path / "record.json"
+
+    cloud_cover.main(["--trees", "8", "--repeats", "1", "--check-pixels", "500", "--json", str(written)])
+
+    printed, record = capsys.readouterr().out, json.loads(written.read_text())
+    # a line for each form as it is timed, then the record without its golden
+    assert printed.endswith(json.dumps({key: value for key, value in record.items() if key != "golden"}, indent=1) + "\n")
+    assert all(name in printed for name in record["forms"])
+    assert record["golden_check"] and record["golden_checked_pixels"] == 500 and sum(record["golden"]["len"]) == record["cloudy"]
 
 
 def test_a_scene_loads_from_the_bucket_once_and_then_from_its_files(tmp_path, monkeypatch):
