@@ -180,6 +180,12 @@ module = "dau_ml"
 path = "."
 env = { PYO3_BUILD_EXTENSION_MODULE = "1" }
 
+# The extension is named so that a wheel built in a cargo target directory
+# shared with other crates includes only this library.
+[[tool.hatch.build.hooks.hatch-rs.artifacts]]
+name = "dau_ml"
+destination = "dau_ml/{python_extension_name}"
+
 [tool.hatch.build.targets.sdist]
 packages = [
     "dau_ml",
