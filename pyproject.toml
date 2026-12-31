@@ -72,6 +72,7 @@ develop = [
     "onnx",
     "onnxmltools",
     "onnxruntime",
+    "pillow",
     "pytest",
     "pytest-cov",
     "ruff",
