@@ -21,6 +21,7 @@ Submodules
    /autoapi/dau_ml/tests/test_bench/index
    /autoapi/dau_ml/tests/test_benches/index
    /autoapi/dau_ml/tests/test_calibration/index
+   /autoapi/dau_ml/tests/test_cloud_cover/index
    /autoapi/dau_ml/tests/test_data/index
    /autoapi/dau_ml/tests/test_dot_product/index
    /autoapi/dau_ml/tests/test_encoding/index

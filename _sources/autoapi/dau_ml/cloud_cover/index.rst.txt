@@ -1,0 +1,185 @@
+dau_ml.cloud_cover
+==================
+
+.. py:module:: dau_ml.cloud_cover
+
+.. autoapi-nested-parse::
+
+   Cloud cover per grid cell: score every 10 m pixel of a Sentinel-2 tile with a gradient-boosted
+   classifier inside a polars query, keep the pixels whose probability of being cloud is above a cut,
+   and count them per cell of a grid over the tile. A tile is 10,980 pixels a side, 120.6 million
+   rows, and the answer is one count for each of its 64 cells of 13.7 km.
+
+   The model reads the ten Level-1C bands s2cloudless reads, as the digital numbers the product
+   stores, which are 16-bit integers already. It is a student of the scene classification the
+   Level-2A product of the same acquisition carries: trained on two million pixels of one tile to
+   give that layer's cloud classes, and run over a tile of another place and season.
+
+   python -B -m dau_ml.cloud_cover --json cloud-cover-host.json
+
+   times the host's forms of the query on all threads: the query as written in polars (its in-memory
+   and streaming engines), the exact integer scorer of dau-polars (the engine's host arm) and
+   XGBoost, each followed by the count per cell. The integer scorer's answer is the golden, checked
+   against the query as written on the first ``--check-pixels`` pixels.
+
+   The band files come from the public Sentinel-2 bucket on Google Cloud (Copernicus Sentinel data,
+   free to use with attribution) and are decoded with Pillow, which this package does not install.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_ml.cloud_cover.BANDS
+   dau_ml.cloud_cover.CLOUD_CLASSES
+   dau_ml.cloud_cover.CELL
+   dau_ml.cloud_cover.PROBABILITY
+   dau_ml.cloud_cover.TREES
+   dau_ml.cloud_cover.FRAC_BITS
+   dau_ml.cloud_cover.TRAIN
+   dau_ml.cloud_cover.TEST
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_ml.cloud_cover.Scene
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_ml.cloud_cover.load_scene
+   dau_ml.cloud_cover.cover_frame
+   dau_ml.cloud_cover.cover_query
+   dau_ml.cloud_cover.train_student
+   dau_ml.cloud_cover.cloud_cover
+   dau_ml.cloud_cover.integer_answer
+   dau_ml.cloud_cover.host_record
+   dau_ml.cloud_cover.main
+
+
+Module Contents
+---------------
+
+.. py:data:: BANDS
+   :value: ['B01', 'B02', 'B04', 'B05', 'B08', 'B8A', 'B09', 'B10', 'B11', 'B12']
+
+
+   The Level-1C bands the model reads, the ten of s2cloudless.
+
+.. py:data:: CLOUD_CLASSES
+   :value: (8, 9, 10)
+
+
+   medium probability, high probability and thin cirrus.
+
+   :type: The scene classification's cloud classes
+
+.. py:data:: CELL
+   :value: 1373
+
+
+   8 cells a side of a tile, 64 a tile, the last of each row and
+   column 4 pixels short.
+
+   :type: Pixels a side of a grid cell
+
+.. py:data:: PROBABILITY
+   :value: 0.5
+
+
+.. py:data:: TREES
+   :value: 100
+
+
+.. py:data:: FRAC_BITS
+   :value: 14
+
+
+   Fractional bits of the integer leaves. The classes separate well enough for a leaf to pass two
+   in magnitude, and at 14 a leaf of up to eight fits the 18 bits a tree-ensemble core holds.
+
+.. py:class:: Scene
+
+   Bases: :py:obj:`NamedTuple`
+
+
+   One acquisition of a tile, as paths in the bucket: what its Level-1C band files start with,
+   and the scene classification of the Level-2A product processed from it.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:attribute:: bands
+      :type:  str
+
+
+   .. py:attribute:: classification
+      :type:  str
+
+
+.. py:data:: TRAIN
+
+   Tile 33UUP (the Inn, where Bavaria meets Upper Austria) on 2025-07-23, 39% cloud.
+
+.. py:data:: TEST
+
+   Tile 30STG (Andalusia) on 2026-01-07, 32% cloud.
+
+.. py:function:: load_scene(scene: Scene, data_home: str | None = None, bands: list[str] = BANDS) -> tuple[numpy.ndarray, numpy.ndarray]
+
+   ``scene`` at 10 m as ``(pixels, classes)``: the digital numbers of ``bands``, a
+   ``(10980, 10980, len(bands))`` unsigned 16-bit array, and each pixel's scene classification.
+   The first call downloads the files (about 0.5 GB for the ten bands) into ``data_home``
+   (``~/dau_ml_data`` by default), under ``sentinel2`` at their paths in the bucket.
+
+
+.. py:function:: cover_frame(pixels: numpy.ndarray, cell: int = CELL) -> polars.DataFrame
+
+   The pixels as the query reads them, row by row of the image: the :data:`BANDS` (unsigned
+   16 bits) and the grid cell the pixel is in (``cell``), cells of ``cell`` pixels a side numbered
+   along each row of cells in turn.
+
+
+.. py:function:: cover_query(scorer: dau_ml.scorer.Scorer, lazy: polars.LazyFrame, p: float = PROBABILITY) -> polars.LazyFrame
+
+   Per grid cell, how many pixels the model scores above ``p``. A cell with none has no row.
+
+
+.. py:function:: train_student(pixels: numpy.ndarray, classes: numpy.ndarray, trees: int = TREES, depth: int = DEPTH, seed: int = SEED, nthread: int | None = None) -> xgboost.Booster
+
+   A booster of ``trees`` trees of depth ``depth`` that gives the cloud classes of ``classes``
+   from the bands of ``pixels``, trained on :data:`TRAIN_PIXELS` pixels drawn with ``seed``. It
+   is trained on the integers the query reads, so its splits are the integer model's.
+
+
+.. py:function:: cloud_cover(trees: int = TREES, data_home: str | None = None, depth: int = DEPTH, seed: int = SEED, nthread: int | None = None) -> tuple[polars.DataFrame, dau_ml.scorer.Scorer, xgboost.Booster]
+
+   The frame of :data:`TEST`'s pixels with whether the scene classification calls each one
+   cloud (``cloud``), the scorer of a student trained on :data:`TRAIN`, and the booster.
+
+
+.. py:function:: integer_answer(scorer: dau_ml.scorer.Scorer, frame: polars.DataFrame, p: float = PROBABILITY) -> polars.DataFrame
+
+   The query's answer, ordered by cell, through dau-polars' compiled integer scorer (the
+   engine's host arm, equal to the golden's margins on every row).
+
+
+.. py:function:: host_record(frame: polars.DataFrame, scorer: dau_ml.scorer.Scorer, booster: xgboost.Booster, p: float = PROBABILITY, repeats: int = 3, check_pixels: int = 200000) -> dict
+
+   The host's forms of the query on polars' thread count: the query as written on polars'
+   in-memory and streaming engines, and, each followed by the count per cell over the bands as
+   one row-major array, the integer scorer and XGBoost. Each records its median time and whether
+   it gave the integer scorer's answer, which is checked against the query as written on the
+   first ``check_pixels`` pixels and recorded as the golden.
+
+
+.. py:function:: main(argv: list[str] | None = None) -> None
+

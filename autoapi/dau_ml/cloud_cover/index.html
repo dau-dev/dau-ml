@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>dau_ml.cloud_cover &#8212; dau ml v0.0.1</title>
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/fuma.css?v=ca04d621" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/fuma-code.css?v=a950e949" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/autodoc_pydantic.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/fonts/fuma-fonts.css?v=c2892c73" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/custom.css?v=88c24c6a" />
+    <script src="../../../_static/documentation_options.js?v=d45e8c67"></script>
+    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script data-searchlite-index="searchlite-index.json" defer="defer" src="../../../_static/searchlite.js?v=a5320898"></script>
+    <script defer="defer" src="../../../_static/fuma.js?v=9c325f6c"></script>
+    <script src="../../../_static/js/custom.js?v=956e5d78"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="dau_ml.config" href="../config/index.html" />
+    <link rel="prev" title="dau_ml.calibration" href="../calibration/index.html" />
+    <script>
+      (function () {
+        var root = document.documentElement;
+        try {
+          var stored = localStorage.getItem("fuma-theme");
+          if (stored) {
+            root.classList.add(stored === "dark" ? "dark" : "light");
+            root.style.colorScheme = stored === "dark" ? "dark" : "light";
+          }
+          if (localStorage.getItem("fuma-sidebar") === "collapsed") root.dataset.sidebarCollapsed = "true";
+          if (localStorage.getItem("fuma-toc") === "collapsed") root.dataset.tocCollapsed = "true";
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+<body class="fd-body" data-layout="docs" data-toc-style="normal" data-open-level="0">
+<div id="fd-layout"><header id="fd-subnav">
+  <div class="fd-subnav-inner">
+    <button type="button" class="fd-icon-button fd-sidebar-toggle" aria-controls="fd-sidebar" aria-expanded="false" aria-label="Toggle navigation" title="Toggle navigation">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+    </button><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau ml v0.0.1</span>
+</a>
+
+    <div class="fd-nav-actions">
+      <button type="button" class="fd-icon-button" data-fd-search-open aria-label="Search" title="Search"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
+      <a class="fd-icon-button" href="https://github.com/dau-dev/dau-ml" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <button type="button" class="fd-icon-button fd-theme-toggle" aria-label="Toggle theme" title="Toggle theme">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon fd-icon-light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon fd-icon-dark"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<aside id="fd-sidebar" aria-label="Documentation">
+  <div class="fd-sidebar-header">
+    <div class="fd-sidebar-brand-row"><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau ml v0.0.1</span>
+</a>
+      <button type="button" class="fd-icon-button fd-sidebar-collapse" aria-label="Collapse sidebar" title="Collapse sidebar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
+    </div>
+    <button type="button" class="fd-search-trigger" data-fd-search-open title="Search">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Search</span><kbd class="fd-kbd">/</kbd>
+    </button>
+  </div>
+
+  <nav class="fd-sidebar-nav">
+    <div class="fd-sidebar-group">
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../docs/src/tutorial/flag-failing-machines.html">
+      <span class="fd-link-text">Tutorial: flag failing machines</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../docs/src/tutorial/follow-a-core-end-to-end.html">
+      <span class="fd-link-text">Tutorial: follow a core end to end</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../docs/src/how-to/add-a-core.html">
+      <span class="fd-link-text">How to add a core</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../docs/src/how-to/test-a-core.html">
+      <span class="fd-link-text">How to test a core in simulation</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../docs/src/how-to/score-a-lightgbm-or-scikit-learn-model.html">
+      <span class="fd-link-text">Score a LightGBM or scikit-learn model</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../docs/src/how-to/develop.html">
+      <span class="fd-link-text">Develop and contribute</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../docs/src/reference/cores-and-tiles.html">
+      <span class="fd-link-text">Cores and tiles</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../docs/src/reference/model-sources.html">
+      <span class="fd-link-text">Model sources</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../docs/src/explanation/why-the-cores-are-an-opt-in-group.html">
+      <span class="fd-link-text">Why the cores are an opt-in group</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../docs/src/explanation/why-tree-ensembles-come-baked-and-memory-backed.html">
+      <span class="fd-link-text">Why the tree ensembles come baked and memory-backed</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <details class="fd-folder" open>
+      <summary class="fd-folder-summary" title="Toggle section: API Reference">
+        <a class="fd-link" href="../../index.html">
+          <span class="fd-link-text">API Reference</span>
+        </a>
+        <span class="fd-folder-marker" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <details class="fd-folder" open>
+      <summary class="fd-folder-summary" title="Toggle section: dau_ml">
+        <a class="fd-link" href="../index.html">
+          <span class="fd-link-text">dau_ml</span>
+        </a>
+        <span class="fd-folder-marker" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../baselines/index.html">
+      <span class="fd-link-text">dau_ml.baselines</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../bench/index.html">
+      <span class="fd-link-text">dau_ml.bench</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../calibration/index.html">
+      <span class="fd-link-text">dau_ml.calibration</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link fd-current" href="#">
+      <span class="fd-link-text">dau_ml.cloud_cover</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../config/index.html">
+      <span class="fd-link-text">dau_ml.config</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../data/index.html">
+      <span class="fd-link-text">dau_ml.data</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../dot_product/index.html">
+      <span class="fd-link-text">dau_ml.dot_product</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../encoding/index.html">
+      <span class="fd-link-text">dau_ml.encoding</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../envelope/index.html">
+      <span class="fd-link-text">dau_ml.envelope</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../golden/index.html">
+      <span class="fd-link-text">dau_ml.golden</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../hdl/index.html">
+      <span class="fd-link-text">dau_ml.hdl</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../higgs_row_selection/index.html">
+      <span class="fd-link-text">dau_ml.higgs_row_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../higgs_selection/index.html">
+      <span class="fd-link-text">dau_ml.higgs_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../linear/index.html">
+      <span class="fd-link-text">dau_ml.linear</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../linear_model/index.html">
+      <span class="fd-link-text">dau_ml.linear_model</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../machine_failures/index.html">
+      <span class="fd-link-text">dau_ml.machine_failures</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../native/index.html">
+      <span class="fd-link-text">dau_ml.native</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../row_tree_ensemble/index.html">
+      <span class="fd-link-text">dau_ml.row_tree_ensemble</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../scorer/index.html">
+      <span class="fd-link-text">dau_ml.scorer</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <details class="fd-folder">
+      <summary class="fd-folder-summary" title="Toggle section: dau_ml.tests">
+        <a class="fd-link" href="../tests/index.html">
+          <span class="fd-link-text">dau_ml.tests</span>
+        </a>
+        <span class="fd-folder-marker" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/conftest/index.html">
+      <span class="fd-link-text">dau_ml.tests.conftest</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/dau_dot_product_tb/index.html">
+      <span class="fd-link-text">dau_ml.tests.dau_dot_product_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/dau_linear_score_tb/index.html">
+      <span class="fd-link-text">dau_ml.tests.dau_linear_score_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/dau_row_tree_ensemble_tb/index.html">
+      <span class="fd-link-text">dau_ml.tests.dau_row_tree_ensemble_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/dau_tree_ensemble_tb/index.html">
+      <span class="fd-link-text">dau_ml.tests.dau_tree_ensemble_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/row_stage_tb/index.html">
+      <span class="fd-link-text">dau_ml.tests.row_stage_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_all/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_all</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_baselines/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_baselines</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_bench/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_bench</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_benches/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_benches</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_calibration/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_calibration</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_cloud_cover/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_cloud_cover</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_data/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_data</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_dot_product/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_dot_product</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_encoding/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_encoding</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_envelope/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_envelope</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_forest_scorers/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_forest_scorers</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_golden/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_golden</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_higgs_row_selection/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_higgs_row_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_higgs_selection/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_higgs_selection</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_lightgbm_and_sklearn_scorers/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_lightgbm_and_sklearn_scorers</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_linear/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_linear</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_linear_model/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_linear_model</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_machine_failures/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_machine_failures</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_registry/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_row_scorer/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_row_scorer</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_row_tree_ensemble/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_row_tree_ensemble</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_scorer/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_scorer</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_scoring_plugin/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_scoring_plugin</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_tree_ensemble/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_tree_ensemble</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_tree_ensemble_core/index.html">
+      <span class="fd-link-text">dau_ml.tests.test_tree_ensemble_core</span>
+    </a>
+  </li>
+</ul>
+    </details>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tree_ensemble/index.html">
+      <span class="fd-link-text">dau_ml.tree_ensemble</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tree_ensemble_generator/index.html">
+      <span class="fd-link-text">dau_ml.tree_ensemble_generator</span>
+    </a>
+  </li>
+</ul>
+    </details>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../test_dau_polars_capture/index.html">
+      <span class="fd-link-text">test_dau_polars_capture</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../test_higgs_selection_scan/index.html">
+      <span class="fd-link-text">test_higgs_selection_scan</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../test_higgs_row_selection_scan/index.html">
+      <span class="fd-link-text">test_higgs_row_selection_scan</span>
+    </a>
+  </li>
+</ul>
+    </details>
+  </li>
+</ul>
+    </div>
+  </nav>
+
+  <div class="fd-sidebar-footer">
+    <div class="fd-toolbar">
+      <a class="fd-toolbar-item" href="https://github.com/dau-dev/dau-ml" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <div class="fd-theme-switch" role="group" aria-label="Theme">
+        <button type="button" class="fd-theme-option" data-fd-theme="light" aria-label="Light theme" title="Light theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+        <button type="button" class="fd-theme-option" data-fd-theme="dark" aria-label="Dark theme" title="Dark theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/></svg></button>
+      </div>
+    </div>
+  </div>
+</aside>
+<button type="button" id="fd-sidebar-restore" class="fd-icon-button" aria-label="Expand sidebar" title="Expand sidebar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
+<div class="fd-sidebar-scrim" hidden></div>
+  <div id="fd-toc-popover">
+    <button type="button" class="fd-toc-trigger" aria-expanded="false" aria-controls="fd-toc-mobile" title="On this page">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg><span>On this page</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div id="fd-toc-mobile" hidden><ul class="fd-toc-list">
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#attributes">Attributes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#classes">Classes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#functions">Functions</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#module-contents">Module Contents</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.BANDS">BANDS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.CLOUD_CLASSES">CLOUD_CLASSES</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.CELL">CELL</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.PROBABILITY">PROBABILITY</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.TREES">TREES</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.FRAC_BITS">FRAC_BITS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.Scene">Scene</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.cloud_cover.Scene.bands">Scene.bands</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.cloud_cover.Scene.classification">Scene.classification</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.TRAIN">TRAIN</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.TEST">TEST</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.load_scene">load_scene()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.cover_frame">cover_frame()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.cover_query">cover_query()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.train_student">train_student()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.cloud_cover">cloud_cover()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.integer_answer">integer_answer()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.host_record">host_record()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.main">main()</a>
+  </li>
+</ul>
+</div>
+  </div>
+
+  <main id="fd-main">
+    <article class="fd-page">
+<nav class="fd-breadcrumbs" aria-label="Breadcrumbs">
+  <ol>
+    <li>
+      <a href="../../index.html">API Reference</a>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m9 18 6-6-6-6"/></svg>
+    </li>
+    <li>
+      <a href="../index.html">dau_ml</a>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m9 18 6-6-6-6"/></svg>
+    </li>
+    <li aria-current="page">dau_ml.cloud_cover</li>
+  </ol>
+</nav>
+      <div class="fd-prose">
+  <section id="module-dau_ml.cloud_cover">
+<span id="dau-ml-cloud-cover"></span><h1>dau_ml.cloud_cover<a class="headerlink" href="#module-dau_ml.cloud_cover" title="Link to this heading">¶</a></h1>
+<p>Cloud cover per grid cell: score every 10 m pixel of a Sentinel-2 tile with a gradient-boosted
+classifier inside a polars query, keep the pixels whose probability of being cloud is above a cut,
+and count them per cell of a grid over the tile. A tile is 10,980 pixels a side, 120.6 million
+rows, and the answer is one count for each of its 64 cells of 13.7 km.</p>
+<p>The model reads the ten Level-1C bands s2cloudless reads, as the digital numbers the product
+stores, which are 16-bit integers already. It is a student of the scene classification the
+Level-2A product of the same acquisition carries: trained on two million pixels of one tile to
+give that layer’s cloud classes, and run over a tile of another place and season.</p>
+<p>python -B -m dau_ml.cloud_cover –json cloud-cover-host.json</p>
+<p>times the host’s forms of the query on all threads: the query as written in polars (its in-memory
+and streaming engines), the exact integer scorer of dau-polars (the engine’s host arm) and
+XGBoost, each followed by the count per cell. The integer scorer’s answer is the golden, checked
+against the query as written on the first <code class="docutils literal notranslate"><span class="pre">--check-pixels</span></code> pixels.</p>
+<p>The band files come from the public Sentinel-2 bucket on Google Cloud (Copernicus Sentinel data,
+free to use with attribution) and are decoded with Pillow, which this package does not install.</p>
+<section id="attributes">
+<h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">¶</a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.cloud_cover.BANDS" title="dau_ml.cloud_cover.BANDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BANDS</span></code></a></p></td>
+<td><p>The Level-1C bands the model reads, the ten of s2cloudless.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.cloud_cover.CLOUD_CLASSES" title="dau_ml.cloud_cover.CLOUD_CLASSES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CLOUD_CLASSES</span></code></a></p></td>
+<td><p>medium probability, high probability and thin cirrus.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.cloud_cover.CELL" title="dau_ml.cloud_cover.CELL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CELL</span></code></a></p></td>
+<td><p>8 cells a side of a tile, 64 a tile, the last of each row and</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.cloud_cover.PROBABILITY" title="dau_ml.cloud_cover.PROBABILITY"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PROBABILITY</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.cloud_cover.TREES" title="dau_ml.cloud_cover.TREES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TREES</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.cloud_cover.FRAC_BITS" title="dau_ml.cloud_cover.FRAC_BITS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FRAC_BITS</span></code></a></p></td>
+<td><p>Fractional bits of the integer leaves. The classes separate well enough for a leaf to pass two</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.cloud_cover.TRAIN" title="dau_ml.cloud_cover.TRAIN"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TRAIN</span></code></a></p></td>
+<td><p>Tile 33UUP (the Inn, where Bavaria meets Upper Austria) on 2025-07-23, 39% cloud.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.cloud_cover.TEST" title="dau_ml.cloud_cover.TEST"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TEST</span></code></a></p></td>
+<td><p>Tile 30STG (Andalusia) on 2026-01-07, 32% cloud.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="classes">
+<h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">¶</a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.cloud_cover.Scene" title="dau_ml.cloud_cover.Scene"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Scene</span></code></a></p></td>
+<td><p>One acquisition of a tile, as paths in the bucket: what its Level-1C band files start with,</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.cloud_cover.load_scene" title="dau_ml.cloud_cover.load_scene"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_scene</span></code></a>(scene[, data_home, bands]) → tuple[numpy.ndarray, numpy.ndarray]</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scene</span></code> at 10 m as <code class="docutils literal notranslate"><span class="pre">(pixels,</span> <span class="pre">classes)</span></code>: the digital numbers of <code class="docutils literal notranslate"><span class="pre">bands</span></code>, a</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.cloud_cover.cover_frame" title="dau_ml.cloud_cover.cover_frame"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cover_frame</span></code></a>(pixels[, cell]) → polars.DataFrame</p></td>
+<td><p>The pixels as the query reads them, row by row of the image: the <a class="reference internal" href="#dau_ml.cloud_cover.BANDS" title="dau_ml.cloud_cover.BANDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">BANDS</span></code></a> (unsigned</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.cloud_cover.cover_query" title="dau_ml.cloud_cover.cover_query"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cover_query</span></code></a>(scorer, lazy[, p]) → polars.LazyFrame</p></td>
+<td><p>Per grid cell, how many pixels the model scores above <code class="docutils literal notranslate"><span class="pre">p</span></code>. A cell with none has no row.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.cloud_cover.train_student" title="dau_ml.cloud_cover.train_student"><code class="xref py py-obj docutils literal notranslate"><span class="pre">train_student</span></code></a>(pixels, classes[, trees, depth, seed, ...]) → xgboost.Booster</p></td>
+<td><p>A booster of <code class="docutils literal notranslate"><span class="pre">trees</span></code> trees of depth <code class="docutils literal notranslate"><span class="pre">depth</span></code> that gives the cloud classes of <code class="docutils literal notranslate"><span class="pre">classes</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.cloud_cover.cloud_cover" title="dau_ml.cloud_cover.cloud_cover"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cloud_cover</span></code></a>([trees, data_home, depth, seed, nthread]) → tuple[polars.DataFrame, dau_ml.scorer.Scorer, xgboost.Booster]</p></td>
+<td><p>The frame of <a class="reference internal" href="#dau_ml.cloud_cover.TEST" title="dau_ml.cloud_cover.TEST"><code class="xref py py-data docutils literal notranslate"><span class="pre">TEST</span></code></a>'s pixels with whether the scene classification calls each one</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.cloud_cover.integer_answer" title="dau_ml.cloud_cover.integer_answer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">integer_answer</span></code></a>(scorer, frame[, p]) → polars.DataFrame</p></td>
+<td><p>The query's answer, ordered by cell, through dau-polars' compiled integer scorer (the</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_ml.cloud_cover.host_record" title="dau_ml.cloud_cover.host_record"><code class="xref py py-obj docutils literal notranslate"><span class="pre">host_record</span></code></a>(frame, scorer, booster[, p, repeats, ...]) → dict</p></td>
+<td><p>The host's forms of the query on polars' thread count: the query as written on polars'</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_ml.cloud_cover.main" title="dau_ml.cloud_cover.main"><code class="xref py py-obj docutils literal notranslate"><span class="pre">main</span></code></a>([argv]) → None</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
+<dl class="py data">
+<dt class="sig sig-object py" id="dau_ml.cloud_cover.BANDS">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.cloud_cover.</span></span><span class="sig-name descname"><span class="pre">BANDS</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['B01',</span> <span class="pre">'B02',</span> <span class="pre">'B04',</span> <span class="pre">'B05',</span> <span class="pre">'B08',</span> <span class="pre">'B8A',</span> <span class="pre">'B09',</span> <span class="pre">'B10',</span> <span class="pre">'B11',</span> <span class="pre">'B12']</span></em><a class="headerlink" href="#dau_ml.cloud_cover.BANDS" title="Link to this definition">¶</a></dt>
+<dd><p>The Level-1C bands the model reads, the ten of s2cloudless.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="dau_ml.cloud_cover.CLOUD_CLASSES">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.cloud_cover.</span></span><span class="sig-name descname"><span class="pre">CLOUD_CLASSES</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(8,</span> <span class="pre">9,</span> <span class="pre">10)</span></em><a class="headerlink" href="#dau_ml.cloud_cover.CLOUD_CLASSES" title="Link to this definition">¶</a></dt>
+<dd><p>medium probability, high probability and thin cirrus.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The scene classification’s cloud classes</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="dau_ml.cloud_cover.CELL">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.cloud_cover.</span></span><span class="sig-name descname"><span class="pre">CELL</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1373</span></em><a class="headerlink" href="#dau_ml.cloud_cover.CELL" title="Link to this definition">¶</a></dt>
+<dd><p>8 cells a side of a tile, 64 a tile, the last of each row and
+column 4 pixels short.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Pixels a side of a grid cell</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="dau_ml.cloud_cover.PROBABILITY">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.cloud_cover.</span></span><span class="sig-name descname"><span class="pre">PROBABILITY</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.5</span></em><a class="headerlink" href="#dau_ml.cloud_cover.PROBABILITY" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="dau_ml.cloud_cover.TREES">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.cloud_cover.</span></span><span class="sig-name descname"><span class="pre">TREES</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">100</span></em><a class="headerlink" href="#dau_ml.cloud_cover.TREES" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="dau_ml.cloud_cover.FRAC_BITS">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.cloud_cover.</span></span><span class="sig-name descname"><span class="pre">FRAC_BITS</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">14</span></em><a class="headerlink" href="#dau_ml.cloud_cover.FRAC_BITS" title="Link to this definition">¶</a></dt>
+<dd><p>Fractional bits of the integer leaves. The classes separate well enough for a leaf to pass two
+in magnitude, and at 14 a leaf of up to eight fits the 18 bits a tree-ensemble core holds.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_ml.cloud_cover.Scene">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_ml.cloud_cover.</span></span><span class="sig-name descname"><span class="pre">Scene</span></span><a class="reference internal" href="../../../_modules/dau_ml/cloud_cover.html#Scene"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.cloud_cover.Scene" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">NamedTuple</span></code></p>
+<p>One acquisition of a tile, as paths in the bucket: what its Level-1C band files start with,
+and the scene classification of the Level-2A product processed from it.</p>
+<p>Initialize self.  See help(type(self)) for accurate signature.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_ml.cloud_cover.Scene.bands">
+<span class="sig-name descname"><span class="pre">bands</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#dau_ml.cloud_cover.Scene.bands" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_ml.cloud_cover.Scene.classification">
+<span class="sig-name descname"><span class="pre">classification</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#dau_ml.cloud_cover.Scene.classification" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="dau_ml.cloud_cover.TRAIN">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.cloud_cover.</span></span><span class="sig-name descname"><span class="pre">TRAIN</span></span><a class="headerlink" href="#dau_ml.cloud_cover.TRAIN" title="Link to this definition">¶</a></dt>
+<dd><p>Tile 33UUP (the Inn, where Bavaria meets Upper Austria) on 2025-07-23, 39% cloud.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="dau_ml.cloud_cover.TEST">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.cloud_cover.</span></span><span class="sig-name descname"><span class="pre">TEST</span></span><a class="headerlink" href="#dau_ml.cloud_cover.TEST" title="Link to this definition">¶</a></dt>
+<dd><p>Tile 30STG (Andalusia) on 2026-01-07, 32% cloud.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_ml.cloud_cover.load_scene">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.cloud_cover.</span></span><span class="sig-name descname"><span class="pre">load_scene</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scene</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#dau_ml.cloud_cover.Scene" title="dau_ml.cloud_cover.Scene"><span class="pre">Scene</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_home</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">BANDS</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_ml/cloud_cover.html#load_scene"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.cloud_cover.load_scene" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">scene</span></code> at 10 m as <code class="docutils literal notranslate"><span class="pre">(pixels,</span> <span class="pre">classes)</span></code>: the digital numbers of <code class="docutils literal notranslate"><span class="pre">bands</span></code>, a
+<code class="docutils literal notranslate"><span class="pre">(10980,</span> <span class="pre">10980,</span> <span class="pre">len(bands))</span></code> unsigned 16-bit array, and each pixel’s scene classification.
+The first call downloads the files (about 0.5 GB for the ten bands) into <code class="docutils literal notranslate"><span class="pre">data_home</span></code>
+(<code class="docutils literal notranslate"><span class="pre">~/dau_ml_data</span></code> by default), under <code class="docutils literal notranslate"><span class="pre">sentinel2</span></code> at their paths in the bucket.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_ml.cloud_cover.cover_frame">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.cloud_cover.</span></span><span class="sig-name descname"><span class="pre">cover_frame</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pixels</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cell</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">CELL</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">polars.DataFrame</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/cloud_cover.html#cover_frame"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.cloud_cover.cover_frame" title="Link to this definition">¶</a></dt>
+<dd><p>The pixels as the query reads them, row by row of the image: the <a class="reference internal" href="#dau_ml.cloud_cover.BANDS" title="dau_ml.cloud_cover.BANDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">BANDS</span></code></a> (unsigned
+16 bits) and the grid cell the pixel is in (<code class="docutils literal notranslate"><span class="pre">cell</span></code>), cells of <code class="docutils literal notranslate"><span class="pre">cell</span></code> pixels a side numbered
+along each row of cells in turn.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_ml.cloud_cover.cover_query">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.cloud_cover.</span></span><span class="sig-name descname"><span class="pre">cover_query</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scorer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../scorer/index.html#dau_ml.scorer.Scorer" title="dau_ml.scorer.Scorer"><span class="pre">dau_ml.scorer.Scorer</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">lazy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">polars.LazyFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">PROBABILITY</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">polars.LazyFrame</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/cloud_cover.html#cover_query"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.cloud_cover.cover_query" title="Link to this definition">¶</a></dt>
+<dd><p>Per grid cell, how many pixels the model scores above <code class="docutils literal notranslate"><span class="pre">p</span></code>. A cell with none has no row.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_ml.cloud_cover.train_student">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.cloud_cover.</span></span><span class="sig-name descname"><span class="pre">train_student</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pixels</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">classes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trees</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">TREES</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">DEPTH</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">SEED</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nthread</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">xgboost.Booster</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/cloud_cover.html#train_student"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.cloud_cover.train_student" title="Link to this definition">¶</a></dt>
+<dd><p>A booster of <code class="docutils literal notranslate"><span class="pre">trees</span></code> trees of depth <code class="docutils literal notranslate"><span class="pre">depth</span></code> that gives the cloud classes of <code class="docutils literal notranslate"><span class="pre">classes</span></code>
+from the bands of <code class="docutils literal notranslate"><span class="pre">pixels</span></code>, trained on <code class="xref py py-data docutils literal notranslate"><span class="pre">TRAIN_PIXELS</span></code> pixels drawn with <code class="docutils literal notranslate"><span class="pre">seed</span></code>. It
+is trained on the integers the query reads, so its splits are the integer model’s.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_ml.cloud_cover.cloud_cover">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.cloud_cover.</span></span><span class="sig-name descname"><span class="pre">cloud_cover</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">trees</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">TREES</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_home</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">DEPTH</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">SEED</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nthread</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">polars.DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="../scorer/index.html#dau_ml.scorer.Scorer" title="dau_ml.scorer.Scorer"><span class="pre">dau_ml.scorer.Scorer</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">xgboost.Booster</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_ml/cloud_cover.html#cloud_cover"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.cloud_cover.cloud_cover" title="Link to this definition">¶</a></dt>
+<dd><p>The frame of <a class="reference internal" href="#dau_ml.cloud_cover.TEST" title="dau_ml.cloud_cover.TEST"><code class="xref py py-data docutils literal notranslate"><span class="pre">TEST</span></code></a>’s pixels with whether the scene classification calls each one
+cloud (<code class="docutils literal notranslate"><span class="pre">cloud</span></code>), the scorer of a student trained on <a class="reference internal" href="#dau_ml.cloud_cover.TRAIN" title="dau_ml.cloud_cover.TRAIN"><code class="xref py py-data docutils literal notranslate"><span class="pre">TRAIN</span></code></a>, and the booster.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_ml.cloud_cover.integer_answer">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.cloud_cover.</span></span><span class="sig-name descname"><span class="pre">integer_answer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scorer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../scorer/index.html#dau_ml.scorer.Scorer" title="dau_ml.scorer.Scorer"><span class="pre">dau_ml.scorer.Scorer</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">frame</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">polars.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">PROBABILITY</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">polars.DataFrame</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/cloud_cover.html#integer_answer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.cloud_cover.integer_answer" title="Link to this definition">¶</a></dt>
+<dd><p>The query’s answer, ordered by cell, through dau-polars’ compiled integer scorer (the
+engine’s host arm, equal to the golden’s margins on every row).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_ml.cloud_cover.host_record">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.cloud_cover.</span></span><span class="sig-name descname"><span class="pre">host_record</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frame</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">polars.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scorer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../scorer/index.html#dau_ml.scorer.Scorer" title="dau_ml.scorer.Scorer"><span class="pre">dau_ml.scorer.Scorer</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">booster</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">xgboost.Booster</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">PROBABILITY</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">repeats</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check_pixels</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">200000</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/cloud_cover.html#host_record"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.cloud_cover.host_record" title="Link to this definition">¶</a></dt>
+<dd><p>The host’s forms of the query on polars’ thread count: the query as written on polars’
+in-memory and streaming engines, and, each followed by the count per cell over the bands as
+one row-major array, the integer scorer and XGBoost. Each records its median time and whether
+it gave the integer scorer’s answer, which is checked against the query as written on the
+first <code class="docutils literal notranslate"><span class="pre">check_pixels</span></code> pixels and recorded as the golden.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_ml.cloud_cover.main">
+<span class="sig-prename descclassname"><span class="pre">dau_ml.cloud_cover.</span></span><span class="sig-name descname"><span class="pre">main</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">argv</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../../../_modules/dau_ml/cloud_cover.html#main"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_ml.cloud_cover.main" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</section>
+</section>
+
+
+      </div>
+<nav class="fd-pagination" aria-label="Pagination">
+  <a class="fd-pagination-card fd-pagination-prev" href="../calibration/index.html" title="Previous: dau_ml.calibration">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m15 18-6-6 6-6"/></svg>
+    <span class="fd-pagination-text">
+      <span class="fd-pagination-label">Previous</span>
+      <span class="fd-pagination-title">dau_ml.calibration</span>
+    </span>
+  </a>
+  <a class="fd-pagination-card fd-pagination-next" href="../config/index.html" title="Next: dau_ml.config">
+    <span class="fd-pagination-text">
+      <span class="fd-pagination-label">Next</span>
+      <span class="fd-pagination-title">dau_ml.config</span>
+    </span>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m9 18 6-6-6-6"/></svg>
+  </a>
+</nav>
+<footer id="fd-footer">
+  <p class="fd-footer-meta"><span>&#169; the dau-ml authors</span><span>Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.2.3.</span>
+  </p>
+</footer>
+    </article>
+  </main>
+<nav id="fd-toc" aria-label="On this page">
+  <div class="fd-toc-header">
+    <p class="fd-toc-title"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>On this page</p>
+    <button type="button" class="fd-icon-button fd-toc-collapse" aria-label="Collapse page navigation" title="Collapse page navigation" aria-controls="fd-toc" aria-expanded="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg></button>
+  </div>
+  <div class="fd-toc-body"><svg class="fd-toc-rail" aria-hidden="true" preserveAspectRatio="none">
+      <path class="fd-toc-track" fill="none" />
+      <path class="fd-toc-thumb" fill="none" />
+    </svg><ul class="fd-toc-list">
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#attributes">Attributes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#classes">Classes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#functions">Functions</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#module-contents">Module Contents</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.BANDS">BANDS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.CLOUD_CLASSES">CLOUD_CLASSES</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.CELL">CELL</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.PROBABILITY">PROBABILITY</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.TREES">TREES</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.FRAC_BITS">FRAC_BITS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.Scene">Scene</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.cloud_cover.Scene.bands">Scene.bands</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_ml.cloud_cover.Scene.classification">Scene.classification</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.TRAIN">TRAIN</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.TEST">TEST</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.load_scene">load_scene()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.cover_frame">cover_frame()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.cover_query">cover_query()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.train_student">train_student()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.cloud_cover">cloud_cover()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.integer_answer">integer_answer()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.host_record">host_record()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_ml.cloud_cover.main">main()</a>
+  </li>
+</ul>
+
+  </div>
+  <div class="fd-toc-actions">
+    <a class="fd-toc-action" href="https://github.com/dau-dev/dau-ml/edit/HEAD/autoapi/dau_ml/cloud_cover/index.rst" target="_blank" rel="noopener" title="Edit this page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg><span>Edit this page</span></a>
+    <a class="fd-toc-action" href="../../../_sources/autoapi/dau_ml/cloud_cover/index.rst.txt" rel="nofollow" title="View source"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg><span>View source</span></a>
+  </div>
+</nav>
+<button type="button" id="fd-toc-restore" class="fd-icon-button" aria-label="Expand page navigation" title="Expand page navigation" aria-controls="fd-toc" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg></button>
+</div>
+<dialog id="fd-search-dialog" aria-label="Search">
+  <form class="fd-search-panel" method="dialog" role="search">
+    <div class="fd-search-field">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="fd-search-input" autocomplete="off" spellcheck="false" placeholder="Search documentation..." aria-label="Search" />
+      <kbd class="fd-kbd">Esc</kbd>
+    </div>
+    <div id="fd-search-results" role="listbox" aria-label="Search results"></div>
+    <p id="fd-search-empty" class="fd-search-empty" hidden>No results found.</p>
+  </form>
+</dialog>
+  </body>
+</html>

@@ -13,6 +13,7 @@ Submodules
    /autoapi/dau_ml/baselines/index
    /autoapi/dau_ml/bench/index
    /autoapi/dau_ml/calibration/index
+   /autoapi/dau_ml/cloud_cover/index
    /autoapi/dau_ml/config/index
    /autoapi/dau_ml/data/index
    /autoapi/dau_ml/dot_product/index
